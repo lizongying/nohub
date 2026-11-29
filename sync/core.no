@@ -2076,7 +2076,9 @@ sync = (o opts) (rep report, fatal str) {
     rep.latest-count = lc
     rep.latest-changed = lch
     rep.state-written = write-state(o, sd, sroot, state-ups)
-    rep.ok = rep.errors == 0 && rep.partial == 0
+
+    ; partial 只表示个别上游包被跳过，不应让整次同步失败。
+    rep.ok = rep.errors == 0
 }
 
 ; 跨模块调用时 sync 这个短名会被解析器当作 0 返回值，
