@@ -3,4 +3,5 @@
   'notools',
   'nohub',
   'noui',
+  'noedit',
 ]
