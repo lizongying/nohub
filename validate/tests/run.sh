@@ -34,6 +34,9 @@ echo "$OUT" | grep -q 'PASS 作者 repos/github.com/lizongying.noml' && ok "作�
 echo "$OUT" | grep -q 'PASS 仓库存在 lizongying/nolang' && ok "仓库存在校验通过" || bad "仓库存在校验未通过"
 echo "$OUT" | grep -q 'PASS 工作区存在 lizongying/nolang' && ok "工作区存在校验通过" || bad "工作区存在校验未通过"
 echo "$OUT" | grep -q 'PASS 至少一个 package lizongying/nolang' && ok "package 校验通过" || bad "package 校验未通过"
+echo "$OUT" | grep -q 'PASS 仓库存在 lizongying/nohub' && ok "nohub 仓库存在校验通过" || bad "nohub 仓库存在校验未通过"
+echo "$OUT" | grep -q 'PASS 工作区存在 lizongying/nohub' && ok "nohub 工作区存在校验通过" || bad "nohub 工作区存在校验未通过"
+echo "$OUT" | grep -q 'PASS 至少一个 package lizongying/nohub' && ok "nohub 两个 package 校验通过" || bad "nohub package 校验未通过"
 
 echo "== 失败路径：作者不匹配 =="
 OUT=$(run badactor repos/github.com/lizongying.noml 2>&1)
