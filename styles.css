@@ -776,6 +776,14 @@ mark {
   align-items: center;
 }
 .footer-sep { color: var(--dot); }
+.footer-inner a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.footer-inner a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
 .footer-inner code {
   font-family: var(--mono);
   font-size: 11px;

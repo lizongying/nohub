@@ -1,0 +1,223 @@
+{
+  'github.com/lizongying/nolang': {
+    last-sync-at: '2026-11-29T13:03:35.000Z'
+    last-sync-status: 'partial'
+    last-sync-error: nil
+    repo-version: 'v0.4.41'
+    commit: 'c212b3f97c344c78312c53e7382276215ebc2dab'
+    branch: 'main'
+    versions: [
+      'v0.4.32',
+      'v0.4.33',
+      'v0.4.34',
+      'v0.4.35',
+      'v0.4.36',
+      'v0.4.37',
+      'v0.4.38',
+      'v0.4.39',
+      'v0.4.40',
+      'v0.4.41',
+    ]
+    packages: [
+      'glossary',
+      'mysql-driver',
+      'nosql',
+      'noui',
+      'sqlite-driver',
+      'test',
+    ]
+    skipped: [
+      {
+        version: 'v0.4.34'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.4.35'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.4.36'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.36'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.37'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.37'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.38'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.38'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.39'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.39'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.40'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.40'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.41'
+        key: 'compiler'
+        path: '/compiler'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.4.41'
+        key: 'fib'
+        path: '/bench/fib'
+        reason: '包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符'
+      },
+      {
+        version: 'v0.4.41'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.41'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.41'
+        key: 'tests'
+        path: '/tests'
+        reason: '包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符'
+      },
+    ]
+    warnings: [
+      'v0.4.32/test1: 缺少 license',
+      'v0.4.33/demo: HTTP 404 https://github.com/lizongying/nolang/raw/v0.4.33//tmp/sumfmt-e2e/demo/package.noml（已跳过该包）',
+      'v0.4.33/test1: 缺少 license',
+      'v0.4.34/demo: HTTP 404 https://github.com/lizongying/nolang/raw/v0.4.34//tmp/sumfmt-e2e/demo/package.noml（已跳过该包）',
+      'v0.4.34/test1: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.4.35/demo: HTTP 404 https://github.com/lizongying/nolang/raw/v0.4.35//tmp/sumfmt-e2e/demo/package.noml（已跳过该包）',
+      'v0.4.35/test1: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.4.36/demo: HTTP 404 https://github.com/lizongying/nolang/raw/v0.4.36//tmp/sumfmt-e2e/demo/package.noml（已跳过该包）',
+      'v0.4.37/demo: HTTP 404 https://github.com/lizongying/nolang/raw/v0.4.37//tmp/sumfmt-e2e/demo/package.noml（已跳过该包）',
+      'v0.4.38/demo: HTTP 404 https://github.com/lizongying/nolang/raw/v0.4.38//tmp/sumfmt-e2e/demo/package.noml（已跳过该包）',
+      'v0.4.39/demo: HTTP 404 https://github.com/lizongying/nolang/raw/v0.4.39//tmp/sumfmt-e2e/demo/package.noml（已跳过该包）',
+      'v0.4.40/demo: HTTP 404 https://github.com/lizongying/nolang/raw/v0.4.40//tmp/sumfmt-e2e/demo/package.noml（已跳过该包）',
+      'v0.4.41/compiler: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.4.41/fib: 包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
+      'v0.4.41/tests: 包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
+    ]
+  }
+  'github.com/lizongying/notools': {
+    last-sync-at: '2026-11-29T13:03:35.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.52'
+    commit: 'a28e5b74bee1c23bcb7675d4d8a9568c3de3bb4a'
+    branch: 'main'
+    versions: [
+      'v0.1.48-diagnostic.34',
+      'v0.1.48-diagnostic.35',
+      'v0.1.48-diagnostic.36',
+      'v0.1.48-diagnostic.37',
+      'v0.1.48-diagnostic.38',
+      'v0.1.48',
+      'v0.1.49',
+      'v0.1.50',
+      'v0.1.51',
+      'v0.1.52',
+    ]
+    packages: [
+      'noagent',
+      'nogit',
+      'noimg',
+      'nojq',
+      'nonpm',
+      'notools',
+      'nouv',
+      'nosync',
+    ]
+    skipped: []
+    warnings: []
+  }
+  'github.com/lizongying/nohub': {
+    last-sync-at: '2026-11-29T13:03:35.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.8'
+    commit: '4bf49367481b870f9dd3577a51a2bc9cb2db83c7'
+    branch: 'main'
+    versions: [
+      'v0.1.0',
+      'v0.1.1',
+      'v0.1.2',
+      'v0.1.3',
+      'v0.1.4',
+      'v0.1.5',
+      'v0.1.7',
+      'v0.1.8',
+    ]
+    packages: [
+      'sync',
+      'validate',
+    ]
+    skipped: []
+    warnings: []
+  }
+  'github.com/lizongying/noui': {
+    last-sync-at: '2026-11-29T13:03:35.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.0'
+    commit: '23dfaa03a3fb738af616f7469f4cbc7af20b123e'
+    branch: 'main'
+    versions: [
+      'v0.1.0',
+    ]
+    packages: [
+      'noui',
+    ]
+    skipped: []
+    warnings: []
+  }
+}
