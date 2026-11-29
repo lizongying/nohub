@@ -100,12 +100,24 @@ fetch-fixture = (url str, fx str) (body str, status i64) {
     path = ''
     {
         url.starts-with('https://api.github.com/repos/') -> {
-            rest = url.slice-bytes('https://api.github.com/repos/'.len-bytes(), url.len-bytes())
+            rest = ''
+            r = url.slice-bytes('https://api.github.com/repos/'.len-bytes(), url.len-bytes()).to-str()
+            r: {
+                ok -> rest = it
+
+                nil || err -> status = 404
+            }
             path = fx - '/api/' - rest - '.json'
         }
 
         url.starts-with('https://raw.githubusercontent.com/') -> {
-            rest = url.slice-bytes('https://raw.githubusercontent.com/'.len-bytes(), url.len-bytes())
+            rest = ''
+            r = url.slice-bytes('https://raw.githubusercontent.com/'.len-bytes(), url.len-bytes()).to-str()
+            r: {
+                ok -> rest = it
+
+                nil || err -> status = 404
+            }
             parts = rest.split('/HEAD/')
             parts.len() >= 2 -> {
                 p0 = parts[0]
