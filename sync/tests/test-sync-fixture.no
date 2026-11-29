@@ -45,6 +45,8 @@ AUTHORS_TWO = '[\n  \'nolang\',\n  \'notools\',\n]\n'
 WORKSPACE = '{\n  glossary: \'/glossary\'\n  noui: \'/noui\'\n}\n'
 GLOSSARY = '{\n  name: \'glossary\'\n  version: \'0.1.0\'\n  description: \'Nolang 词条化知识库\'\n  license: \'Apache-2.0\'\n  repository: \'https://github.com/lizongying/nolang\'\n  tag_pattern: \'v{version}\'\n  compiler: { version: \'v0.4.19\' }\n}\n'
 NOUI = '{\n  name: \'noui\'\n  version: \'0.2.0\'\n  description: \'Nolang UI 组件库\'\n  license: \'MIT\'\n  repository: \'https://github.com/lizongying/nolang\'\n}\n'
+UNPUBLISHED_NOUI = '{\n  name: \'noui\'\n  version: \'0.2.0\'\n  description: \'Nolang UI 組件庫（未發布）\'\n  license: \'MIT\'\n  repository: \'https://github.com/lizongying/nolang\'\n  publish: false\n}\n'
+UNPUBLISHED_GLOSSARY = '{\n  name: \'glossary\'\n  version: \'0.1.0\'\n  description: \'Nolang 詞條化知識庫（未發布）\'\n  license: \'Apache-2.0\'\n  repository: \'https://github.com/lizongying/nolang\'\n  tag_pattern: \'v{version}\'\n  compiler: { version: \'v0.4.19\' }\n  publish: false\n}\n'
 BAD_NOUI = '{\n  name: \'other\'\n  version: \'0.2.0\'\n  license: \'MIT\'\n}\n'
 BAD_GLOSSARY = '[]\n'
 VERSION_TAG_GLOSSARY = '{\n  name: \'glossary\'\n  version: \'v0.1.0\'\n  tag_pattern: \'v{version}\'\n  license: \'MIT\'\n}\n'
@@ -429,6 +431,42 @@ t-force = () {
     check(has(root, 'state/sync.noml', 'last-sync-at: \'' - NOW2 - '\''), 'force: state time updated')
 }
 
+; 20. publish: false：不同步、不写 latest，也不计 partial
+t-unpublished = () {
+    name = 'unpublished'
+    root = make-root(name, AUTHORS_NOLANG)
+    fix = make-fixture(name, REFS)
+    put(fix, 'files/github.com/lizongying/nolang/noui/package.noml', UNPUBLISHED_NOUI)
+    rep, fatal = run(root, fix, '', false, false, NOW)
+
+    check-str(fatal, '', 'unpublished: fatal empty')
+    check-int(rep.errors, 0, 'unpublished: no errors')
+    check-int(rep.partial, 0, 'unpublished: not partial')
+    check(has-file(root, 'packages/noui') == false, 'unpublished: no snapshot')
+    check(has-file(root, 'packages/glossary/github.com/lizongying/nolang/v0.4.28/package.noml'), 'unpublished: good package written')
+    check(has(root, 'latest.noml', 'glossary:v0.4.28@github.com/lizongying/nolang'), 'unpublished: good latest')
+    check(has(root, 'latest.noml', 'noui:') == false, 'unpublished: hidden latest absent')
+    check(has(root, 'state/sync.noml', 'publish = false'), 'unpublished: reason in state')
+}
+
+; 21. 所有包 publish: false：整版本 skipped，不写快照
+t-all-unpublished = () {
+    name = 'all-unpublished'
+    root = make-root(name, AUTHORS_NOLANG)
+    fix = make-fixture(name, REFS)
+    put(fix, 'files/github.com/lizongying/nolang/glossary/package.noml', UNPUBLISHED_GLOSSARY)
+    put(fix, 'files/github.com/lizongying/nolang/noui/package.noml', UNPUBLISHED_NOUI)
+    rep, fatal = run(root, fix, '', false, false, NOW)
+
+    check-str(fatal, '', 'all-unpublished: fatal empty')
+    check-int(rep.errors, 0, 'all-unpublished: no errors')
+    check-int(rep.partial, 0, 'all-unpublished: not partial')
+    check(has-file(root, 'packages') == false, 'all-unpublished: no packages dir')
+    check(has-file(root, 'workspaces') == false, 'all-unpublished: no workspaces dir')
+    check-str(read-rel(root, 'latest.noml'), '[]\n', 'all-unpublished: latest empty')
+    check(has(root, 'state/sync.noml', '所有包均声明 publish = false'), 'all-unpublished: warning in state')
+}
+
 print('RUN nohub.sync.fixture')
 print('CASE full')
 t-full-sync()
@@ -468,6 +506,10 @@ print('CASE retry-latest')
 t-retry-latest()
 print('CASE force')
 t-force()
+print('CASE unpublished')
+t-unpublished()
+print('CASE all-unpublished')
+t-all-unpublished()
 print('PASS=' - PASSED.to-str() - ' FAIL=' - FAILED.to-str())
 {
     FAILED > 0 -> exit(1)

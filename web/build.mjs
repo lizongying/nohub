@@ -4,7 +4,7 @@
  *
  * 扫描仓库 packages/ 目录下的版本快照：
  *   packages/<pkg>/<host>/<owner>/<repo>/<repo_version>/package.noml
- * 以及同级的 latest.noml（含 version / commit），解析 noml 清单后生成：
+ * 以及同级的 latest.noml（含 version / commit / synced-at），解析 noml 清单后生成：
  *   - web/data.js    ：预编译索引（window.NOHUB_INDEX），本地预览用（含全部版本）
  *   - web/index.noml ：首页清单（gh-pages 发布到根级，前端 fetch 后直接渲染列表；
  *                      每包一条最新版本，只带列表所需字段，详情延迟请求）
@@ -201,24 +201,29 @@ function compareVersions(a, b) {
   return String(a).localeCompare(String(b));
 }
 
-/** 扫描 packages/ 下全部版本快照，附带解析后的 package.noml 与同级 latest.noml */
-function scanSnapshots() {
-  const files = walk(PACKAGES_DIR);
+/**
+ * 扫描 packages/ 下全部版本快照，附带解析后的 package.noml 与同级 latest.noml。
+ * publish == false 的快照不进索引：作者显式声明不发布，搜索页既不列出也不搜索
+ * （同步阶段同样不落快照，这里兜住历史遗留的未发布快照）。
+ */
+function scanSnapshots(packagesDir = PACKAGES_DIR) {
+  const files = walk(packagesDir);
   const snapshots = [];
 
   for (const file of files) {
-    const rel = path.relative(PACKAGES_DIR, file).split(path.sep);
+    const rel = path.relative(packagesDir, file).split(path.sep);
     // packages/<pkg>/<host>/<owner>/<repo>/<repo_version>/package.noml
     if (rel.length !== 6) continue;
     const [pkgDir, host, owner, repo, repoVersion] = rel;
 
     const pkg = parseNoml(fs.readFileSync(file, 'utf8'));
+    if (pkg && pkg.publish === false) continue;
 
     // latest.noml 位于 packages/<pkg>/<host>/<owner>/<repo>/latest.noml
     let latest = null;
     try {
       latest = parseNoml(
-        fs.readFileSync(path.join(PACKAGES_DIR, ...rel.slice(0, 4), 'latest.noml'), 'utf8'),
+        fs.readFileSync(path.join(packagesDir, ...rel.slice(0, 4), 'latest.noml'), 'utf8'),
       );
     } catch {
       latest = null;
@@ -283,11 +288,12 @@ function recordFromSnapshot({ pkgDir, host, owner, repo, repoVersion, pkg, lates
     docsUrl: resolveDocs(pkg),
     snapshotPath: `packages/${pkgDir}/${host}/${owner}/${repo}/${repoVersion}/package.noml`,
     latestCommit: latest?.commit ?? '',
+    latestSyncedAt: typeof latest?.['synced-at'] === 'string' ? latest['synced-at'] : '',
   };
 }
 
-function buildIndex() {
-  const records = scanSnapshots().map(recordFromSnapshot).sort(compareSnapshots);
+function buildIndex(packagesDir = PACKAGES_DIR) {
+  const records = scanSnapshots(packagesDir).map(recordFromSnapshot).sort(compareSnapshots);
   return {
     generatedAt: new Date().toISOString(),
     source: 'nohub packages/ 目录快照',
@@ -301,8 +307,8 @@ function buildIndex() {
  * 前端 fetch 后即可直接渲染列表，详情与历史版本再延迟请求。
  * 发布到 gh-pages 的 index.noml。
  */
-function buildManifest() {
-  const snapshots = scanSnapshots();
+function buildManifest(packagesDir = PACKAGES_DIR) {
+  const snapshots = scanSnapshots(packagesDir);
 
   // 按 包名@host/owner/repo 分组，取仓库版本最大者作为该包的首页条目
   const byKey = new Map();
@@ -344,17 +350,24 @@ function buildManifest() {
   };
 }
 
-const index = buildIndex();
-const banner = `// 由 web/build.mjs 自动生成，请勿手动修改。\n// 重新生成：node web/build.mjs\n`;
-fs.writeFileSync(OUT_FILE, `${banner}window.NOHUB_INDEX = ${JSON.stringify(index, null, 2)};\n`);
+export { scanSnapshots, recordFromSnapshot, buildIndex, buildManifest };
 
-const manifest = buildManifest();
-const manifestBanner = '; 由 web/build.mjs 自动生成，请勿手动修改。\n; 重新生成：node web/build.mjs\n';
-fs.writeFileSync(MANIFEST_FILE, manifestBanner + stringifyNoml(manifest) + '\n');
+// 直接 `node web/build.mjs` 时重建索引；被测试 import 时只提供纯函数、不写盘
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
-console.log(`✓ 索引已生成：${path.relative(ROOT, OUT_FILE)}`);
-console.log(`  共 ${index.count} 个包，扫描快照 ${walk(PACKAGES_DIR).length} 份`);
-for (const r of index.packages) {
-  console.log(`  - ${r.name}@${r.host}/${r.owner}/${r.repo} ${r.repoVersion} (tag ${r.tag})`);
+if (isMain) {
+  const index = buildIndex();
+  const banner = `// 由 web/build.mjs 自动生成，请勿手动修改。\n// 重新生成：node web/build.mjs\n`;
+  fs.writeFileSync(OUT_FILE, `${banner}window.NOHUB_INDEX = ${JSON.stringify(index, null, 2)};\n`);
+
+  const manifest = buildManifest();
+  const manifestBanner = '; 由 web/build.mjs 自动生成，请勿手动修改。\n; 重新生成：node web/build.mjs\n';
+  fs.writeFileSync(MANIFEST_FILE, manifestBanner + stringifyNoml(manifest) + '\n');
+
+  console.log(`✓ 索引已生成：${path.relative(ROOT, OUT_FILE)}`);
+  console.log(`  共 ${index.count} 个包，扫描快照 ${walk(PACKAGES_DIR).length} 份`);
+  for (const r of index.packages) {
+    console.log(`  - ${r.name}@${r.host}/${r.owner}/${r.repo} ${r.repoVersion} (tag ${r.tag})`);
+  }
+  console.log(`✓ 首页清单已生成：${path.relative(ROOT, MANIFEST_FILE)}（${manifest.packages.length} 个包）`);
 }
-console.log(`✓ 首页清单已生成：${path.relative(ROOT, MANIFEST_FILE)}（${manifest.packages.length} 个包）`);

@@ -8,7 +8,13 @@
 USAGE = '用法：\n  nohub sync [host/owner/repo] [选项]   同步收录的仓库\n  nohub --help                          显示帮助\n  nohub --version                       显示版本\n\n选项：\n  --root <dir>    实例仓库根目录（缺省：本仓库）\n  --dry-run       只报告，不写盘\n  --strict        有仓库失败或部分成功（有包被跳过）时以非零码退出\n  --force         忽略 state/sync.noml，重新抓取全部版本\n\n说明：\n  位置参数可写 host/owner/repo，也可简写 owner/repo（缺省 github.com）。\n  留空表示全量同步。全量同步会清理已不在收录记录里的仓库快照；\n  版本同步默认增量：state 里记录过的版本直接跳过，失败的最新版本会重试，\n  不产生无意义的文件重写与提交。--force 用于修复被改写的旧 tag。\n\n  参考实现里用 node bin/nohub.mjs sync 调用；工作流直接跑同一入口。\n'
 VERSION = '0.1.0'
 
-USAGE-BODY = USAGE.slice-bytes(0, core.sub-i(USAGE.len-bytes(), 1))
+USAGE-BODY-OPT = USAGE.slice-bytes(0, core.sub-i(USAGE.len-bytes(), 1)).to-str()
+USAGE-BODY str = USAGE
+USAGE-BODY-OPT: {
+    ok -> USAGE-BODY = it
+
+    -> _
+}
 
 exit-parse = (msg str, usage str) {
     eprint(msg - '\n\n' - USAGE-BODY)
@@ -101,7 +107,7 @@ argc > 1 -> {
                     i = core.add-i(i, 1)
                 }
 
-                a.starts-with('--root=') -> o.root = a.slice-bytes(7, a.len-bytes())
+                a.starts-with('--root=') -> o.root = a.slice(7, a.len())
 
                 a.starts-with('--') -> parse-error = '未知选项：' - a
 

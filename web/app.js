@@ -40,6 +40,8 @@
   function buildGroups() {
     GROUPS = {};
     PKGS.forEach(function (p) {
+      // publish == false：作者显式声明不发布，列表与搜索都不出现（兜住历史遗留快照）
+      if (p.publish === false) return;
       var repoKey = repoKeyOf(p);
       var k = p.name + '@' + repoKey;
       if (!GROUPS[k]) {
@@ -380,7 +382,7 @@
         '<div class="pkg-meta">' +
           '<span>' + escapeHtml(p.host) + '/' + escapeHtml(p.owner) + '/' + escapeHtml(p.repo) + '</span>' +
           (p.license ? '<span class="dot">' + escapeHtml(p.license) + '</span>' : '') +
-          '<span class="dot">' + (p.publish ? t('published') : t('unpublished')) + '</span>' +
+          '<span class="dot">' + t('category') + '</span>' +
           (verCount > 1 ? '<span class="dot">' + t('versionCount', { n: verCount }) + '</span>' : '') +
         '</div>' +
       '</button>';
@@ -594,7 +596,6 @@
               '<dt>' + t('keywords') + '</dt><dd><div class="pkg-tags" style="margin:0">' + (keywords || emptyDep) + '</div></dd>' +
               kvRow(t('category'), escapeHtml(p.category || '')) +
               kvRow(t('license'), escapeHtml(p.license || '')) +
-              kvRow(t('publishStatus'), p.publish ? t('published') : t('unpublished')) +
             '</dl>' +
           '</div>' +
           '<div class="detail-section">' +
@@ -631,6 +632,7 @@
             '</div>' +
             '<dl class="kv" style="margin-top:10px">' +
               kvRow('commit', escapeHtml(p.latestCommit || ''), true) +
+              kvRow(t('syncedAt'), fmtTime(p.latestSyncedAt)) +
             '</dl>' +
           '</div>' +
         '</div>' +
@@ -738,10 +740,12 @@
       if (!versions.some(function (v) { return v && v.version === defaultVersion; })) {
         versions = versions.concat([{ version: defaultVersion, commit: latest.commit || '' }]);
       }
+      var syncedAt = typeof latest['synced-at'] === 'string' ? latest['synced-at'] : '';
       group.meta = versions.map(function (v) {
         return {
           repoVersion: v.version,
           commit: v.commit || '',
+          syncedAt: syncedAt,
           snapshot: base + v.version + '/package.noml',
           entry: group.records[v.version] || null,
         };
@@ -758,7 +762,7 @@
         repo: parts[2] || '',
         repo_version: defaultVersion,
         snapshot: base + defaultVersion + '/package.noml',
-      }, pkg, { commit: latest.commit || '' });
+      }, pkg, { commit: latest.commit || '', 'synced-at': syncedAt });
       record.listOnly = false;
       group.records[defaultVersion] = record;
       group.default = record;
@@ -1021,6 +1025,7 @@
       docsUrl: resolveDocs(pkg),
       snapshotPath: entry.snapshot,
       latestCommit: latest && latest.commit ? latest.commit : '',
+      latestSyncedAt: latest && typeof latest['synced-at'] === 'string' ? latest['synced-at'] : '',
     };
   }
 
@@ -1061,7 +1066,7 @@
         repo: parts[2] || '',
         repo_version: rec.repoVersion,
         snapshot: rec.snapshot,
-      }, pkg, { commit: rec.commit || '' });
+      }, pkg, { commit: rec.commit || '', 'synced-at': rec.syncedAt || '' });
       rec.entry = record;
       group.records[rec.repoVersion] = record;
       return record;

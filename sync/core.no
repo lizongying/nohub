@@ -10,6 +10,12 @@
 # nogit/src/remote
 # nogit/src/httpclient
 
+; 每个仓库保留的最新版本数；更早的快照目录与包级索引条目在同步时清理。
+MAX-VERSIONS = 10
+
+; 按字节偏移截取子串并返回 str。
+; v0.4.37 起 str.slice-bytes 返回 ?[]byte（文本/二进制语义拆分），
+; 不再隐式转 str；这里统一做 to-str + unwrap，越界时回退空串。
 ; ---------------------------------------------------------------------------
 ; 数据结构
 ; ---------------------------------------------------------------------------
@@ -76,6 +82,7 @@ one-report {
     ref str
     versions []str
     cached i64
+    pruned []str
 }
 
 report {
@@ -139,7 +146,7 @@ contains-str = (arr []str, want str) (yes bool) {
 last-at = (s str) (pos i64) {
     pos = -1
     i <- [0..s.len-bytes()): {
-        ch = s.slice-bytes(i, add-i(i, 1))
+        ch = s.slice(i, add-i(i, 1))
         {
             ch == '@' -> pos = i
         }
@@ -150,7 +157,7 @@ key-of = (item str) (out str) {
     out = ''
     pos = last-at(item)
     {
-        pos >= 0 -> out = item.slice-bytes(add-i(pos, 1), item.len-bytes())
+        pos >= 0 -> out = item.slice(add-i(pos, 1), item.len-bytes())
     }
 }
 
@@ -214,7 +221,7 @@ to-int = (s str) (v i64) {
 
 join-path = (a str, b str) (out str) {
     {
-        a.ends-with('/') -> out = a.slice-bytes(0, sub-i(a.len-bytes(), 1))
+        a.ends-with('/') -> out = a.slice(0, sub-i(a.len-bytes(), 1))
 
         -> out = a
     }
@@ -284,13 +291,13 @@ remove-tree = (target str) {
 dir-of = (file str) (out str) {
     pos = -1
     i <- [0..file.len-bytes()): {
-        ch = file.slice-bytes(i, add-i(i, 1))
+        ch = file.slice(i, add-i(i, 1))
         {
             ch == '/' -> pos = i
         }
     }
     out = ''
-    pos > 0 -> out = file.slice-bytes(0, pos)
+    pos > 0 -> out = file.slice(0, pos)
     pos == 0 -> out = '/'
 }
 
@@ -434,18 +441,18 @@ parse-semver = (s str) (v semver) {
     v.has-pre = false
     name = s
     {
-        name.starts-with('v') -> name = name.slice-bytes(1, name.len-bytes())
+        name.starts-with('v') -> name = name.slice(1, name.len-bytes())
     }
     plus = name.find-byte-from('+', 0)
     {
-        plus >= 0 -> name = name.slice-bytes(0, plus)
+        plus >= 0 -> name = name.slice(0, plus)
     }
     dash = name.find-byte-from('-', 0)
     core = name
     {
         dash >= 0 -> {
-            core = name.slice-bytes(0, dash)
-            v.pre = name.slice-bytes(add-i(dash, 1), name.len-bytes())
+            core = name.slice(0, dash)
+            v.pre = name.slice(add-i(dash, 1), name.len-bytes())
             v.has-pre = v.pre.len-bytes() > 0
         }
     }
@@ -520,7 +527,7 @@ cmp-str = (a str, b str) (cmp i64) {
 is-digit-str = (s str) (yes bool) {
     yes = s.len-bytes() > 0
     i <- [0..s.len-bytes()): {
-        ch = s.slice-bytes(i, add-i(i, 1))
+        ch = s.slice(i, add-i(i, 1))
         yes = yes && cmp-str(ch, '0') >= 0 && cmp-str(ch, '9') <= 0
     }
 }
@@ -646,7 +653,7 @@ list-versions = (names str, shas str, count i64) (vs []version, n i64) {
         }
         {
             nm.starts-with('refs/tags/') -> {
-                full = nm.slice-bytes(10, nm.len-bytes())
+                full = nm.slice(10, nm.len-bytes())
                 {
                     full.ends-with('^{}') -> _
 
@@ -827,7 +834,7 @@ load-authors = (repos-dir str, f filter) (authors []author, err str) {
         fi <- [0..files.len()): {
             file = arr-str(files, fi)
             file.ends-with('.noml') == false -> continue
-            owner = file.slice-bytes(0, sub-i(file.len-bytes(), 5))
+            owner = file.slice(0, sub-i(file.len-bytes(), 5))
             f.owner.len-bytes() > 0 && f.owner != owner -> continue
             path = join-path(host-dir, file)
             more, e = parse-author-file(path, host, owner)
@@ -849,7 +856,7 @@ load-authors = (repos-dir str, f filter) (authors []author, err str) {
 make-url = (host str, owner str, repo str, ref str, repo-path str) (out str) {
     p = repo-path
     {
-        p.starts-with('/') -> p = p.slice-bytes(1, p.len-bytes())
+        p.starts-with('/') -> p = p.slice(1, p.len-bytes())
     }
     {
         host == 'github.com' -> out = 'https://raw.githubusercontent.com/' - owner - '/' - repo - '/' - ref - '/' - p
@@ -981,6 +988,24 @@ arr-manifest = (arr []manifest, i i64) (out manifest) {
     r = arr[i]
     r: {
         ok -> out = it
+
+        nil || err -> _
+    }
+}
+
+; package.noml 显式声明 publish = false：不同步、不写入索引（仅记入 skipped）
+manifest-unpublished = (m manifest) (yes bool) {
+    yes = false
+    r = noml.parse(m.raw)
+    r: {
+        ok -> {
+            b = it.get-bool('publish')
+            b: {
+                ok -> yes = it == false
+
+                nil || err -> _
+            }
+        }
 
         nil || err -> _
     }
@@ -1186,26 +1211,41 @@ do-version = (o opts, host str, owner str, name str, ver version, is-latest bool
     fatal.len-bytes() > 0 -> return
 
     written []manifest
+    unpublished = 0
     for-m []manifest = manifests
     ci <- [0..for-m.len()): {
         m = arr-manifest(for-m, ci)
-        ok, err, pkg-version, ws = check-manifest(m, names, shas, count, ver.name)
+        unpub = manifest-unpublished(m)
         {
-            ! ok -> {
-                skipped.push(ver.name - '\t' - m.key - '\t' - m.rel-path - '\t' - err)
-                warnings.push(ver.name - '/' - m.key - ': ' - err - '（已跳过该包）')
+            unpub -> {
+                unpublished = add-i(unpublished, 1)
+                skipped.push(ver.name - '\t' - m.key - '\t' - m.rel-path - '\t' - 'publish = false，未发布，跳过同步')
             }
 
             -> {
-                wi <- [0..ws.len()): {
-                    warnings.push(ver.name - '/' - m.key - ': ' - arr-str(ws, wi))
+                ok, err, pkg-version, ws = check-manifest(m, names, shas, count, ver.name)
+                {
+                    ! ok -> {
+                        skipped.push(ver.name - '\t' - m.key - '\t' - m.rel-path - '\t' - err)
+                        warnings.push(ver.name - '/' - m.key - ': ' - err - '（已跳过该包）')
+                    }
+
+                    -> {
+                        wi <- [0..ws.len()): {
+                            warnings.push(ver.name - '/' - m.key - ': ' - arr-str(ws, wi))
+                        }
+                        m.version = pkg-version
+                        written.push(m)
+                    }
                 }
-                m.version = pkg-version
-                written.push(m)
             }
         }
     }
     written.len() == 0 -> {
+        unpublished > 0 && unpublished == manifests.len() -> {
+            status = 'skipped'
+            warnings.push(ver.name - ': 所有包均声明 publish = false，跳过该版本')
+        }
         is-latest -> {
             status = 'error'
             fatal = '所有包都未通过校验，已全部跳过'
@@ -1237,7 +1277,7 @@ do-version = (o opts, host str, owner str, name str, ver version, is-latest bool
             write-if-changed(join-path(dir, 'package.noml'), wm.raw)
         }
     }
-    written.len() < manifests.len() -> status = 'partial'
+    written.len() < sub-i(manifests.len(), unpublished) -> status = 'partial'
     pi <- [0..written.len()): {
         wm = arr-manifest(written, pi)
         packages.push(wm.name)
@@ -1377,6 +1417,61 @@ write-state = (o opts, old noml.doc, old-root i64, ups []state-entry) (written b
 ; ---------------------------------------------------------------------------
 ; 清理与 latest 汇总
 ; ---------------------------------------------------------------------------
+
+; 删除单个仓库里超出保留窗口的版本目录（workspaces 与每个包的 packages 下）。
+; keep 之外的版本目录一律视为旧版本；latest.noml 是文件，fs.is-dir 会排除。
+prune-old-versions = (o opts, host str, owner str, name str, keep []str) (removed []str) {
+    base = join-path(o.root, 'workspaces')
+    base = join-path(base, host)
+    base = join-path(base, owner)
+    repo-dir = join-path(base, name)
+    fs.is-dir(repo-dir) -> {
+        names = fs.dir-entries(repo-dir)
+        n <- names: {
+            {
+                contains-str(keep, n) == false -> {
+                    dir = join-path(repo-dir, n)
+                    {
+                        fs.is-dir(dir) -> {
+                            removed.push('workspaces/' - host - '/' - owner - '/' - name - '/' - n)
+                            {
+                                o.dry-run == false -> remove-tree(dir)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    pkgs = fs.dir-entries(join-path(o.root, 'packages'))
+    pkg <- pkgs: {
+        pdir = join-path(o.root, 'packages')
+        pdir = join-path(pdir, pkg)
+        pdir = join-path(pdir, host)
+        pdir = join-path(pdir, owner)
+        rdir = join-path(pdir, name)
+        {
+            fs.is-dir(rdir) -> {
+                names = fs.dir-entries(rdir)
+                n <- names: {
+                    {
+                        contains-str(keep, n) == false -> {
+                            dir = join-path(rdir, n)
+                            {
+                                fs.is-dir(dir) -> {
+                                    removed.push('packages/' - pkg - '/' - host - '/' - owner - '/' - name - '/' - n)
+                                    {
+                                        o.dry-run == false -> remove-tree(dir)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 prune = (o opts, live []str) (removed []str, removed-keys []str) {
     removed-keys = []
@@ -1782,27 +1877,36 @@ sync-one = (o opts, sd noml.doc, sroot i64, host str, owner str, a author) (r on
                 }
             }
             v = version{}
-            v.name = head.slice-bytes(0, 7)
+            v.name = head.slice(0, 7)
             v.commit = head
             v.ref = branch
             vs.push(v)
         }
     }
     vcount = vs.len()
-    for-vs []version = vs
-    vi <- [0..vcount): {
+
+    ; 每个仓库只保留最新 MAX-VERSIONS 个版本：更早的 tag 不抓取、不写快照、不进索引。
+    keep-from = 0
+    vcount > MAX-VERSIONS -> keep-from = sub-i(vcount, MAX-VERSIONS)
+    active []version
+    ai <- [keep-from..vcount): {
+        active.push(arr-version(vs, ai))
+    }
+    active-count = active.len()
+    for-vs []version = active
+    vi <- [0..active-count): {
         v = arr-version(for-vs, vi)
         r.versions.push(v.name)
     }
-    latest = arr-version(vs, sub-i(vcount, 1))
+    latest = arr-version(active, sub-i(active-count, 1))
     r.version = latest.name
     r.commit = latest.commit
     r.ref = latest.ref
 
     latest-packages []str
-    vi <- [0..vcount): {
-        v = arr-version(vs, vi)
-        is-latest = vi == sub-i(vcount, 1)
+    vi <- [0..active-count): {
+        v = arr-version(active, vi)
+        is-latest = vi == sub-i(active-count, 1)
         cached = o.force == false && contains-str(seen, v.name) && (is-latest == false || ! retry-latest)
         {
             cached -> r.cached = add-i(r.cached, 1)
@@ -1848,7 +1952,10 @@ sync-one = (o opts, sd noml.doc, sroot i64, host str, owner str, a author) (r on
         }
     }
     r.packages = latest-packages
-    write-indexes(o, host, owner, name, vs, idx-pkg, idx-ver, idx-commit)
+    write-indexes(o, host, owner, name, active, idx-pkg, idx-ver, idx-commit)
+
+    ; 清理超出保留窗口的历史快照；即使全量命中缓存也要执行。
+    r.pruned = prune-old-versions(o, host, owner, name, r.versions)
 
     {
         touched > 0 || ! prior-ok -> {
@@ -2008,6 +2115,7 @@ print-report = (rep report, o opts) {
                 out = out - '  ' - mark - ' ' - where - ' ' - r.version - '（' - r.branch - '）'
                 r.versions.len() > 1 -> out = out - '，' - r.versions.len().to-str() - ' 个版本'
                 r.cached > 0 -> out = out - '，跳过 ' - r.cached.to-str() - ' 个已同步版本'
+                r.pruned.len() > 0 -> out = out - '，清理 ' - r.pruned.len().to-str() - ' 个旧版本'
                 out = out - ' 包：' - pkgs - '\n'
                 s <- r.skipped: {
                     parts = s.split('\t')

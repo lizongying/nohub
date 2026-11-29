@@ -5,6 +5,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { parseNoml } from '../lib/noml.mjs';
+import { scanSnapshots, buildIndex, buildManifest } from '../web/build.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -254,6 +255,7 @@ async function runApp({ search, local, index }) {
   for (let i = 0; i < 30; i++) await new Promise((r) => setImmediate(r));
   return {
     detail: el('q#detailPane').innerHTML,
+    results: el('q#results').innerHTML,
     historyCalls,
     listeners: el('q#results').listeners,
     detailListeners: el('q#detailPane').listeners,
@@ -493,4 +495,79 @@ test('语言切换：重渲染统计、chips 与结果计数', async () => {
   setLang('zh-CN');
   assert.match(res.headerStats.innerHTML, /个包/, '切回简中应恢复');
   assert.equal(res.langSelect.value, 'zh-CN', '选择器应同步为当前语言');
+});
+
+/** 测试临时目录统一放项目 tmp/ 下，不污染仓库根目录。 */
+function makeTestTmpDir() {
+  const tmpRoot = path.join(ROOT, 'tmp');
+  fs.mkdirSync(tmpRoot, { recursive: true });
+  return fs.mkdtempSync(path.join(tmpRoot, '.test-tmp-'));
+}
+
+/** 造一个临时 packages/ 树：glossary 最新版本未发布，旧版本与 noui 已发布 */
+function makeSnapshotTree() {
+  const dir = makeTestTmpDir();
+  const put = (rel, text) => {
+    const full = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(full), { recursive: true });
+    fs.writeFileSync(full, text);
+  };
+  const manifest = (name, publishLine) =>
+    `{\n  name: '${name}'\n  version: '0.1.0'\n  license: 'MIT'\n${publishLine}}\n`;
+  put('packages/glossary/github.com/lizongying/nolang/v0.4.27/package.noml', manifest('glossary', ''));
+  put(
+    'packages/glossary/github.com/lizongying/nolang/v0.4.28/package.noml',
+    manifest('glossary', '  publish: false\n'),
+  );
+  put('packages/noui/github.com/lizongying/nolang/v0.4.28/package.noml', manifest('noui', ''));
+  return dir;
+}
+
+test('构建索引：publish: false 的快照不进 data.js / index.noml，最新版本回退到最近已发布版本', (t) => {
+  const dir = makeSnapshotTree();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const packagesDir = path.join(dir, 'packages');
+
+  assert.deepEqual(
+    scanSnapshots(packagesDir).map((s) => `${s.pkgDir}@${s.repoVersion}`).sort(),
+    ['glossary@v0.4.27', 'noui@v0.4.28'],
+    '未发布的快照应被过滤',
+  );
+
+  const index = buildIndex(packagesDir);
+  assert.equal(index.count, 2, '索引只含已发布快照');
+  assert.ok(!index.packages.some((p) => p.name === 'glossary' && p.repoVersion === 'v0.4.28'));
+
+  const manifest = buildManifest(packagesDir);
+  assert.equal(manifest.packages.length, 2, '首页清单只含已发布包');
+  const glossary = manifest.packages.find((p) => p.name === 'glossary');
+  assert.equal(glossary.version, 'v0.4.27', '最新版本未发布时应回退到最近已发布版本');
+  assert.equal(glossary.publish, true);
+  assert.equal(manifest.packages.find((p) => p.name === 'noui').version, 'v0.4.28');
+});
+
+test('运行时：publish: false 的包不出现在列表与搜索，深链也不打开', async () => {
+  const base = localIndex().packages[0];
+  const hidden = { ...base, name: 'hidden', version: 'v0.4.28', repoVersion: 'v0.4.28', publish: false };
+  const index = {
+    generatedAt: base.version, source: 'test', count: 2,
+    packages: [hidden, ...localIndex().packages],
+  };
+
+  const res = await runApp({ local: true, index, search: '' });
+  assert.match(res.resultsMeta.innerHTML, /共 <b>1<\/b> 個套件/, '统计只计已发布包');
+  assert.doesNotMatch(res.results, /pkg-name">hidden</, '列表不应出现未发布的包');
+  assert.match(res.results, /pkg-name">glossary</, '列表仍展示已发布包');
+
+  const dl = await runApp({
+    local: true,
+    index,
+    search: '?package=hidden:v0.4.28@github.com/lizongying/nolang',
+  });
+  assert.match(dl.detail, /detail-empty/, '深链指向未发布包时不应打开详情');
+  assert.ok(dl.historyCalls.length > 0, '深链应改写地址栏');
+  assert.ok(
+    dl.historyCalls.every((u) => !new URL('https://x' + u).searchParams.has('package')),
+    '未发布包的 package 参数应被清除',
+  );
 });

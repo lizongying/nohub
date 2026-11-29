@@ -47,8 +47,15 @@ const REFS = new Map([
   ['refs/tags/v0.4.28', SHA_B],
 ]);
 
+/** 测试临时目录统一放项目 tmp/ 下，不污染仓库根目录。 */
+function makeTestTmpDir() {
+  const tmpRoot = path.join(ROOT, 'tmp');
+  fs.mkdirSync(tmpRoot, { recursive: true });
+  return fs.mkdtempSync(path.join(tmpRoot, '.test-tmp-'));
+}
+
 function makeRoot() {
-  const dir = fs.mkdtempSync(path.join(ROOT, '.test-tmp-'));
+  const dir = makeTestTmpDir();
   fs.mkdirSync(path.join(dir, 'repos', 'github.com'), { recursive: true });
   return dir;
 }
@@ -131,6 +138,7 @@ test('全量同步：写快照、包级 latest、根 latest 与 state', async (t
   assert.deepEqual(latest, {
     version: 'v0.4.28',
     commit: SHA_B,
+    'synced-at': NOW,
     versions: [
       { version: 'v0.4.27', commit: SHA_A },
       { version: 'v0.4.28', commit: SHA_B },
@@ -176,6 +184,7 @@ test('全量同步：为每个仓库版本都写快照，latest 带全量版本�
     {
       version: 'v0.4.28',
       commit: SHA_B,
+      'synced-at': NOW,
       versions: [
         { version: 'v0.4.27', commit: SHA_A },
         { version: 'v0.4.28', commit: SHA_B },
@@ -553,6 +562,7 @@ test('增量同步：新增 tag 只抓新版本，旧版本索引与快照保留
     {
       version: 'v0.4.29',
       commit: SHA_C,
+      'synced-at': '2026-11-21T08:00:00.000Z',
       versions: [
         { version: 'v0.4.27', commit: SHA_A },
         { version: 'v0.4.28', commit: SHA_B },
@@ -617,4 +627,121 @@ test('force：忽略增量状态，重新抓取全部版本', async (t) => {
   assert.equal(report.repos[0].cached, 0);
   assert.deepEqual([...new Set(seen)].sort(), ['v0.4.27', 'v0.4.28']);
   assert.equal(parseNoml(read(dir, 'state/sync.noml'))['github.com/lizongying/nolang']['last-sync-at'], '2026-11-21T08:00:00.000Z');
+});
+
+test('publish: false 的包不同步：不落快照、不进 latest，也不计部分失败', async (t) => {
+  const dir = makeRoot();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  writeAuthors(dir, `[\n  'nolang',\n]\n`);
+
+  const files = {
+    ...baseFiles,
+    'github.com/lizongying/nolang|/noui/package.noml': NOUI.replace(
+      "  license: 'MIT'",
+      "  license: 'MIT'\n  publish: false",
+    ),
+  };
+  const report = await sync({ root: dir, now: NOW, fetchRepoFile: fakeFetcher(files), lsRemote });
+
+  assert.equal(report.errors, 0);
+  assert.equal(report.partial, 0);
+  assert.equal(report.repos[0].status, 'ok');
+  // 每个版本各跳过一次，原因写在报告里
+  assert.deepEqual(
+    report.repos[0].skipped.map((s) => `${s.version}/${s.key}`),
+    ['v0.4.27/noui', 'v0.4.28/noui'],
+  );
+  assert.match(report.repos[0].skipped[0].reason, /publish = false/);
+  // 未发布的包一个字节都不写
+  assert.ok(!exists(dir, 'packages/noui'));
+  assert.ok(exists(dir, 'packages/glossary/github.com/lizongying/nolang/v0.4.28/package.noml'));
+  // 根 latest 与 state.packages 只含已发布包
+  assert.deepEqual(parseNoml(read(dir, 'latest.noml')), ['glossary:v0.4.28@github.com/lizongying/nolang']);
+  assert.deepEqual(
+    parseNoml(read(dir, 'state/sync.noml'))['github.com/lizongying/nolang'].packages,
+    ['glossary'],
+  );
+});
+
+test('所有包都 publish: false：整仓该版本记为 skipped，不写任何快照', async (t) => {
+  const dir = makeRoot();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  writeAuthors(dir, `[\n  'nolang',\n]\n`);
+
+  const off = (text) => text.replace("  license: 'Apache-2.0'", "  license: 'Apache-2.0'\n  publish: false");
+  const files = {
+    ...baseFiles,
+    'github.com/lizongying/nolang|/glossary/package.noml': off(GLOSSARY),
+    'github.com/lizongying/nolang|/noui/package.noml': NOUI.replace(
+      "  license: 'MIT'",
+      "  license: 'MIT'\n  publish: false",
+    ),
+  };
+  const report = await sync({ root: dir, now: NOW, fetchRepoFile: fakeFetcher(files), lsRemote });
+
+  assert.equal(report.errors, 0);
+  assert.equal(report.partial, 0);
+  assert.deepEqual(
+    report.repos[0].versions.map((v) => [v.version, v.status]),
+    [['v0.4.27', 'skipped'], ['v0.4.28', 'skipped']],
+  );
+  assert.ok(report.repos[0].warnings.some((w) => w.includes('所有包均声明 publish = false')));
+  assert.ok(!exists(dir, 'packages'));
+  assert.ok(!exists(dir, 'workspaces'));
+  assert.deepEqual(parseNoml(read(dir, 'latest.noml')), []);
+  assert.deepEqual(parseNoml(read(dir, 'state/sync.noml'))['github.com/lizongying/nolang'].packages, []);
+});
+
+test('最新版本转为 publish: false：旧版本快照保留，包级索引回退到已发布版本', async (t) => {
+  const dir = makeRoot();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  writeAuthors(dir, `[\n  'nolang',\n]\n`);
+
+  await sync({ root: dir, now: NOW, fetchRepoFile: fakeFetcher(baseFiles), lsRemote });
+  assert.ok(exists(dir, 'packages/glossary/github.com/lizongying/nolang/v0.4.28/package.noml'));
+
+  const refs = new Map([
+    ...REFS,
+    ['HEAD', SHA_C],
+    ['refs/heads/main', SHA_C],
+    ['refs/tags/v0.4.29', SHA_C],
+  ]);
+  const files = {
+    ...baseFiles,
+    'github.com/lizongying/nolang|/glossary/package.noml': GLOSSARY.replace(
+      "  license: 'Apache-2.0'",
+      "  license: 'Apache-2.0'\n  publish: false",
+    ),
+  };
+  const report = await sync({
+    root: dir,
+    now: '2026-11-21T08:00:00.000Z',
+    fetchRepoFile: fakeFetcher(files),
+    lsRemote: async () => ({ refs, defaultBranch: 'main' }),
+  });
+
+  assert.equal(report.errors, 0);
+  assert.equal(report.partial, 0);
+  // noui 仍在发布，glossary 转为未发布：版本记为 ok，glossary 只进 skipped
+  assert.deepEqual(
+    report.repos[0].versions.map((v) => [v.version, v.status]),
+    [['v0.4.27', 'cached'], ['v0.4.28', 'cached'], ['v0.4.29', 'ok']],
+  );
+  assert.ok(report.repos[0].skipped.some((s) => s.version === 'v0.4.29' && s.key === 'glossary'));
+  // v0.4.29 的 glossary 不落盘，noui 照常写；包级索引回退到已发布的 v0.4.28 / v0.4.29
+  assert.ok(!exists(dir, 'packages/glossary/github.com/lizongying/nolang/v0.4.29'));
+  assert.ok(exists(dir, 'packages/noui/github.com/lizongying/nolang/v0.4.29/package.noml'));
+  assert.equal(
+    parseNoml(read(dir, 'packages/glossary/github.com/lizongying/nolang/latest.noml')).version,
+    'v0.4.28',
+  );
+  assert.equal(
+    parseNoml(read(dir, 'packages/noui/github.com/lizongying/nolang/latest.noml')).version,
+    'v0.4.29',
+  );
+  // 根 latest.noml 只汇总最新版本：glossary 在 v0.4.29 未发布，故不再列出；
+  // 站点索引由 packages/ 快照生成，仍会展示已发布的 v0.4.28
+  assert.deepEqual(parseNoml(read(dir, 'latest.noml')), [
+    'noui:v0.4.29@github.com/lizongying/nolang',
+  ]);
 });

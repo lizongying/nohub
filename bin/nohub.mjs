@@ -118,7 +118,8 @@ function printReport(report, opts) {
     const pkgs = r.packages.map((p) => p.name).join(', ');
     const vers = Array.isArray(r.versions) && r.versions.length > 1 ? `，${r.versions.length} 个版本` : '';
     const cached = r.cached ? `，跳过 ${r.cached} 个已同步版本` : '';
-    out.write(`  ${mark} ${where} ${r.version}（${r.branch}）${vers}${cached} 包：${pkgs}\n`);
+    const pruned = Array.isArray(r.pruned) && r.pruned.length > 0 ? `，清理 ${r.pruned.length} 个旧版本` : '';
+    out.write(`  ${mark} ${where} ${r.version}（${r.branch}）${vers}${cached}${pruned} 包：${pkgs}\n`);
     for (const s of r.skipped ?? []) {
       out.write(`    - 跳过 ${s.key}（${s.path}）：${s.reason}\n`);
     }

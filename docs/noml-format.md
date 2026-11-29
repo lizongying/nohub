@@ -154,7 +154,7 @@ noml 是 Nolang 字面量语法，不是 JSON、也不是 TOML。规则如下：
 | `readme` | str | `/README.md` | 仓库相对路径，预览时展示 |
 | `tag_prefix` | str | `''` | tag 前缀，详见第 7 节 |
 | `tag_pattern` | str | 用 `version` 作 tag | tag 模板，`{version}` 占位 |
-| `publish` | bool | `true` | 是否对外可见；`false` 仅入库不展示 |
+| `publish` | bool | `true` | 是否对外可见；`false` 的包不同步、不写入快照与索引，搜索页也不展示（记入 skipped） |
 
 依赖元素沿用 `no` 的 `SplitDepSpec` 规则：以最后一段路径之后的最右侧 `:` 切分 key 与 version；version 可省略（默认 `*`）；支持 `nogit:v0.1.33@github.com/o/r` 内嵌版本形式。
 
@@ -380,7 +380,7 @@ node bin/nohub.mjs sync --root <dir>           # 指向另一个实例仓库
 8. 旧版本抓不到任何清单（上游早期 tag 尚未引入 `workspace.noml`）时只跳过该版本并告警；最新版本抓不到则整仓失败。
 9. 把每个仓库的同步状态写入 `state/sync.noml`。
 
-同步是幂等且增量的：清单内容未变化时不重写文件；版本全部命中缓存时连 `last-sync-at` 都不刷新，避免每日任务产生空提交。包级 `latest.noml` 的 `versions` 索引以磁盘现状为底稿，跳过旧版本时仍保留完整版本列表。单个仓库失败不影响其他仓库；单个包失败把该仓库标记为 `partial`，失败原因记进 `state/sync.noml` 与告警。
+同步是幂等且增量的：清单内容未变化时不重写文件；版本全部命中缓存时连 `last-sync-at` 都不刷新，避免每日任务产生空提交。包级 `latest.noml` 的 `versions` 索引以磁盘现状为底稿，但只保留版本最高的 10 个条目；更早版本的快照目录与索引条目一并清理。单个仓库失败不影响其他仓库；单个包失败把该仓库标记为 `partial`，失败原因记进 `state/sync.noml` 与告警。
 
 `state/sync.noml` 是 nohub 内部状态，**不是**规范要求的三类文件之一，参考实现用它记录上次同步结果，`versions` 同时作为增量同步的已处理版本清单，便于排查与跳过旧版本：
 
@@ -422,10 +422,10 @@ latest.noml
 
 - `<host>/<owner>/<repo>` 由作者记录路径解析。
 - `<pkg>` 是 `workspace.noml` 的键，必须与 `package.noml` 的 `name` 一致。
-- `<version>` 是**仓库版本**：同步时用 `git ls-remote` 取该仓库的**全部语义化 tag**（如 `v0.4.28`、`v0.4.27`…），每个 tag 各写一份快照；仓库没有 tag 时退化为 `branch` HEAD 的短 SHA，只写一份。它决定快照目录的名字，与 `package.noml` 里包自报的 `version` 字段可以不同。
+- `<version>` 是**仓库版本**：同步时用 `git ls-remote` 取该仓库的**全部语义化 tag**（如 `v0.4.28`、`v0.4.27`…），只为版本最高的 10 个 tag 各写一份快照，更早的 tag 不落盘且已有快照会清理；仓库没有 tag 时退化为 `branch` HEAD 的短 SHA，只写一份。它决定快照目录的名字，与 `package.noml` 里包自报的 `version` 字段可以不同。
 - `latest.noml` 分两层：
   - **全局**：仓库根目录一份，noml 数组，每个元素是一条 `<pkg>:<version>@<host>/<owner>/<repo>` 规格（与 `no` 的依赖写法 `key:version@host/owner/repo` 一致），供搜索与安装快速列出所有包的最新版本。
-  - **包级**：`packages/<pkg>/<host>/<owner>/<repo>/latest.noml`，对象 `{ version, commit }`，记录该包当前最新的仓库版本与 commit，供索引构建读取 `latestCommit`。
+  - **包级**：`packages/<pkg>/<host>/<owner>/<repo>/latest.noml`，对象 `{ version, commit, synced-at, versions }`，记录该包当前最新的仓库版本、commit 与本次同步时间，供索引构建读取 `latestCommit` / `latestSyncedAt`；`versions` 是最多 10 条 `{ version, commit }` 的升序索引，对应磁盘上保留的快照版本。
 
 ```noml
 [
@@ -449,9 +449,9 @@ packages/glossary/github.com/lizongying/nolang/latest.noml
 
 并在根目录 `latest.noml` 写入/更新对应条目，例如 `'glossary:v0.4.28@github.com/lizongying/nolang'`（只列最新版本）。
 
-同步是**全量版本**的：每次触发都会按全部语义化 tag 补齐快照，历史版本不会漏。旧 tag 上若还没有 `workspace.noml` / `package.noml`，该版本只跳过并告警。
+同步按**全部语义化 tag** 计算版本，但每次只补齐版本最高的 10 个 tag 的快照；窗口外的老版本不抓取，磁盘上已有的对应目录会在同步时清理。旧 tag 上若还没有 `workspace.noml` / `package.noml`，该版本只跳过并告警。
 
-快照是**不可变**的：同一 `<version>` 目录一旦写入就不再修改；版本更新写新目录，旧版本保留，`latest.noml` 原子指向新版本。删除作者记录里的仓库时，同步任务清理该仓库的 `workspaces/...` 与 `packages/...` 目录（含包级 `latest.noml`），并从根 `latest.noml` 移除对应条目、从索引移除；已安装用户不受影响，因为源码始终在原仓库。
+快照在**保留窗口内是不可变**的：同一 `<version>` 目录一旦写入就不再修改；版本更新写新目录，`latest.noml` 原子指向新版本，仅保留最新 10 个版本，更早的目录与索引条目会被清理。删除作者记录里的仓库时，同步任务清理该仓库的 `workspaces/...` 与 `packages/...` 目录（含包级 `latest.noml`），并从根 `latest.noml` 移除对应条目、从索引移除；已安装用户不受影响，因为源码始终在原仓库。
 
 ---
 
@@ -500,7 +500,7 @@ packages/glossary/github.com/lizongying/nolang/latest.noml
 | 许可证合规 | `license` 若写了则必须是有效 SPDX 标识字符串 | 跳过该包 |
 | 许可证存在 | `license` 允许缺省 | 告警 |
 | 无重复收录 | 包名在本实例内唯一（跨实例允许同名，由源区分） | 跳过该包 |
-| 可见性 | `publish: false` 的包入库但不对外展示 | — |
+| 可见性 | `publish: false` 的包不同步、不展示：不落快照、不进 latest 与索引，只记入 skipped | — |
 
 **失败隔离**：校验以包为单位。单个包不合法只跳过它自己，同一仓库的其他包照常入库，该仓库标记为 `partial`；一个包都没通过时整仓标记 `error` 且不写任何快照。仓库之间也互相隔离，一个仓库失败不影响其他仓库。跳过原因与告警都记入 `state/sync.noml`。
 
@@ -517,7 +517,7 @@ nohub 同步产出的是 `packages/**/package.noml` 快照与 `latest.noml`，`w
 | `name` | `package.noml` |
 | `version` / `tag` / `commit` | 版本标签解析结果（`version` 缺省时为仓库版本，见第 7 节） |
 | `repo_version` | 同步时解析的仓库版本，即快照目录名（见 6.8） |
-| `docs_url` / `snapshot_path` / `latest_commit` | docs 回退链结果；快照相对路径；包级 `latest.noml` 的 commit |
+| `docs_url` / `snapshot_path` / `latest_commit` / `latest_synced_at` | docs 回退链结果；快照相对路径；包级 `latest.noml` 的 commit 与 synced-at |
 | `description` / `keywords` / `category` | `package.noml` |
 | `author` / `email` / `organization` | `package.noml` |
 | `repository` / `homepage` / `docs` | `package.noml`（docs 按回退链） |
@@ -528,20 +528,19 @@ nohub 同步产出的是 `packages/**/package.noml` 快照与 `latest.noml`，`w
 | `owner` / `host` | 由路径 `repos/<host>/<owner>.noml` 解析 |
 | `repo` / `branch` | 作者文件数组元素 + 缺省值 |
 | `publish` | `package.noml` |
-| `synced_at` | 同步任务 |
 
 索引只保存这些元数据，不保存源码。每条记录都对应一份不可变快照 `packages/<name>/<host>/<owner>/<repo>/<repo_version>/package.noml`。
 
 ### 9.1 gh-pages 数据布局与前端解析
 
-`web/build.mjs` 除 `web/data.js`（本地预览注入）外，还生成根级首页清单 `web/index.noml`：按 `name@host/owner/repo` 分组，每包只保留仓库版本最高的一条，字段为首页列表/搜索所需（`name` / `tag` / `repo` / `version` / `description` / `keywords` / `category` / `license` / `author` / `email` / `repository` / `publish`）。其中 `repo` 是合成字段 `host/owner/repo`，`version` 即仓库版本（不再单列 `repo_version`、`snapshot`、`host`、`owner`）。工作流把它和同步产出的 `packages/`、`workspaces/`、`latest.noml` 一起发布到 gh-pages 根级：
+`web/build.mjs` 除 `web/data.js`（本地预览注入）外，还生成根级首页清单 `web/index.noml`：按 `name@host/owner/repo` 分组，每包只保留仓库版本最高的一条，字段为首页列表/搜索所需（`name` / `tag` / `repo` / `version` / `description` / `keywords` / `category` / `license` / `author` / `email` / `repository` / `publish`）。其中 `repo` 是合成字段 `host/owner/repo`，`version` 即仓库版本（不再单列 `repo_version`、`snapshot`、`host`、`owner`）。`publish: false` 的快照不参与分组与展示：同步阶段就不会落盘，构建时对历史遗留快照再过滤一遍。工作流把它和同步产出的 `packages/`、`workspaces/`、`latest.noml` 一起发布到 gh-pages 根级：
 
 ```
 index.html  app.js  styles.css  noml.js
 index.noml                  # 首页清单：packages[] 每包一条最新版本，只带列表字段
 latest.noml                 # 根清单：['name:version@host/owner/repo', ...]
 packages/<name>/<host>/<owner>/<repo>/
-  latest.noml               # 版本索引：version / commit / versions[]（升序）
+  latest.noml               # 版本索引：version / commit / synced-at / versions[]（升序）
   <repo_version>/package.noml
 workspaces/<host>/<owner>/<repo>/<repo_version>/workspace.noml
 ```
