@@ -24,8 +24,9 @@ on:
         default: false
   push:
     branches: [main]
-    # repos/** 变更后即时同步；web/** 仅改页面时也要重新发布到 gh-pages
-    paths: ['repos/**', 'web/index.html', 'web/app.js', 'web/styles.css', 'web/noml.js', 'web/i18n.js']
+    # repos/** 变更后即时同步；web/** 仅改页面时也要重新发布到 gh-pages；
+    # sync/package.noml 升级同步器依赖时立即重跑，避免等每日定时兜底
+    paths: ['repos/**', 'web/index.html', 'web/app.js', 'web/styles.css', 'web/noml.js', 'web/i18n.js', 'sync/package.noml']
 
 permissions:
   contents: write
