@@ -2,4 +2,5 @@
   'nolang',
   'notools',
   'nohub',
+  'noui',
 ]
