@@ -1,6 +1,6 @@
 [
-  'sync:v0.1.8@github.com/lizongying/nohub',
-  'validate:v0.1.8@github.com/lizongying/nohub',
+  'sync:v0.1.9@github.com/lizongying/nohub',
+  'validate:v0.1.9@github.com/lizongying/nohub',
   'glossary:v0.4.41@github.com/lizongying/nolang',
   'mysql-driver:v0.4.41@github.com/lizongying/nolang',
   'nosql:v0.4.41@github.com/lizongying/nolang',
@@ -15,5 +15,5 @@
   'nosync:v0.1.52@github.com/lizongying/notools',
   'notools:v0.1.52@github.com/lizongying/notools',
   'nouv:v0.1.52@github.com/lizongying/notools',
-  'noui:v0.1.0@github.com/lizongying/noui',
+  'noui:v0.1.2@github.com/lizongying/noui',
 ]
