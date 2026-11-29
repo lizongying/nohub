@@ -68,7 +68,12 @@ owner-of-file = (file str) (owner str) {
         nil || err -> name = file
     }
     name.len-bytes() > 5 -> {
-        owner = name.slice-bytes(0, name.len-bytes() - 5)
+        s = name.slice-bytes(0, name.len-bytes() - 5).to-str()
+        s: {
+            ok -> owner = it
+
+            nil || err -> owner = name
+        }
         return
     }
     owner = name
@@ -273,7 +278,14 @@ check-repo = (host str, owner str, repo str, ws-path str, fx str, t tally) {
     ; workspace.noml 存在
     rel = ws-path
     {
-        ws-path.starts-with('/') -> rel = ws-path.slice-bytes(1, ws-path.len-bytes())
+        ws-path.starts-with('/') -> {
+            r = ws-path.slice-bytes(1, ws-path.len-bytes()).to-str()
+            r: {
+                ok -> rel = it
+
+                nil || err -> rel = ws-path
+            }
+        }
 
         ws-path.starts-with('/') == false -> rel = ws-path
     }

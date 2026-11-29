@@ -1,9 +1,10 @@
 name: Build
 
-# 推送 tag（v*）时构建 Nolang 版 sync 的多平台二进制并发布 Release。
+# 推送 tag（v*）时构建并发布 Release：
+#   - sync：多平台二进制，供 `no install sync:<tag>@github.com/lizongying/nohub`
+#   - nohub-validate：linux/amd64 PR 准入校验器，validate.yml 直接下载，不在 PR 里构建
 # 产物命名遵循 no install 约定：<tool>-<os>-<arch>-<version>（与 nolang 编译器
-# release 的 no-linux-amd64-v0.4.32 / no-llvm-linux-amd64-v0.4.32 同形），
-# 因此外部可用 `no install sync:v0.1.0@github.com/lizongying/nohub` 安装生成物。
+# release 的 no-linux-amd64-v0.4.32 / no-llvm-linux-amd64-v0.4.32 同形）。
 # build-nolang action 本身输出不带版本，本 workflow 在 upload 前统一补齐 -v<tag>。
 #
 # 构建由 nolang 官方 build-nolang action 完成：下载自带 LLVM 的 no 编译器、
@@ -38,7 +39,7 @@ jobs:
         id: build
         uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
-          version: 'v0.4.40'
+          version: 'v0.4.41'
           entry: sync
           name: sync
           targets: >-
@@ -48,6 +49,20 @@ jobs:
             darwin/arm64,
             windows/amd64,
             windows/arm64
+          cc: zig
+          fail-on-error: 'true'
+          output-dir: dist
+
+      # PR 校验器只需 linux/amd64（GitHub Actions runner）。validate.yml 从本
+      # Release 下载该二进制，避免在每次 PR 校验时下载编译器并现场构建。
+      - name: 构建 PR 校验器
+        id: build-validator
+        uses: lizongying/nolang/.github/actions/build-nolang@main
+        with:
+          version: 'v0.4.41'
+          entry: validate/main.no
+          name: nohub-validate
+          targets: linux/amd64
           cc: zig
           fail-on-error: 'true'
           output-dir: dist
@@ -64,7 +79,7 @@ jobs:
           V="${TAG#v}"
           echo "补版本后缀：-v${V}"
           cd dist
-          for f in sync-*; do
+          for f in sync-* nohub-validate-*; do
             [ -e "$f" ] || continue
             case "$f" in
               *.exe) mv -f "$f" "${f%.exe}-v${V}.exe" ;;
@@ -80,20 +95,24 @@ jobs:
         env:
           BINARIES: ${{ steps.build.outputs.binaries }}
           FAILED: ${{ steps.build.outputs.failed }}
+          VALIDATOR_BINARIES: ${{ steps.build-validator.outputs.binaries }}
+          VALIDATOR_FAILED: ${{ steps.build-validator.outputs.failed }}
           NOLANG_VER: ${{ steps.build.outputs.nolang-version }}
         run: |
           echo "============================================"
-          echo "  sync Build Report"
+          echo "  nohub Build Report"
           echo "  Nolang: $NOLANG_VER"
           echo "============================================"
-          echo "构建成功："; printf '%s\n' "$BINARIES"
-          echo "构建失败："; printf '%s\n' "$FAILED"
+          echo "sync 构建成功："; printf '%s\n' "$BINARIES"
+          echo "sync 构建失败："; printf '%s\n' "$FAILED"
+          echo "validate 构建成功："; printf '%s\n' "$VALIDATOR_BINARIES"
+          echo "validate 构建失败："; printf '%s\n' "$VALIDATOR_FAILED"
 
       - name: 生成校验和
         shell: bash
         run: |
           cd dist
-          sha256sum sync-* > checksums-sha256.txt
+          sha256sum sync-* nohub-validate-* > checksums-sha256.txt
           cat checksums-sha256.txt
 
       - name: 发布 Release
@@ -101,5 +120,6 @@ jobs:
         with:
           files: |
             dist/sync-*
+            dist/nohub-validate-*
             dist/checksums-sha256.txt
           generate_release_notes: true

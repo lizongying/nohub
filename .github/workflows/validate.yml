@@ -6,6 +6,8 @@ name: validate
 #   3. 仓库根有 workspace.noml（对象条目可用 workspace 覆盖）
 #   4. 至少一个 package：workspace.noml 是对象且非空
 # 校验失败则 PR 检查红，阻止合并。校验器源码在 validate/main.no，离线测试 validate/tests/run.sh。
+# 校验器可执行文件由 build.yml 在打 tag 时构建并发布到 Release；本 workflow 只下载
+# VALIDATE_TAG 对应的预编译 linux/amd64 二进制（含 SHA256 校验），不在这里从头构建。
 
 on:
   pull_request:
@@ -15,6 +17,11 @@ on:
 permissions:
   contents: read
 
+# 校验器二进制所在 Release 标签。升级校验器时：先合入 validate/main.no 改动，
+# 打新 tag 让 build.yml 发布新资产，再把这里改到新 tag。
+env:
+  VALIDATE_TAG: v0.1.9
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -23,17 +30,22 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: 构建校验器
-        uses: lizongying/nolang/.github/actions/build-nolang@main
-        with:
-          # v0.4.36+ 才有新格式资产（no-llvm-linux-amd64-vX.Y.Z）。
-          version: 'v0.4.37'
-          entry: validate/main.no
-          name: nohub-validate
-          targets: linux/amd64
-          cc: zig
-          fail-on-error: 'true'
-          output-dir: dist
+      - name: 下载预编译校验器
+        id: validator
+        shell: bash
+        env:
+          TAG: ${{ env.VALIDATE_TAG }}
+        run: |
+          set -euo pipefail
+          asset="nohub-validate-linux-amd64-${TAG}"
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+          mkdir -p dist
+          curl -fsSL -o "dist/${asset}" "${base}/${asset}"
+          curl -fsSL -o dist/checksums-sha256.txt "${base}/checksums-sha256.txt"
+          (cd dist && grep "  ${asset}\$" checksums-sha256.txt | sha256sum -c -)
+          chmod +x "dist/${asset}"
+          echo "bin=dist/${asset}" >> "$GITHUB_OUTPUT"
+          echo "已下载并校验 ${asset}"
 
       # 取本次 PR 相对 base 改动的作者记录文件（相对仓库根，逗号分隔）。
       # 只看 Added/Modified；删除的文件无需校验存在性。
@@ -53,10 +65,11 @@ jobs:
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           CHANGED_FILES: ${{ steps.changed.outputs.files }}
+          VALIDATE_BIN: ${{ steps.validator.outputs.bin }}
         run: |
           set -e
           if [ -z "$CHANGED_FILES" ]; then
             echo "没有需要校验的作者记录文件"
             exit 0
           fi
-          ./dist/nohub-validate-linux-amd64 "$PR_AUTHOR" "$CHANGED_FILES" "$GITHUB_WORKSPACE"
+          "$VALIDATE_BIN" "$PR_AUTHOR" "$CHANGED_FILES" "$GITHUB_WORKSPACE"
