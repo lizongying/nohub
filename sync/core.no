@@ -1106,12 +1106,12 @@ parse-workspace = (raw str) (keys []str, paths []str, fatal str) {
                         {
                             ! got -> fatal = 'workspace.noml 里 "' - key - '" 的值必须是字符串（no build 要求纯映射）'
 
-                            val.starts-with('/') == false -> fatal = 'workspace.noml 里 "' - key - '" 的路径必须以 / 开头'
-
-                            -> {
-                                keys.push(key)
-                                paths.push(val)
-                            }
+                            ; 路径不必以 / 开头：相对写法按工作区根目录解析。
+                            rp = val
+                            rp.starts-with('./') -> rp = rp.slice(2, rp.len-bytes())
+                            rp.starts-with('/') == false -> rp = '/' - rp
+                            keys.push(key)
+                            paths.push(rp)
                         }
                     }
                 }
@@ -1159,7 +1159,7 @@ do-version = (o opts, host str, owner str, name str, ver version, is-latest bool
         rp = arr-str(spec-paths, mi)
         m, e = fetch-manifest(o, host, owner, name, ver.ref, key, rp)
         {
-            e.len-bytes() > 0 -> fatal = e
+            e.len-bytes() > 0 -> warnings.push(ver.name - '/' - key - ': ' - e - '（已跳过该包）')
 
             -> manifests.push(m)
         }
