@@ -43,12 +43,12 @@ jobs:
 
       # 从源码构建同步程序：build-nolang 自带编译器下载 + std 源，不再需要
       # setup-nolang + no install 两步（后者依赖已发布 Release，会跑旧版本）。
-      # v0.4.36+ 才有新格式资产（no-llvm-linux-amd64-vX.Y.Z）。
+      # v0.4.40+ 匹配 sync/package.noml 与 nogit AST 包要求。
       - name: 构建 Nolang 版 sync
         id: build
         uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
-          version: 'v0.4.37'
+          version: 'v0.4.40'
           entry: sync
           name: sync
           targets: linux/amd64
@@ -64,8 +64,12 @@ jobs:
         run: |
           set -e
           git fetch --depth 1 origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
-          mkdir -p state
-          git show origin/gh-pages:state/sync.noml > state/sync.noml
+          if git cat-file -e origin/gh-pages:state/sync.noml 2>/dev/null; then
+            mkdir -p state
+            git show origin/gh-pages:state/sync.noml > state/sync.noml
+          else
+            echo 'gh-pages 尚无 state/sync.noml，按空状态开始同步'
+          fi
 
       - name: 同步清单
         env:
