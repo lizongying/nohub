@@ -5,7 +5,7 @@
   ; 预编 AST 依赖：<tool>:<version>@<host>/<owner>/<repo> 会拆成
   ; key=nogit@github.com/lizongying/notools，编译器从
   ; notools release 的 nogit-ast.zip 取回模块（见 core.no 的 # nogit/...）。
-  dependencies: ['nogit:v0.1.51@github.com/lizongying/notools']
+  dependencies: ['nogit:v0.1.52@github.com/lizongying/notools']
   compiler: {
     version: 'v0.4.40'
     link-libs: []
