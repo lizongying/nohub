@@ -132,6 +132,26 @@ jobs:
           sha256sum sync-* validate-* > checksums-sha256.txt
           cat checksums-sha256.txt
 
+      # 重新打 tag 时 softprops 会把新资产追加到已有 Release，旧命名/格式
+      # （nohub-validate-*、*.pdb）不会自动消失。发布前用 CI 的 GITHUB_TOKEN
+      # 显式删掉这些遗留资产，保证 Release 始终只有当前 workflow 的产物。
+      - name: 清理旧命名资产
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          REPO="${GITHUB_REPOSITORY}"
+          TAG="${GITHUB_REF_NAME}"
+          echo "清理 ${TAG} 的旧资产（nohub-validate-*、*.pdb）..."
+          gh api "repos/${REPO}/releases/tags/${TAG}" \
+            --jq '.assets[] | select(.name | test("^nohub-validate-|\\.pdb$")) | .id' \
+            | while read -r id; do
+                [ -z "$id" ] && continue
+                echo "  删除 asset $id"
+                gh api -X DELETE "repos/${REPO}/releases/assets/${id}" --silent
+              done
+
       - name: 发布 Release
         uses: softprops/action-gh-release@v3
         with:
