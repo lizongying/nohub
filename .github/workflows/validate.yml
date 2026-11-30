@@ -20,7 +20,7 @@ permissions:
 # 校验器二进制所在 Release 标签。升级校验器时：先合入 validate/main.no 改动，
 # 打新 tag 让 build.yml 发布新资产，再把这里改到新 tag。
 env:
-  VALIDATE_TAG: v0.1.10
+  VALIDATE_TAG: v0.1.11
 
 jobs:
   validate:
@@ -37,7 +37,7 @@ jobs:
           TAG: ${{ env.VALIDATE_TAG }}
         run: |
           set -euo pipefail
-          asset="nohub-validate-linux-amd64-${TAG}"
+          asset="validate-linux-amd64-${TAG}"
           base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
           mkdir -p dist
           curl -fsSL -o "dist/${asset}" "${base}/${asset}"

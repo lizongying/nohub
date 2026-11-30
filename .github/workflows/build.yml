@@ -1,15 +1,17 @@
 name: Build
 
 # 推送 tag（v*）时构建并发布 Release：
-#   - sync：多平台二进制，供 `no install sync:<tag>@github.com/lizongying/nohub`
-#   - nohub-validate：linux/amd64 PR 准入校验器，validate.yml 直接下载，不在 PR 里构建
+#   - sync：多平台二进制 + 平台无关的 sync-ast.zip，供 `no install sync:<tag>@github.com/lizongying/nohub`
+#   - validate：多平台二进制 + validate-ast.zip，validate.yml 从 Release 下载 linux/amd64
+#
 # 产物命名遵循 no install 约定：<tool>-<os>-<arch>-<version>（与 nolang 编译器
 # release 的 no-linux-amd64-v0.4.32 / no-llvm-linux-amd64-v0.4.32 同形）。
 # build-nolang action 本身输出不带版本，本 workflow 在 upload 前统一补齐 -v<tag>。
+# AST zip（<name>-ast.zip）不带版本后缀，供 `no add` / 预编依赖消费。
 #
 # 构建由 nolang 官方 build-nolang action 完成：下载自带 LLVM 的 no 编译器、
-# 交叉编译每个目标平台，无需在本机安装 LLVM/opt/llc。
-# sync 包的 nogit 依赖走远程 AST（nogit-ast.zip），构建时由编译器自动下载。
+# 交叉编译每个目标平台，无需在本机安装 LLVM/opt/llc。Windows 交叉编译默认
+# 生成 .pdb，这里统一用 windows-pdb: false 关闭。
 
 on:
   push:
@@ -35,12 +37,14 @@ jobs:
           sed -i "s/^VERSION = '[^']*'$/VERSION = '$VER'/" sync/main.no
           grep -n '^VERSION' sync/main.no
 
-      - name: 构建 sync 多平台二进制
+      - name: 构建 sync 多平台二进制与 AST 包
         id: build
         uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
           version: 'v0.4.43'
           entry: sync
+          pack: 'true'
+          pack-entry: sync
           name: sync
           targets: >-
             linux/amd64,
@@ -50,26 +54,34 @@ jobs:
             windows/amd64,
             windows/arm64
           cc: zig
+          windows-pdb: 'false'
           fail-on-error: 'true'
           output-dir: dist
 
-      # PR 校验器只需 linux/amd64（GitHub Actions runner）。validate.yml 从本
-      # Release 下载该二进制，避免在每次 PR 校验时下载编译器并现场构建。
-      - name: 构建 PR 校验器
-        id: build-validator
+      - name: 构建 validate 多平台二进制与 AST 包
+        id: build-validate
         uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
           version: 'v0.4.43'
           entry: validate/main.no
-          name: nohub-validate
-          targets: linux/amd64
+          pack: 'true'
+          pack-entry: validate
+          name: validate
+          targets: >-
+            linux/amd64,
+            linux/arm64,
+            darwin/amd64,
+            darwin/arm64,
+            windows/amd64,
+            windows/arm64
           cc: zig
+          windows-pdb: 'false'
           fail-on-error: 'true'
           output-dir: dist
 
       # build-nolang 只产出 <name>-<os>-<arch>[.exe]，补上 -v<tag> 才符合
       # no install 的 ReleaseAssetName（<tool>-<os>-<arch>-<version>）。
-      # Windows 的 .exe / .pdb 扩展名保持在最后。
+      # <name>-ast.zip 不带版本后缀，跳过；.exe 扩展名保持在最后。
       - name: 资产名补版本后缀
         shell: bash
         env:
@@ -79,9 +91,10 @@ jobs:
           V="${TAG#v}"
           echo "补版本后缀：-v${V}"
           cd dist
-          for f in sync-* nohub-validate-*; do
-            [ -e "$f" ] || continue
+          shopt -s nullglob
+          for f in sync-* validate-*; do
             case "$f" in
+              *.zip) continue ;;
               *.exe) mv -f "$f" "${f%.exe}-v${V}.exe" ;;
               *.pdb) mv -f "$f" "${f%.pdb}-v${V}.pdb" ;;
               *)     mv -f "$f" "${f}-v${V}" ;;
@@ -95,8 +108,10 @@ jobs:
         env:
           BINARIES: ${{ steps.build.outputs.binaries }}
           FAILED: ${{ steps.build.outputs.failed }}
-          VALIDATOR_BINARIES: ${{ steps.build-validator.outputs.binaries }}
-          VALIDATOR_FAILED: ${{ steps.build-validator.outputs.failed }}
+          AST_ZIP: ${{ steps.build.outputs.ast-zip }}
+          VALIDATOR_BINARIES: ${{ steps.build-validate.outputs.binaries }}
+          VALIDATOR_FAILED: ${{ steps.build-validate.outputs.failed }}
+          VALIDATOR_AST: ${{ steps.build-validate.outputs.ast-zip }}
           NOLANG_VER: ${{ steps.build.outputs.nolang-version }}
         run: |
           echo "============================================"
@@ -105,14 +120,16 @@ jobs:
           echo "============================================"
           echo "sync 构建成功："; printf '%s\n' "$BINARIES"
           echo "sync 构建失败："; printf '%s\n' "$FAILED"
+          echo "sync AST 包：${AST_ZIP:-not produced}"
           echo "validate 构建成功："; printf '%s\n' "$VALIDATOR_BINARIES"
           echo "validate 构建失败："; printf '%s\n' "$VALIDATOR_FAILED"
+          echo "validate AST 包：${VALIDATOR_AST:-not produced}"
 
       - name: 生成校验和
         shell: bash
         run: |
           cd dist
-          sha256sum sync-* nohub-validate-* > checksums-sha256.txt
+          sha256sum sync-* validate-* > checksums-sha256.txt
           cat checksums-sha256.txt
 
       - name: 发布 Release
@@ -120,6 +137,6 @@ jobs:
         with:
           files: |
             dist/sync-*
-            dist/nohub-validate-*
+            dist/validate-*
             dist/checksums-sha256.txt
           generate_release_notes: true
