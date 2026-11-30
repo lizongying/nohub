@@ -1,0 +1,18 @@
+; Package manifest — https://github.com/lizongying/nolang
+{
+  name: 'nossh'
+  description: ''
+  keywords: []
+  author: ''
+  email: ''
+  organization: ''
+  repository: ''
+  homepage: ''
+  license: 'MIT'
+  dependencies: []
+  compiler: {
+    version: 'v0.4.45'
+  }
+  category: ''
+  ignore: []
+}
