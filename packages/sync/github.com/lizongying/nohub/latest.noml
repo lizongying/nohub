@@ -1,10 +1,10 @@
 {
-  version: 'v0.1.0'
-  commit: '34c3b30dbd30d4106df614a038ce4d4edcdeab48'
+  version: 'v0.1.11'
+  commit: '5aebc63526f022a264f573a0bda6302f9452e6c1'
   versions: [
     {
-      version: 'v0.1.0'
-      commit: '34c3b30dbd30d4106df614a038ce4d4edcdeab48'
+      version: 'v0.1.11'
+      commit: '5aebc63526f022a264f573a0bda6302f9452e6c1'
     },
   ]
 }
