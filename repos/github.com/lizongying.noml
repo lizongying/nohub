@@ -1,0 +1,8 @@
+[
+  'nolang',
+  'notools',
+  'nohub',
+  'noui',
+  'noedit',
+  'nossh',
+]

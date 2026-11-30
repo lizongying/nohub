@@ -1,0 +1,16 @@
+name: sync (repos 种子变更)
+
+# repos 是孤儿分支，GitHub 只读取被推送分支上的 workflow。
+# 这里只做触发转发，同步实现统一维护在 main 的 sync.yml。
+on:
+  push:
+    branches: [repos]
+    paths: ['repos/**']
+
+permissions:
+  contents: write
+
+jobs:
+  call-sync:
+    uses: lizongying/nohub/.github/workflows/sync.yml@main
+    secrets: inherit
