@@ -1,0 +1,7 @@
+{
+  name: 'tmp/repos/trigger-sync'
+  creator: 'lizongying'
+  created-at: '2026-11-30 16:15:00'
+  desc: '从 repos 孤儿分支推送一次空提交，重新触发 sync-repos.yml；main 已合入 workflow_call 修复'
+  reason: '修复 CI run 46372378886 的 Invalid workflow file（调用 sync.yml@main 时 main 尚无 on.workflow_call）'
+}
