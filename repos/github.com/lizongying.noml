@@ -1,4 +1,5 @@
 [
+  ; repos 孤儿分支种子：main 不跟踪，变更触发同步
   'nolang',
   'notools',
   'nohub',
