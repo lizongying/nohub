@@ -2,7 +2,7 @@
 ; 正确取回模块，且包含 parse-ls-remote。
 
 # nogit/src/remote
-# /sync/core
+# sync/core
 
 PASSED = 0
 FAILED = 0

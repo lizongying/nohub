@@ -3,7 +3,7 @@
 ; fake lsRemote / fake fetcher，然后只通过落盘结果与标量报告字段断言。
 
 # std/fs
-# /sync/core
+# sync/core
 
 NOW = '2026-11-20T08:00:00.000Z'
 NOW2 = '2026-11-21T08:00:00.000Z'

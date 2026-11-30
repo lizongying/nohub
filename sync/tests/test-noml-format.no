@@ -1,7 +1,7 @@
 ; 校验 std/noml.stringify 与 Node lib/noml.mjs 的格式化一致性。
 
 # std/noml
-# /sync/core
+# sync/core
 
 PASSED = 0
 FAILED = 0

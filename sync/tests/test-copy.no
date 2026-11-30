@@ -3,7 +3,7 @@
 ; 旧 state 对象被复制成空对象；这里锁住该行为。
 
 # std/noml
-# /sync/core
+# sync/core
 
 PASSED = 0
 FAILED = 0

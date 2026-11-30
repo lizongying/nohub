@@ -49,7 +49,7 @@ jobs:
         id: build
         uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
-          version: 'v0.4.40'
+          version: 'v0.4.43'
           entry: sync
           name: sync
           targets: linux/amd64

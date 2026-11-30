@@ -39,7 +39,7 @@ jobs:
         id: build
         uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
-          version: 'v0.4.41'
+          version: 'v0.4.43'
           entry: sync
           name: sync
           targets: >-
@@ -59,7 +59,7 @@ jobs:
         id: build-validator
         uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
-          version: 'v0.4.41'
+          version: 'v0.4.43'
           entry: validate/main.no
           name: nohub-validate
           targets: linux/amd64
