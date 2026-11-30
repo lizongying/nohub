@@ -144,18 +144,20 @@ jobs:
           REPO="${GITHUB_REPOSITORY}"
           TAG="${GITHUB_REF_NAME}"
           echo "清理 ${TAG} 的旧资产（nohub-validate-*、*.pdb）..."
-          # Release 不存在时（首次发布 / 旧 Release 已随 tag 删除）无需清理。
-          ASSETS=$(gh api "repos/${REPO}/releases/tags/${TAG}" \
-            --jq '.assets[] | select(.name | test("^nohub-validate-|\\.pdb$")) | .id' 2>/dev/null || true)
-          if [ -z "$ASSETS" ]; then
-            echo "  无旧资产需要清理"
-            exit 0
-          fi
-          echo "$ASSETS" | while read -r id; do
-            [ -z "$id" ] && continue
-            echo "  删除 asset $id"
-            gh api -X DELETE "repos/${REPO}/releases/assets/${id}" --silent
-          done
+          # 清理是 best-effort：Release 可能不存在（首次发布），权限也可能不足；
+          # 任何失败都不应阻断发布。用子 shell + || true 整体兜底。
+          (
+            set +e
+            RELEASE=$(gh api "repos/${REPO}/releases/tags/${TAG}" 2>/dev/null)
+            [ -z "$RELEASE" ] && { echo "  无旧 Release 需要清理"; exit 0; }
+            echo "$RELEASE" \
+              | jq -r '(.assets // [])[] | select(.name | test("^nohub-validate-|\\.pdb$")) | .id' \
+              | while read -r id; do
+                  [ -z "$id" ] && continue
+                  echo "  删除 asset $id"
+                  gh api -X DELETE "repos/${REPO}/releases/assets/${id}" --silent || true
+                done
+          ) || echo "  清理跳过（非致命）"
 
       - name: 发布 Release
         uses: softprops/action-gh-release@v3
