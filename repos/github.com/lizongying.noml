@@ -1,5 +1,5 @@
 [
-  ; repos 孤儿分支种子：main 不跟踪，变更触发同步
+  ; repos 孤儿分支种子：main 不跟踪；变更触发同步，包清单需有效 SPDX license
   'nolang',
   'notools',
   'nohub',
