@@ -1,6 +1,7 @@
 name: validate
 
-# PR 准入校验：改动 repos/** 时，用 Nolang 校验器检查四项要求
+# PR 准入校验：种子数据放在 repos 孤儿分支，收录类 PR 的 base 必须是 repos；
+# 改动 repos/** 时用 Nolang 校验器检查四项要求：
 #   1. 作者：PR 作者 login == 路径 <owner>（大小写不敏感）
 #   2. 仓库存在：<host>/<owner>/<repo> 真实公开
 #   3. 仓库根有 workspace.noml（对象条目可用 workspace 覆盖）
@@ -8,9 +9,12 @@ name: validate
 # 校验失败则 PR 检查红，阻止合并。校验器源码在 validate/main.no，离线测试 validate/tests/run.sh。
 # 校验器可执行文件由 build.yml 在打 tag 时构建并发布到 Release；本 workflow 只下载
 # VALIDATE_TAG 对应的预编译 linux/amd64 二进制（含 SHA256 校验），不在这里从头构建。
+# 用 pull_request_target 是为了让 workflow 定义始终取自 main（默认分支），
+# 避免 PR head 改写校验逻辑；只解出 head 的 repos/** 数据，不执行 head 代码。
 
 on:
-  pull_request:
+  pull_request_target:
+    branches: [repos]
     paths: ['repos/**']
     types: [opened, synchronize, reopened]
 
@@ -28,6 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: repos
           fetch-depth: 0
 
       - name: 下载预编译校验器
@@ -49,17 +54,22 @@ jobs:
 
       # 取本次 PR 相对 base 改动的作者记录文件（相对仓库根，逗号分隔）。
       # 只看 Added/Modified；删除的文件无需校验存在性。
+      # pull_request_target 在默认分支上下文运行，PR head 需显式取回；
+      # 只解出 repos/** 数据供校验器读取，绝不执行 head 的脚本/workflow。
       - name: 收集改动的作者记录
         id: changed
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUM: ${{ github.event.pull_request.number }}
         run: |
           set -e
+          git fetch --depth 1 origin "+refs/pull/${PR_NUM}/head:refs/remotes/pull/${PR_NUM}"
           files=$(git diff --name-only --diff-filter=ACMR "$BASE_SHA" "$HEAD_SHA" -- 'repos/**' | grep -E '^repos/[^/]+/[^/]+\.noml$' || true)
           files=$(printf '%s' "$files" | paste -sd, - || true)
           echo "files=$files" >> "$GITHUB_OUTPUT"
           echo "changed repos files: $files"
+          git archive "$HEAD_SHA" repos | tar -x -C "$GITHUB_WORKSPACE"
 
       - name: 运行准入校验
         env:

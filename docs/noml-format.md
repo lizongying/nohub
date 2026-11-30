@@ -11,11 +11,11 @@ noml 不是新造格式，它复用 Nolang 工具链（`no`）的配置格式：
 nohub 不是唯一的官方单点，而是**一套 registry 规范 + 一个参考实现**。本文件定义规范：三类 noml 文件、同步与索引流程，以及索引如何被客户端消费。任何实现只要遵守这套规范，就能对外提供 nohub 兼容的 registry。
 
 - **公共实例**：参考实现部署在 `lizongying/nohub`，是默认的公共源。
-- **自建实例**：任何人随时可以 clone 参考实现、指向自己的 `repos/` 部署私有实例，目录结构与公共实例完全一致。
+- **自建实例**：任何人随时可以 clone 参考实现、指向自己 `repos` 分支中的种子目录部署私有实例，目录结构与公共实例完全一致。
 - **实例隔离**：权限、审核、包可见性由每个实例自己管控；实例之间不互相同步作者记录或索引，也不共享用户与权限。A 实例的私有包不会出现在 B 实例。
 - **多源客户端**：`no` 客户端维护一个源列表，每个源指向一个 nohub 实例；搜索与安装时叠加所有源。包引用沿用 `<pkg>@<host>/<owner>/<repo>`，结果带来源实例，客户端按源优先级或显式指定解析。
 
-规范约束的是**结构与协议**，不是部署位置：同一个 `repos/<host>/<owner>.noml` 既存在于公共实例，也可以存在于某个私有实例，两者互不相干。
+规范约束的是**结构与协议**，不是部署位置：同一个 `repos/<host>/<owner>.noml` 既存在于公共实例的 `repos` 分支，也可以存在于某个私有实例的 `repos` 分支，两者互不相干。
 
 ---
 
@@ -25,9 +25,9 @@ nohub 不是唯一的官方单点，而是**一套 registry 规范 + 一个参�
 | --- | --- | --- | --- | --- |
 | `workspace.noml` | 仓库根目录 | 社区仓库 | `no`、nohub | 登记仓库内有哪些包、各在哪个路径 |
 | `package.noml` | 每个包目录 | 社区仓库 | `no`、nohub | 单个包的元数据与编译选项 |
-| `repos/<host>/<owner>.noml` | nohub 仓库 `repos/` 下 | 作者本人（GitHub 登录校验） | nohub 同步任务 | 记录该作者名下「同步哪些 repo、哪个分支、什么节奏」 |
+| `repos/<host>/<owner>.noml` | nohub 的 `repos` 孤儿分支（main 不跟踪 `repos/`） | 作者本人（GitHub 登录校验） | nohub 同步任务 | 记录该作者名下「同步哪些 repo、哪个分支、什么节奏」 |
 
-`workspace.noml` 与 `package.noml` 是**社区仓库自持**的，随源码一起版本化；`repos/<host>/<owner>.noml` 是 **nohub 侧**的作者收录记录，存放在该 nohub 实例自己的仓库里（不放在社区仓库），且只有作者本人能创建、修改、删除。每个实例只维护自己的 `repos/`，不同实例的同名文件互不相干。
+`workspace.noml` 与 `package.noml` 是**社区仓库自持**的，随源码一起版本化；`repos/<host>/<owner>.noml` 是 **nohub 侧**的作者收录记录，存放在该 nohub 实例仓库的 `repos` 分支上（不放在社区仓库，也不在 main），且只有作者本人能创建、修改、删除。每个实例只维护自己的 `repos` 分支，不同实例的同名文件互不相干。
 
 nohub 的同步只读前两者，作者记录负责驱动同步。同步产出分两类：写进包索引的元数据，以及按仓库版本留存的清单快照（见 6.8）。
 
@@ -162,7 +162,7 @@ noml 是 Nolang 字面量语法，不是 JSON、也不是 TOML。规则如下：
 
 ## 5. repos/<host>/<owner>.noml（作者收录记录）
 
-每个作者（GitHub 用户或组织）对应一份文件，**路径即身份**：`repos/github.com/lizongying.noml`。文件内容是该作者名下仓库的 **noml 数组**，元素是仓库短名。同步任务按它驱动。它不放在社区仓库里。
+每个作者（GitHub 用户或组织）对应一份文件，**路径即身份**：`repos/github.com/lizongying.noml`。文件内容是该作者名下仓库的 **noml 数组**，元素是仓库短名。同步任务按它驱动。它不放在社区仓库里，而是集中在 nohub 的 `repos` 孤儿分支；改动通过向 `repos` 分支开 PR 完成，PR 目标分支不是 main。
 
 ```noml
 [
@@ -209,7 +209,7 @@ noml 是 Nolang 字面量语法，不是 JSON、也不是 TOML。规则如下：
 | `status` | str | 否 | `active` / `paused`，缺省 `active` |
 | `sync` | obj | 否 | `schedule` 与 `timezone`，缺省 `daily` / `Asia/Shanghai` |
 
-作者文件只声明「同步哪些仓库、怎么同步」，是**作者可写**的；同步状态（`last-sync-at`、`last-sync-status`、`last-sync-error`）与包索引由 nohub 内部维护，不回写作者文件，作者也无权修改。只有作者本人能创建、修改、删除这份文件，规则见第 6 节。
+作者文件只声明「同步哪些仓库、怎么同步」，是**作者可写**的（通过向 `repos` 分支开 PR）；同步状态（`last-sync-at`、`last-sync-status`、`last-sync-error`）与包索引由 nohub 内部维护，不回写作者文件，也不写回 `repos` 分支，作者也无权修改。只有作者本人能创建、修改、删除这份文件，规则见第 6 节。
 
 ---
 
@@ -238,9 +238,9 @@ flowchart LR
 
 ### 6.1 作者身份校验
 
-nohub 通过 GitHub 登录确定开发者身份，路径 `repos/<host>/<owner>.noml` 中的 `<owner>` 就是作者标识。校验链如下：
+nohub 通过 GitHub 登录确定开发者身份，路径 `repos/<host>/<owner>.noml` 中的 `<owner>` 就是作者标识。在参考实现里，作者基于最新 `repos` 分支新建分支并开 PR（base 选 `repos`），校验器读取 PR 作者 login 与目标文件。校验链如下：
 
-1. 开发者用 GitHub 账号登录 nohub（GitHub App 或 OAuth），nohub 取得 GitHub login。
+1. 开发者用 GitHub 账号提交 PR（或用 GitHub App / OAuth 登录），nohub 取得 GitHub login。
 2. 目标路径的 `<owner>` 与登录 login 完全相等，否则拒绝写入。大小写不敏感，但归一化后必须一致。
 3. 对数组里每个仓库，调 GitHub API 确认它存在且登录账号有 push 权限（`permissions.push` 为 true，或账号是该 org 的 owner），防止作者把他人仓库挂到自己名下。
 4. 可选加强：校验仓库 `package.noml` 的 `author` 或 `repository` 字段与登录账号一致。
@@ -256,7 +256,7 @@ nohub 通过 GitHub 登录确定开发者身份，路径 `repos/<host>/<owner>.n
 | 删除 | 登录 login == `<owner>` |
 | 读取 | 公开，无需登录 |
 
-只有作者本人能创建、修改、删除自己的收录记录。他人即使提交 PR，也会在合并前被同一套校验拦下。作者的判断只看 GitHub 身份，不看邮箱或 `package.noml` 里的 `author` 字段——后者可被随意填写，不能作为授权依据。
+所有写操作都以向 `repos` 分支开 PR 的方式进行。只有作者本人能创建、修改、删除自己的收录记录。他人即使提交 PR，也会在合并前被同一套校验拦下。作者的判断只看 GitHub 身份，不看邮箱或 `package.noml` 里的 `author` 字段——后者可被随意填写，不能作为授权依据。
 
 每次创建、修改、删除成功后，nohub 会**立即触发一次同步**（见 6.4），不必等每日任务。
 
@@ -265,25 +265,30 @@ nohub 通过 GitHub 登录确定开发者身份，路径 `repos/<host>/<owner>.n
 两种可选，可叠加：
 
 - **GitHub App**：nohub 作为 GitHub App 安装到作者仓库，用 installation token 调 GitHub API 校验权限并直接写文件。权限模型清晰，推荐。
-- **OAuth + PR**：作者登录后，nohub 把改动开成 PR，由作者本人 review 并 merge；合并时再校验一次身份。实现简单，但首次接入需要作者安装 App 或授权。
+- **OAuth + PR**：作者登录后，nohub 把改动开成 **base 为 `repos` 分支**的 PR，由作者本人 review 并 merge；合并前由 main 上的 `pull_request_target` 校验器再校验一次身份。实现简单，但首次接入需要作者安装 App 或授权。
 
 无论哪种方式，每次变更都要记录审计信息：actor（GitHub login）、时间、变更 diff。仓库转移或账号改名时，需作者重新认证并迁移记录路径。
 
 ### 6.4 同步触发与执行（GitHub Actions）
 
-同步由 nohub 仓库里的 **GitHub Actions 工作流**执行，不需要常驻服务：作者记录本身就落在 GitHub 仓库里，工作流感知到改动后自动跑同步并回写快照。
+同步由 nohub 仓库里的 **GitHub Actions 工作流**执行，不需要常驻服务：作者记录落在 `repos` 分支上，工作流感知到改动后自动跑同步并回写快照。实现统一在 main 的 `.github/workflows/sync.yml`，`repos` 分支上只有一个薄封装把 push 转调过来；无论哪种触发，都先从 `repos` 分支取种子到工作区 `repos/` 再同步。
 
-三个触发源：
+四个触发源：
 
-- **即时同步**：工作流监听 `push` 且 `paths: repos/**`。作者每次创建 / 修改 / 删除作者记录后自动触发，对受影响的仓库执行一次增量同步。创建、修改触发拉取与写入，删除触发清理（见 6.8）。
+- **即时同步**：`repos` 分支上的薄封装监听 `push` 且 `paths: repos/**`，调用 main 的 `sync.yml`。作者每次创建 / 修改 / 删除作者记录并合并后自动触发，对受影响的仓库执行一次增量同步。创建、修改触发拉取与写入，删除触发清理（见 6.8）。
 - **每日同步**：工作流的 `schedule` cron（缺省每日一次，时区 `Asia/Shanghai`）兜底，用于发现上游新增 tag、修复失败。同步按版本增量：`state/sync.noml` 已记录的版本直接跳过，只抓新增 tag；没有新版本时不写文件也不刷新同步时间，因此不产生空提交。上次同步失败时最新版本会重试。
-- **手动 / API**：`workflow_dispatch` 触发，可只同步指定仓库。
+- **手动 / API**：`workflow_dispatch` 或 `workflow_call` 触发，可只同步指定仓库或强制全量重抓。
+- **main 源码变更**：`push` 到 main 且改动 `web/` 或 `sync/` 时重新同步并部署页面。
 
-参考工作流 `.github/workflows/sync.yml`：
+参考工作流 `.github/workflows/sync.yml`（示意，实际以仓库文件为准）：
 
 ```yaml
 name: sync
 on:
+  workflow_call:
+    inputs:
+      repo: { description: '只同步 host/owner/repo，留空则全量', required: false, type: string }
+      force: { description: '忽略增量状态，重新抓取全部版本', required: false, type: boolean, default: false }
   schedule:
     - cron: '0 0 * * *'          # 每日 00:00 UTC = Asia/Shanghai 08:00
   workflow_dispatch:
@@ -298,7 +303,7 @@ on:
         default: false
   push:
     branches: [main]
-    paths: ['repos/**']
+    paths: ['web/index.html', 'sync/core.no']
 
 permissions:
   contents: write
@@ -308,6 +313,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: 从 repos 分支取种子
+        run: |
+          git fetch --depth 1 origin +refs/heads/repos:refs/remotes/origin/repos
+          git archive origin/repos repos | tar -x
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -348,7 +359,7 @@ jobs:
           git push origin gh-pages
 ```
 
-工作流回写 `workspaces/`、`packages/`、`latest.noml`、`state/`、`web/data.js`、`web/index.noml`、`web/noml.js`，不碰 `repos/`，因此不会自我触发。`schedule` 在仓库长期无活动时可能被 GitHub 停用，所以即时同步（`push`）是主要触发来源。注意 `push` 触发条件限定 `repos/**`，改动 `web/`、`.github/` 后需要在 Actions 页面手动 `Run workflow` 才会部署 gh-pages。
+工作流回写 `workspaces/`、`packages/`、`latest.noml`、`state/`、`web/data.js`、`web/index.noml`、`web/noml.js`，只发布到 gh-pages，不碰 main 也不碰 `repos/` 分支，因此不会自我触发。`repos` 分支上的 push 由薄封装转调同一实现，触发即时同步。`schedule` 在仓库长期无活动时可能被 GitHub 停用，所以即时同步（repos push）是主要触发来源；改动其他 `web/`、`.github/` 文件时，需在 Actions 页面手动 `Run workflow` 才会部署 gh-pages。本地运行同步前同样要先 `git fetch origin repos` 并 `git archive origin/repos repos | tar -x`，把种子解到工作区。
 
 ### 6.5 命令行
 
@@ -478,7 +489,7 @@ packages/glossary/github.com/lizongying/nolang/latest.noml
 
 校验分两层：**写入校验**在收录入口执行，决定作者能否创建/修改/删除记录；**同步校验**在每次同步执行，决定能否写入索引。
 
-写入校验（对应第 6.1、6.2 节）：
+写入校验（对应第 6.1、6.2 节）在 PR 合并前执行：workflow 定义取自主分支，以 `pull_request_target` 监听 base 为 `repos` 的 PR，只解出 PR head 的 `repos/**` 数据供校验器读取，不执行 head 代码。
 
 | 校验项 | 规则 |
 | --- | --- |
