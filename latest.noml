@@ -1,6 +1,6 @@
 [
-  'sync:v0.1.11@github.com/lizongying/nohub',
-  'validate:v0.1.11@github.com/lizongying/nohub',
+  'sync:v0.1.10@github.com/lizongying/nohub',
+  'validate:v0.1.10@github.com/lizongying/nohub',
   'glossary:v0.4.43@github.com/lizongying/nolang',
   'mysql-driver:v0.4.43@github.com/lizongying/nolang',
   'nosql:v0.4.43@github.com/lizongying/nolang',
