@@ -7,4 +7,5 @@
   'noedit',
   'nossh',
   'nodb',
+  'noview',
 ]
