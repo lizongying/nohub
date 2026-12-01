@@ -71,11 +71,66 @@ jobs:
           echo "changed repos files: $files"
           git archive "$HEAD_SHA" repos | tar -x -C "$GITHUB_WORKSPACE"
 
+      # 校验器的内置 HTTPS 客户端在 CI 下 TLS 握手后 recv 失败（HTTP 0），
+      # 因此先用 curl 预取同样的数据，放进校验器既有的 fixture 布局，
+      # 再让校验器离线做同样的判定。404 用「不落盘」表示。
+      - name: 预取校验数据
+        id: prefetch
+        env:
+          CHANGED_FILES: ${{ steps.changed.outputs.files }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CHANGED_FILES" ]; then
+            echo "fixture=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          FIXTURE="$RUNNER_TEMP/nohub-validate-fixture"
+          mkdir -p "$FIXTURE/api" "$FIXTURE/raw"
+          python3 - "$CHANGED_FILES" > "$RUNNER_TEMP/nohub-repos.tsv" <<'PY'
+          import re
+          import sys
+
+          for f in (x for x in sys.argv[1].split(',') if x):
+              m = re.match(r'^repos/[^/]+/([^/]+)\.noml$', f)
+              if not m:
+                  continue
+              owner = m.group(1)
+              with open(f, encoding='utf-8') as fh:
+                  src = re.sub(r';[^\n]*', '', fh.read())
+              for line in src.splitlines():
+                  line = line.strip().rstrip(',')
+                  if not line:
+                      continue
+                  found = re.match(r"^(?:name\s*:\s*)?(['\"])([^'\"]+)\1$", line)
+                  if not found and line.startswith('{'):
+                      found = re.search(r"name\s*:\s*(['\"])([^'\"]+)\1", line)
+                  if found:
+                      print(f'{owner}\t{found.group(2)}')
+          PY
+          auth=()
+          if [ -n "${GH_TOKEN:-}" ]; then
+            auth=(-H "Authorization: Bearer $GH_TOKEN")
+          fi
+          while IFS=$'\t' read -r owner repo; do
+            [ -n "$owner" ] || continue
+            [ -n "$repo" ] || continue
+            mkdir -p "$FIXTURE/api/$owner" "$FIXTURE/raw/$owner/$repo"
+            api_file="$FIXTURE/api/$owner/$repo.json"
+            code=$(curl -sS --connect-timeout 10 --max-time 30 --retry 3 --retry-delay 1 -o "$api_file" -w '%{http_code}' ${auth[@]+"${auth[@]}"} "https://api.github.com/repos/$owner/$repo" || true)
+            [ "$code" = '200' ] || rm -f "$api_file"
+            raw_file="$FIXTURE/raw/$owner/$repo/workspace.noml"
+            code=$(curl -sS --connect-timeout 10 --max-time 30 --retry 3 --retry-delay 1 -o "$raw_file" -w '%{http_code}' "https://raw.githubusercontent.com/$owner/$repo/HEAD/workspace.noml" || true)
+            [ "$code" = '200' ] || rm -f "$raw_file"
+          done < "$RUNNER_TEMP/nohub-repos.tsv"
+          echo "fixture=$FIXTURE" >> "$GITHUB_OUTPUT"
+
       - name: 运行准入校验
         env:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           CHANGED_FILES: ${{ steps.changed.outputs.files }}
           VALIDATE_BIN: ${{ steps.validator.outputs.bin }}
+          NOHUB_VALIDATE_FIXTURE: ${{ steps.prefetch.outputs.fixture }}
         run: |
           set -e
           if [ -z "$CHANGED_FILES" ]; then
