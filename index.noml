@@ -1,33 +1,14 @@
 ; 由 web/build.mjs 自动生成，请勿手动修改。
 ; 重新生成：node web/build.mjs
 {
-  generated-at: '2026-12-01T03:09:48.027Z'
+  generated-at: '2026-12-01T04:26:21.022Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
-      name: 'noedit'
-      tag: 'v0.1.6'
-      repo: 'github.com/lizongying/noedit'
-      version: 'v0.1.6'
-      description: '基于 Nolang 的现代终端 TUI 编辑器，支持多标签、查找替换、鼠标操作和安全保存'
-      keywords: [
-        'nolang',
-        'editor',
-        'tui',
-        'terminal',
-      ]
-      category: 'terminal-editor'
-      license: 'MIT'
-      author: 'lizongying'
-      email: 'lizongying@msn.com'
-      repository: 'https://github.com/lizongying/noedit'
-      publish: true
-    },
-    {
       name: 'sync'
-      tag: 'v0.1.13'
+      tag: 'v0.1.14'
       repo: 'github.com/lizongying/nohub'
-      version: 'v0.1.13'
+      version: 'v0.1.14'
       description: 'Nolang implementation of nohub sync'
       keywords: []
       category: ''
@@ -39,9 +20,9 @@
     },
     {
       name: 'validate'
-      tag: 'v0.1.13'
+      tag: 'v0.1.14'
       repo: 'github.com/lizongying/nohub'
-      version: 'v0.1.13'
+      version: 'v0.1.14'
       description: 'nohub repos 作者记录的 PR 准入校验器'
       keywords: []
       category: ''
