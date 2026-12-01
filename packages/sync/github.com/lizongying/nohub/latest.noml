@@ -3,6 +3,42 @@
   commit: '37641ab3d989c56254171bd90d375f3b4c52fc22'
   versions: [
     {
+      version: ''
+      commit: 'eaf0441f036f6d6fc7cf77e22d389ad90ecd88ba'
+    },
+    {
+      version: ''
+      commit: '77206b01d5b02ff31d30e799e7e7eff86e8a1341'
+    },
+    {
+      version: ''
+      commit: '69e3bca55a98451c6ac1148f7b5f802a99ced72d'
+    },
+    {
+      version: ''
+      commit: '4bf49367481b870f9dd3577a51a2bc9cb2db83c7'
+    },
+    {
+      version: ''
+      commit: '0d2e0bd6df791e58dd84efebc5233df5733962d8'
+    },
+    {
+      version: ''
+      commit: 'd2012c36b21517452e656ca7a796dd72756717f9'
+    },
+    {
+      version: ''
+      commit: '385863f2ec1a9e3b674f4d79a98d5448e175624b'
+    },
+    {
+      version: ''
+      commit: '142686af5f6672f4cae65d7b44b68baba8e16ff9'
+    },
+    {
+      version: ''
+      commit: '2585b22288e54d78e81d99472b8b6d1c42be88fc'
+    },
+    {
       version: 'v0.1.14'
       commit: '37641ab3d989c56254171bd90d375f3b4c52fc22'
     },
