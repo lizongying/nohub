@@ -428,7 +428,18 @@ test('gh-pages 工作流发布根级 noml 数据', () => {
   assert.match(yml, /cp latest\.noml "\$STAGE\/latest\.noml"/, 'gh-pages 应发布根级 latest.noml');
   assert.match(yml, /cp -R packages workspaces state "\$STAGE\/"/, 'gh-pages 应打包 packages、workspaces 与 state');
   assert.match(yml, /cp -R "\$STAGE"\/packages "\$STAGE"\/workspaces "\$STAGE"\/state \./, 'gh-pages 应发布 packages、workspaces 与 state 到根级');
-  assert.match(yml, /git show origin\/gh-pages:state\/sync\.noml/, '同步前应从 gh-pages 恢复 state');
+  assert.ok(
+    yml.includes('for p in packages workspaces state latest.noml;'),
+    '同步前应从 gh-pages 恢复已发布快照与 state',
+  );
+  assert.ok(
+    yml.includes('git archive origin/gh-pages "$p" | tar -x -C "$GITHUB_WORKSPACE"'),
+    '恢复步骤应解出 gh-pages 的数据目录',
+  );
+  assert.ok(
+    yml.includes('发布前校验（不得丢失已发布包）'),
+    '发布前应校验不丢失已发布包',
+  );
   assert.match(yml, /for f in index\.html app\.js styles\.css noml\.js i18n\.js;/, 'gh-pages 应发布 web/i18n.js');
   assert.match(yml, /paths: \[[^\]]*web\/i18n\.js/, 'i18n.js 变更应触发同步');
 });

@@ -1802,6 +1802,35 @@ write-indexes = (o opts, host str, owner str, name str, remote []version, pkgs [
     }
 }
 
+; state 里的 versions 只表示“抓过”，不保证工作区仍有快照（CI 曾只恢复 state）。
+; 快照缺失必须重抓：否则跳过版本后工作区只剩新版本，会把历史数据从发布里抹掉。
+snapshots-exist = (o opts, host str, owner str, name str, ver str, pkgs []str) (found bool) {
+    found = false
+    p <- pkgs: {
+        {
+            f = join-path(o.root, 'packages')
+            f = join-path(f, p)
+            f = join-path(f, host)
+            f = join-path(f, owner)
+            f = join-path(f, name)
+            f = join-path(f, ver)
+            f = join-path(f, 'package.noml')
+            fs.is-file(f) -> found = true
+        }
+    }
+    {
+        found == false -> {
+            f = join-path(o.root, 'workspaces')
+            f = join-path(f, host)
+            f = join-path(f, owner)
+            f = join-path(f, name)
+            f = join-path(f, ver)
+            f = join-path(f, 'workspace.noml')
+            fs.is-file(f) -> found = true
+        }
+    }
+}
+
 ; ---------------------------------------------------------------------------
 ; 单仓库同步
 ; ---------------------------------------------------------------------------
@@ -1908,7 +1937,7 @@ sync-one = (o opts, sd noml.doc, sroot i64, host str, owner str, a author) (r on
     vi <- [0..active-count): {
         v = arr-version(active, vi)
         is-latest = vi == sub-i(active-count, 1)
-        cached = o.force == false && contains-str(seen, v.name) && (is-latest == false || ! retry-latest)
+        cached = o.force == false && contains-str(seen, v.name) && (is-latest == false || ! retry-latest) && snapshots-exist(o, host, owner, name, v.name, prior-pkgs)
         {
             cached -> r.cached = add-i(r.cached, 1)
 

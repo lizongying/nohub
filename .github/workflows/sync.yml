@@ -9,8 +9,9 @@ name: sync
 # 拉取上游仓库的 workspace.noml / package.noml，
 # 按全部语义化 tag 生成 workspaces/ packages/ 版本快照、根目录 latest.noml 与 state/sync.noml，
 # 再重建 web/index.noml；产物（含增量状态 state/sync.noml）只发布到 gh-pages，不回写 main。
-# 每次同步先从 gh-pages 取回 state，实现增量：记录过的版本直接跳过，只抓新增 tag；
-# 上次失败的最新版本会重试。手动可勾选 force 全量重抓。
+# 每次同步先从 gh-pages 取回 state 与已发布快照，实现增量：记录过的版本直接跳过，
+# 只抓新增 tag；上次失败的最新版本会重试。手动可勾选 force 全量重抓。
+# 发布前校验已发布包不得消失，避免同步异常时把线上数据清空。
 on:
   workflow_call:
     inputs:
@@ -82,17 +83,18 @@ jobs:
           fail-on-error: 'true'
           output-dir: dist
 
-      # 增量同步的 state 持久化在 gh-pages（main 不跟踪产物）。同步前取回，
-      # 让本次运行能从上次记录的版本继续，而不是每次都退化成全量抓取。
-      # gh-pages 首次尚无 state 时忽略错误，sync 会按空 state 做首次全量。
-      - name: 从 gh-pages 恢复同步状态
-        continue-on-error: true
+      # 增量同步的 state 与已发布快照必须一起恢复：sync 按 state 里的 versions
+      # 跳过已同步版本，只给新版本写快照。若只恢复 state 不恢复 packages/workspaces，
+      # 被跳过的版本不会被重建，工作区只剩本次新抓的快照，发布时就会清掉历史数据。
+      - name: 从 gh-pages 恢复数据与同步状态
         run: |
           set -e
           git fetch --depth 1 origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
           if git cat-file -e origin/gh-pages:state/sync.noml 2>/dev/null; then
-            mkdir -p state
-            git show origin/gh-pages:state/sync.noml > state/sync.noml
+            for p in packages workspaces state latest.noml; do
+              git cat-file -e "origin/gh-pages:$p" 2>/dev/null || continue
+              git archive origin/gh-pages "$p" | tar -x -C "$GITHUB_WORKSPACE"
+            done
           else
             echo 'gh-pages 尚无 state/sync.noml，按空状态开始同步'
           fi
@@ -112,8 +114,30 @@ jobs:
       # CI 不在 main 上产生提交，避免每日同步把 main 的历史刷满 manifest 更新。
       # 线上页面首屏只 fetch index.noml（每包一条最新版本）即可渲染列表；
       # 点击卡片后才延迟请求该包的 latest.noml（版本索引）与 package.noml（详情）。
+      # 发布前保险：若本次产物比线上少了任何已发布的包目录，说明增量状态与快照
+      # 不一致（典型场景：只恢复了 state 没恢复数据），立即失败，保留 gh-pages 原样。
+      - name: 发布前校验（不得丢失已发布包）
+        run: |
+          set -e
+          if git cat-file -e origin/gh-pages:packages 2>/dev/null; then
+            git ls-tree -d --name-only origin/gh-pages:packages | sort > "$RUNNER_TEMP/prev-pkgs.txt"
+            : > "$RUNNER_TEMP/next-pkgs.txt"
+            if [ -d packages ]; then
+              for d in packages/*/; do
+                [ -d "$d" ] || continue
+                basename "$d"
+              done | sort > "$RUNNER_TEMP/next-pkgs.txt"
+            fi
+            lost=$(comm -23 "$RUNNER_TEMP/prev-pkgs.txt" "$RUNNER_TEMP/next-pkgs.txt")
+            if [ -n "$lost" ]; then
+              echo '::error::本次同步会丢失已发布包，拒绝发布：'
+              echo "$lost"
+              exit 1
+            fi
+          fi
+          test -s web/index.noml
+
       - name: 同步搜索页（gh-pages）
-        continue-on-error: true
         run: |
           set -e
           # 同步与重建已在工作区生成产物，先整体搬到 runner 临时目录；

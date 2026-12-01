@@ -431,6 +431,25 @@ t-force = () {
     check(has(root, 'state/sync.noml', 'last-sync-at: \'' - NOW2 - '\''), 'force: state time updated')
 }
 
+; 自愈：state 命中但工作区快照丢失（CI 曾只恢复 state）时，必须重抓而非跳过
+t-missing-snapshots = () {
+    name = 'missing-snapshots'
+    root = make-root(name, AUTHORS_NOLANG)
+    fix1 = make-fixture(name, REFS)
+    rep1, fatal1 = run(root, fix1, '', false, false, NOW)
+
+    core.remove-tree(core.join-path(root, 'packages'))
+    core.remove-tree(core.join-path(root, 'workspaces'))
+    fix2 = make-fixture(name - '-heal', REFS)
+    rep2, fatal2 = run(root, fix2, '', false, false, NOW2)
+
+    check-int(rep1.errors, 0, 'heal: first no errors')
+    check-int(rep2.errors, 0, 'heal: second no errors')
+    check(has-file(root, 'packages/glossary/github.com/lizongying/nolang/v0.4.27/package.noml'), 'heal: old snapshot refetched')
+    check(has-file(root, 'packages/glossary/github.com/lizongying/nolang/v0.4.28/package.noml'), 'heal: latest snapshot refetched')
+    check(has-file(root, 'workspaces/github.com/lizongying/nolang/v0.4.27/workspace.noml'), 'heal: workspace refetched')
+}
+
 ; 20. publish: false：不同步、不写 latest，也不计 partial
 t-unpublished = () {
     name = 'unpublished'
@@ -506,6 +525,8 @@ print('CASE retry-latest')
 t-retry-latest()
 print('CASE force')
 t-force()
+print('CASE missing-snapshots')
+t-missing-snapshots()
 print('CASE unpublished')
 t-unpublished()
 print('CASE all-unpublished')
