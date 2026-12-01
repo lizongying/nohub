@@ -1245,6 +1245,7 @@ do-version = (o opts, host str, owner str, name str, ver version, is-latest bool
         unpublished > 0 && unpublished == manifests.len() -> {
             status = 'skipped'
             warnings.push(ver.name - ': 所有包均声明 publish = false，跳过该版本')
+            return
         }
         is-latest -> {
             status = 'error'
