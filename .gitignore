@@ -40,3 +40,4 @@ state
 latest.noml
 web/data.js
 web/index.noml
+.wbapp_*
