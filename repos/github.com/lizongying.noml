@@ -1,5 +1,6 @@
 [
   ; repos 孤儿分支种子：main 不跟踪；变更触发同步，包清单需有效 SPDX license（已发新 tag）
+  ; 2026-12-02：noview 已合入种子但 PR merge 未触发同步，追加注释触发一次补跑。
   'nolang',
   'notools',
   'nohub',
