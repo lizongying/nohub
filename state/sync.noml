@@ -1,265 +1,4 @@
 {
-  'github.com/lizongying/nolang': {
-    last-sync-at: '2026-12-01T04:39:45.000Z'
-    last-sync-status: 'partial'
-    last-sync-error: nil
-    repo-version: 'v0.4.45'
-    commit: '859012c5cecd9cfb3b195ec723ee57d3a1c9f0a0'
-    branch: 'main'
-    versions: [
-      'v0.4.36',
-      'v0.4.37',
-      'v0.4.38',
-      'v0.4.39',
-      'v0.4.40',
-      'v0.4.41',
-      'v0.4.42',
-      'v0.4.43',
-      'v0.4.44',
-      'v0.4.45',
-    ]
-    packages: [
-      'glossary',
-      'mysql-driver',
-      'nosql',
-      'sqlite-driver',
-      'test',
-    ]
-    skipped: [
-      {
-        version: 'v0.4.36'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.36'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.37'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.37'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.38'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.38'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.39'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.39'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.40'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.40'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.41'
-        key: 'compiler'
-        path: '/compiler'
-        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
-      },
-      {
-        version: 'v0.4.41'
-        key: 'fib'
-        path: '/bench/fib'
-        reason: '包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符'
-      },
-      {
-        version: 'v0.4.41'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.41'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.41'
-        key: 'tests'
-        path: '/tests'
-        reason: '包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符'
-      },
-      {
-        version: 'v0.4.42'
-        key: 'compiler'
-        path: '/compiler'
-        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
-      },
-      {
-        version: 'v0.4.42'
-        key: 'fib'
-        path: '/bench/fib'
-        reason: '包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符'
-      },
-      {
-        version: 'v0.4.42'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.42'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.42'
-        key: 'tests'
-        path: '/tests'
-        reason: '包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符'
-      },
-      {
-        version: 'v0.4.43'
-        key: 'compiler'
-        path: '/compiler'
-        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
-      },
-      {
-        version: 'v0.4.43'
-        key: 'fib'
-        path: '/bench/fib'
-        reason: '包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符'
-      },
-      {
-        version: 'v0.4.43'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.43'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.43'
-        key: 'tests'
-        path: '/tests'
-        reason: '包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符'
-      },
-      {
-        version: 'v0.4.44'
-        key: 'compiler'
-        path: '/compiler'
-        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
-      },
-      {
-        version: 'v0.4.44'
-        key: 'fib'
-        path: '/bench/fib'
-        reason: '包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符'
-      },
-      {
-        version: 'v0.4.44'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.44'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.44'
-        key: 'tests'
-        path: '/tests'
-        reason: '包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符'
-      },
-      {
-        version: 'v0.4.45'
-        key: 'compiler'
-        path: '/compiler'
-        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
-      },
-      {
-        version: 'v0.4.45'
-        key: 'fib'
-        path: '/bench/fib'
-        reason: '包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符'
-      },
-      {
-        version: 'v0.4.45'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.45'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.45'
-        key: 'tests'
-        path: '/tests'
-        reason: '包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符'
-      },
-    ]
-    warnings: [
-      'v0.4.36/demo: HTTP 404 https://github.com/lizongying/nolang/raw/v0.4.36//tmp/sumfmt-e2e/demo/package.noml（已跳过该包）',
-      'v0.4.37/demo: HTTP 404 https://github.com/lizongying/nolang/raw/v0.4.37//tmp/sumfmt-e2e/demo/package.noml（已跳过该包）',
-      'v0.4.38/demo: HTTP 404 https://github.com/lizongying/nolang/raw/v0.4.38//tmp/sumfmt-e2e/demo/package.noml（已跳过该包）',
-      'v0.4.39/demo: HTTP 404 https://github.com/lizongying/nolang/raw/v0.4.39//tmp/sumfmt-e2e/demo/package.noml（已跳过该包）',
-      'v0.4.40/demo: HTTP 404 https://github.com/lizongying/nolang/raw/v0.4.40//tmp/sumfmt-e2e/demo/package.noml（已跳过该包）',
-      'v0.4.41/compiler: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
-      'v0.4.41/fib: 包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
-      'v0.4.41/tests: 包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
-      'v0.4.42/compiler: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
-      'v0.4.42/fib: 包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
-      'v0.4.42/tests: 包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
-      'v0.4.43/compiler: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
-      'v0.4.43/fib: 包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
-      'v0.4.43/tests: 包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
-      'v0.4.44/compiler: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
-      'v0.4.44/fib: 包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
-      'v0.4.44/tests: 包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
-      'v0.4.45/compiler: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
-      'v0.4.45/fib: 包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
-      'v0.4.45/tests: 包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
-    ]
-  }
   'github.com/lizongying/notools': {
     last-sync-at: '2026-12-01T04:39:45.000Z'
     last-sync-status: 'ok'
@@ -341,8 +80,137 @@
     skipped: []
     warnings: []
   }
+  'github.com/lizongying/nolang': {
+    last-sync-at: '2026-12-02T03:57:18.000Z'
+    last-sync-status: 'partial'
+    last-sync-error: nil
+    repo-version: 'v0.4.48'
+    commit: 'df837fcaee42695011a8426b96f6672ccf1b2d02'
+    branch: 'main'
+    versions: [
+      'v0.4.39',
+      'v0.4.40',
+      'v0.4.41',
+      'v0.4.42',
+      'v0.4.43',
+      'v0.4.44',
+      'v0.4.45',
+      'v0.4.46',
+      'v0.4.47',
+      'v0.4.48',
+    ]
+    packages: [
+      'glossary',
+      'mysql-driver',
+      'sqlite-driver',
+      'test',
+    ]
+    skipped: [
+      {
+        version: 'v0.4.46'
+        key: 'compiler'
+        path: '/compiler'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.4.46'
+        key: 'fib'
+        path: '/bench/fib'
+        reason: '包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符'
+      },
+      {
+        version: 'v0.4.46'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.46'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.46'
+        key: 'tests'
+        path: '/tests'
+        reason: '包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符'
+      },
+      {
+        version: 'v0.4.47'
+        key: 'compiler'
+        path: '/compiler'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.4.47'
+        key: 'fib'
+        path: '/bench/fib'
+        reason: '包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符'
+      },
+      {
+        version: 'v0.4.47'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.47'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.47'
+        key: 'tests'
+        path: '/tests'
+        reason: '包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符'
+      },
+      {
+        version: 'v0.4.48'
+        key: 'compiler'
+        path: '/compiler'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.4.48'
+        key: 'fib'
+        path: '/bench/fib'
+        reason: '包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符'
+      },
+      {
+        version: 'v0.4.48'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.48'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.48'
+        key: 'tests'
+        path: '/tests'
+        reason: '包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符'
+      },
+    ]
+    warnings: [
+      'v0.4.46/compiler: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.4.46/fib: 包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
+      'v0.4.46/tests: 包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
+      'v0.4.47/compiler: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.4.47/fib: 包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
+      'v0.4.47/tests: 包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
+      'v0.4.48/compiler: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.4.48/fib: 包名不一致：workspace 键 "fib" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
+      'v0.4.48/tests: 包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
+    ]
+  }
   'github.com/lizongying/noedit': {
-    last-sync-at: '2026-12-01T04:39:45.000Z'
+    last-sync-at: '2026-12-02T03:57:18.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.6'
@@ -374,11 +242,11 @@
     ]
   }
   'github.com/lizongying/nossh': {
-    last-sync-at: '2026-12-01T04:39:45.000Z'
+    last-sync-at: '2026-12-02T03:57:18.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
-    repo-version: 'v0.1.7'
-    commit: 'f0287c44a88d1d183dfa2d100f288d1f8059a560'
+    repo-version: 'v0.2.1'
+    commit: 'dfd5c03412ab6004917a3eef1f3c581738fff006'
     branch: 'main'
     versions: [
       'v0.1.3',
@@ -386,6 +254,8 @@
       'v0.1.5',
       'v0.1.6',
       'v0.1.7',
+      'v0.2.0',
+      'v0.2.1',
     ]
     packages: [
       'nossh',
@@ -425,6 +295,28 @@
       'v0.1.5: 所有包都未通过校验，跳过该版本',
       'v0.1.6/nossh: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
       'v0.1.6: 所有包都未通过校验，跳过该版本',
+    ]
+  }
+  'github.com/lizongying/noview': {
+    last-sync-at: '2026-12-02T03:57:18.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.1'
+    commit: '415081a8fdb562fb9f4da9e24d61cbcf380797e6'
+    branch: 'main'
+    versions: [
+      'v0.1.0',
+      'v0.1.1',
+    ]
+    packages: [
+      'noview',
+    ]
+    skipped: []
+    warnings: [
+      'v0.1.0/noui: HTTP 404 https://github.com/lizongying/noview/raw/v0.1.0//../noui/noui/package.noml（已跳过该包）',
+      'v0.1.0/noimg: HTTP 404 https://github.com/lizongying/noview/raw/v0.1.0//../notools/noimg/package.noml（已跳过该包）',
+      'v0.1.1/noui: HTTP 404 https://github.com/lizongying/noview/raw/v0.1.1//../noui/noui/package.noml（已跳过该包）',
+      'v0.1.1/noimg: HTTP 404 https://github.com/lizongying/noview/raw/v0.1.1//../notools/noimg/package.noml（已跳过该包）',
     ]
   }
 }

@@ -1,0 +1,24 @@
+; Package manifest — https://github.com/lizongying/nolang
+{
+  name: 'noview'
+  description: 'A minimalist image viewer written in Nolang, powered by noui and noimg'
+  keywords: ['nolang', 'image', 'viewer', 'gui']
+  author: ''
+  email: ''
+  organization: ''
+  repository: ''
+  homepage: ''
+  license: 'MIT'
+  dependencies: [
+    ; nohub: https://lizongying.github.io/nohub/?package=noui:v0.4.42@github.com/lizongying/nolang
+    'noui@github.com/lizongying/nolang:v0.4.42',
+    ; nohub: https://lizongying.github.io/nohub/?package=noimg:v0.1.53@github.com/lizongying/notools
+    'noimg@github.com/lizongying/notools:v0.1.53',
+  ]
+  compiler: {
+    version: 'latest'
+    link-libs: ['noui-gpu-shim', 'noui-shim', 'SDL3', 'SDL3_ttf', 'z']
+  }
+  category: ''
+  ignore: []
+}

@@ -1,0 +1,18 @@
+; Package manifest — https://github.com/lizongying/nolang
+{
+  name: 'nossh'
+  description: 'A Nolang SSH-2 protocol stack for client and server applications.'
+  keywords: ['ssh', 'ssh2', 'networking', 'security', 'cryptography', 'nolang']
+  author: 'lizongying'
+  email: ''
+  organization: ''
+  repository: 'https://github.com/lizongying/nossh'
+  homepage: 'https://github.com/lizongying/nossh'
+  license: 'MIT'
+  dependencies: []
+  compiler: {
+    version: 'v0.4.47'
+  }
+  category: 'networking'
+  ignore: []
+}

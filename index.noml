@@ -1,14 +1,14 @@
 ; 由 web/build.mjs 自动生成，请勿手动修改。
 ; 重新生成：node web/build.mjs
 {
-  generated-at: '2026-12-01T04:40:29.168Z'
+  generated-at: '2026-12-02T03:57:32.017Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
       name: 'glossary'
-      tag: 'v0.4.45'
+      tag: 'v0.4.48'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.45'
+      version: 'v0.4.48'
       description: 'Nolang 词条化知识库：类型、注解、关键字、语法构造、std 模块与陷阱的 CLI + MCP 检索前端'
       keywords: [
         'nolang',
@@ -25,9 +25,9 @@
     },
     {
       name: 'mysql-driver'
-      tag: 'v0.4.45'
+      tag: 'v0.4.48'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.45'
+      version: 'v0.4.48'
       description: 'MySQL driver for Nolang (pure Nolang, no libmysqlclient)'
       keywords: [
         'nolang',
@@ -172,16 +172,23 @@
     },
     {
       name: 'nossh'
-      tag: 'v0.1.7'
+      tag: 'v0.2.1'
       repo: 'github.com/lizongying/nossh'
-      version: 'v0.1.7'
-      description: ''
-      keywords: []
-      category: ''
+      version: 'v0.2.1'
+      description: 'A Nolang SSH-2 protocol stack for client and server applications.'
+      keywords: [
+        'ssh',
+        'ssh2',
+        'networking',
+        'security',
+        'cryptography',
+        'nolang',
+      ]
+      category: 'networking'
       license: 'MIT'
-      author: ''
+      author: 'lizongying'
       email: ''
-      repository: ''
+      repository: 'https://github.com/lizongying/nossh'
       publish: true
     },
     {
@@ -283,10 +290,29 @@
       publish: true
     },
     {
+      name: 'noview'
+      tag: 'v0.1.1'
+      repo: 'github.com/lizongying/noview'
+      version: 'v0.1.1'
+      description: 'A minimalist image viewer written in Nolang, powered by noui and noimg'
+      keywords: [
+        'nolang',
+        'image',
+        'viewer',
+        'gui',
+      ]
+      category: ''
+      license: 'MIT'
+      author: ''
+      email: ''
+      repository: ''
+      publish: true
+    },
+    {
       name: 'sqlite-driver'
-      tag: 'v0.4.45'
+      tag: 'v0.4.48'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.45'
+      version: 'v0.4.48'
       description: 'SQLite driver for Nolang using FFI'
       keywords: [
         'nolang',
@@ -316,9 +342,9 @@
     },
     {
       name: 'test'
-      tag: 'v0.4.45'
+      tag: 'v0.4.48'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.45'
+      version: 'v0.4.48'
       description: 'Lightweight assertions and a test runner for Nolang projects'
       keywords: [
         'nolang',
