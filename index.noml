@@ -1,14 +1,14 @@
 ; 由 web/build.mjs 自动生成，请勿手动修改。
 ; 重新生成：node web/build.mjs
 {
-  generated-at: '2026-12-02T03:57:32.017Z'
+  generated-at: '2026-12-02T17:06:56.436Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
       name: 'glossary'
-      tag: 'v0.4.48'
+      tag: 'v0.4.50'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.48'
+      version: 'v0.4.50'
       description: 'Nolang 词条化知识库：类型、注解、关键字、语法构造、std 模块与陷阱的 CLI + MCP 检索前端'
       keywords: [
         'nolang',
@@ -25,9 +25,9 @@
     },
     {
       name: 'mysql-driver'
-      tag: 'v0.4.48'
+      tag: 'v0.4.50'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.48'
+      version: 'v0.4.50'
       description: 'MySQL driver for Nolang (pure Nolang, no libmysqlclient)'
       keywords: [
         'nolang',
@@ -44,9 +44,9 @@
     },
     {
       name: 'noagent'
-      tag: 'v0.1.53'
+      tag: 'v0.1.54'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.53'
+      version: 'v0.1.54'
       description: 'Pure Nolang autonomous LLM agent CLI (OpenAI-compatible chat completions, tool-calling loop, SSE streaming, sessions)'
       keywords: [
         'llm',
@@ -66,9 +66,9 @@
     },
     {
       name: 'noedit'
-      tag: 'v0.1.6'
+      tag: 'v0.1.7'
       repo: 'github.com/lizongying/noedit'
-      version: 'v0.1.6'
+      version: 'v0.1.7'
       description: '基于 Nolang 的现代终端 TUI 编辑器，支持多标签、查找替换、鼠标操作和安全保存'
       keywords: [
         'nolang',
@@ -85,9 +85,9 @@
     },
     {
       name: 'nogit'
-      tag: 'v0.1.53'
+      tag: 'v0.1.54'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.53'
+      version: 'v0.1.54'
       description: 'Pure Nolang implementation of Git (no system git binary)'
       keywords: []
       category: ''
@@ -99,9 +99,9 @@
     },
     {
       name: 'noimg'
-      tag: 'v0.1.53'
+      tag: 'v0.1.54'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.53'
+      version: 'v0.1.54'
       description: 'Pure Nolang image processing library (libvips-style)'
       keywords: []
       category: ''
@@ -113,9 +113,9 @@
     },
     {
       name: 'nojq'
-      tag: 'v0.1.53'
+      tag: 'v0.1.54'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.53'
+      version: 'v0.1.54'
       description: 'Pure Nolang implementation of jq (1.7 compatible)'
       keywords: [
         'jq',
@@ -131,9 +131,9 @@
     },
     {
       name: 'nonpm'
-      tag: 'v0.1.53'
+      tag: 'v0.1.54'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.53'
+      version: 'v0.1.54'
       description: 'Pure Nolang implementation of pnpm (fast, disk-efficient package manager)'
       keywords: [
         'pnpm',
@@ -172,9 +172,9 @@
     },
     {
       name: 'nossh'
-      tag: 'v0.2.1'
+      tag: 'v0.2.3'
       repo: 'github.com/lizongying/nossh'
-      version: 'v0.2.1'
+      version: 'v0.2.3'
       description: 'A Nolang SSH-2 protocol stack for client and server applications.'
       keywords: [
         'ssh',
@@ -193,9 +193,9 @@
     },
     {
       name: 'nosync'
-      tag: 'v0.1.53'
+      tag: 'v0.1.54'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.53'
+      version: 'v0.1.54'
       description: 'Local rsync-style incremental synchronizer in pure Nolang'
       keywords: [
         'rsync',
@@ -212,9 +212,9 @@
     },
     {
       name: 'notools'
-      tag: 'v0.1.53'
+      tag: 'v0.1.54'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.53'
+      version: 'v0.1.54'
       description: 'Unix utilities implemented in Nolang'
       keywords: [
         'cli',
@@ -250,9 +250,9 @@
     },
     {
       name: 'noui'
-      tag: 'v0.1.7'
+      tag: 'v0.1.9'
       repo: 'github.com/lizongying/noui'
-      version: 'v0.1.7'
+      version: 'v0.1.9'
       description: 'GPUI 精神内核的 Nolang 实现 —— 可运行纵切面'
       keywords: [
         'nolang',
@@ -270,9 +270,9 @@
     },
     {
       name: 'nouv'
-      tag: 'v0.1.53'
+      tag: 'v0.1.54'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.53'
+      version: 'v0.1.54'
       description: 'Pure Nolang implementation of uv (Python package and project manager)'
       keywords: [
         'uv',
@@ -310,9 +310,9 @@
     },
     {
       name: 'sqlite-driver'
-      tag: 'v0.4.48'
+      tag: 'v0.4.50'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.48'
+      version: 'v0.4.50'
       description: 'SQLite driver for Nolang using FFI'
       keywords: [
         'nolang',
@@ -342,9 +342,9 @@
     },
     {
       name: 'test'
-      tag: 'v0.4.48'
+      tag: 'v0.4.50'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.48'
+      version: 'v0.4.50'
       description: 'Lightweight assertions and a test runner for Nolang projects'
       keywords: [
         'nolang',
