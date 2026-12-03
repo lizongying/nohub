@@ -1,14 +1,14 @@
 ; 由 web/build.mjs 自动生成，请勿手动修改。
 ; 重新生成：node web/build.mjs
 {
-  generated-at: '2026-12-02T17:06:56.436Z'
+  generated-at: '2026-12-03T21:16:30.222Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
       name: 'glossary'
-      tag: 'v0.4.50'
+      tag: 'v0.4.52'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.50'
+      version: 'v0.4.52'
       description: 'Nolang 词条化知识库：类型、注解、关键字、语法构造、std 模块与陷阱的 CLI + MCP 检索前端'
       keywords: [
         'nolang',
@@ -25,9 +25,9 @@
     },
     {
       name: 'mysql-driver'
-      tag: 'v0.4.50'
+      tag: 'v0.4.52'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.50'
+      version: 'v0.4.52'
       description: 'MySQL driver for Nolang (pure Nolang, no libmysqlclient)'
       keywords: [
         'nolang',
@@ -172,9 +172,9 @@
     },
     {
       name: 'nossh'
-      tag: 'v0.2.3'
+      tag: 'v0.2.4'
       repo: 'github.com/lizongying/nossh'
-      version: 'v0.2.3'
+      version: 'v0.2.4'
       description: 'A Nolang SSH-2 protocol stack for client and server applications.'
       keywords: [
         'ssh',
@@ -236,23 +236,9 @@
     },
     {
       name: 'noui'
-      tag: 'v0.4.42'
-      repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.42'
-      description: 'GPUI 精神内核的 Nolang 实现 —— 可运行纵切面'
-      keywords: []
-      category: ''
-      license: 'Apache-2.0'
-      author: ''
-      email: ''
-      repository: ''
-      publish: true
-    },
-    {
-      name: 'noui'
-      tag: 'v0.1.9'
+      tag: 'v0.1.10'
       repo: 'github.com/lizongying/noui'
-      version: 'v0.1.9'
+      version: 'v0.1.10'
       description: 'GPUI 精神内核的 Nolang 实现 —— 可运行纵切面'
       keywords: [
         'nolang',
@@ -310,9 +296,9 @@
     },
     {
       name: 'sqlite-driver'
-      tag: 'v0.4.50'
+      tag: 'v0.4.52'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.50'
+      version: 'v0.4.52'
       description: 'SQLite driver for Nolang using FFI'
       keywords: [
         'nolang',
@@ -342,9 +328,9 @@
     },
     {
       name: 'test'
-      tag: 'v0.4.50'
+      tag: 'v0.4.52'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.50'
+      version: 'v0.4.52'
       description: 'Lightweight assertions and a test runner for Nolang projects'
       keywords: [
         'nolang',
