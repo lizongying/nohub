@@ -201,7 +201,7 @@
     warnings: []
   }
   'github.com/lizongying/noedit': {
-    last-sync-at: '2026-12-03T21:16:25.000Z'
+    last-sync-at: '2026-12-04T10:52:24.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.7'
@@ -234,7 +234,7 @@
     ]
   }
   'github.com/lizongying/nossh': {
-    last-sync-at: '2026-12-03T21:16:25.000Z'
+    last-sync-at: '2026-12-04T10:52:24.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.2.4'
