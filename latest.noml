@@ -1,4 +1,5 @@
 [
+  'nodb:v0.1.6@github.com/lizongying/nodb',
   'noedit:v0.1.7@github.com/lizongying/noedit',
   'sync:v0.1.14@github.com/lizongying/nohub',
   'validate:v0.1.14@github.com/lizongying/nohub',

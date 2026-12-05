@@ -201,7 +201,7 @@
     warnings: []
   }
   'github.com/lizongying/noedit': {
-    last-sync-at: '2026-12-04T10:52:24.000Z'
+    last-sync-at: '2026-12-05T01:24:17.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.7'
@@ -234,7 +234,7 @@
     ]
   }
   'github.com/lizongying/nossh': {
-    last-sync-at: '2026-12-04T10:52:24.000Z'
+    last-sync-at: '2026-12-05T01:24:17.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.2.4'
@@ -291,5 +291,27 @@
       'v0.1.6/nossh: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
       'v0.1.6: 所有包都未通过校验，跳过该版本',
     ]
+  }
+  'github.com/lizongying/nodb': {
+    last-sync-at: '2026-12-05T01:24:17.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.6'
+    commit: '2705d21cb539d3ebd030b1f45703de3fea2fe82e'
+    branch: 'main'
+    versions: [
+      'v0.1.0',
+      'v0.1.1',
+      'v0.1.2',
+      'v0.1.3',
+      'v0.1.4',
+      'v0.1.5',
+      'v0.1.6',
+    ]
+    packages: [
+      'nodb',
+    ]
+    skipped: []
+    warnings: []
   }
 }
