@@ -1,7 +1,7 @@
 ; 由 web/build.mjs 自动生成，请勿手动修改。
 ; 重新生成：node web/build.mjs
 {
-  generated-at: '2026-12-06T02:52:16.348Z'
+  generated-at: '2026-12-07T02:57:31.894Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
