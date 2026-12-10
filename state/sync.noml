@@ -1,30 +1,4 @@
 {
-  'github.com/lizongying/nohub': {
-    last-sync-at: '2026-12-01T04:39:45.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.1.14'
-    commit: '37641ab3d989c56254171bd90d375f3b4c52fc22'
-    branch: 'main'
-    versions: [
-      'v0.1.4',
-      'v0.1.5',
-      'v0.1.7',
-      'v0.1.8',
-      'v0.1.9',
-      'v0.1.10',
-      'v0.1.11',
-      'v0.1.12',
-      'v0.1.13',
-      'v0.1.14',
-    ]
-    packages: [
-      'sync',
-      'validate',
-    ]
-    skipped: []
-    warnings: []
-  }
   'github.com/lizongying/noview': {
     last-sync-at: '2026-12-02T03:57:18.000Z'
     last-sync-status: 'ok'
@@ -46,38 +20,6 @@
       'v0.1.1/noui: HTTP 404 https://github.com/lizongying/noview/raw/v0.1.1//../noui/noui/package.noml（已跳过该包）',
       'v0.1.1/noimg: HTTP 404 https://github.com/lizongying/noview/raw/v0.1.1//../notools/noimg/package.noml（已跳过该包）',
     ]
-  }
-  'github.com/lizongying/notools': {
-    last-sync-at: '2026-12-02T17:06:49.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.1.54'
-    commit: '1ea70bf684eb6757d5e8bc0b3cd26607789dbfcf'
-    branch: 'main'
-    versions: [
-      'v0.1.48-diagnostic.36',
-      'v0.1.48-diagnostic.37',
-      'v0.1.48-diagnostic.38',
-      'v0.1.48',
-      'v0.1.49',
-      'v0.1.50',
-      'v0.1.51',
-      'v0.1.52',
-      'v0.1.53',
-      'v0.1.54',
-    ]
-    packages: [
-      'noagent',
-      'nogit',
-      'noimg',
-      'nojq',
-      'nonpm',
-      'notools',
-      'nouv',
-      'nosync',
-    ]
-    skipped: []
-    warnings: []
   }
   'github.com/lizongying/noui': {
     last-sync-at: '2026-12-03T21:16:25.000Z'
@@ -288,8 +230,66 @@
       'v0.4.56/tests: 包名不一致：workspace 键 "tests" 与 package.noml 的 name "my-project" 不符（已跳过该包）',
     ]
   }
+  'github.com/lizongying/notools': {
+    last-sync-at: '2026-12-10T13:15:06.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.54'
+    commit: '1ea70bf684eb6757d5e8bc0b3cd26607789dbfcf'
+    branch: 'main'
+    versions: [
+      'v0.1.45',
+      'v0.1.46',
+      'v0.1.47',
+      'v0.1.48',
+      'v0.1.49',
+      'v0.1.50',
+      'v0.1.51',
+      'v0.1.52',
+      'v0.1.53',
+      'v0.1.54',
+    ]
+    packages: [
+      'noagent',
+      'nogit',
+      'noimg',
+      'nojq',
+      'nonpm',
+      'notools',
+      'nouv',
+      'nosync',
+    ]
+    skipped: []
+    warnings: []
+  }
+  'github.com/lizongying/nohub': {
+    last-sync-at: '2026-12-10T13:15:06.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.15'
+    commit: '66df3de112ee9e31afb5ddc7cc1eb33bbe0e30a2'
+    branch: 'main'
+    versions: [
+      'v0.1.5',
+      'v0.1.7',
+      'v0.1.8',
+      'v0.1.9',
+      'v0.1.10',
+      'v0.1.11',
+      'v0.1.12',
+      'v0.1.13',
+      'v0.1.14',
+      'v0.1.15',
+    ]
+    packages: [
+      'sync',
+      'validate',
+    ]
+    skipped: []
+    warnings: []
+  }
   'github.com/lizongying/noedit': {
-    last-sync-at: '2026-12-10T10:03:46.000Z'
+    last-sync-at: '2026-12-10T13:15:06.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.7'
@@ -322,7 +322,7 @@
     ]
   }
   'github.com/lizongying/nossh': {
-    last-sync-at: '2026-12-10T10:03:46.000Z'
+    last-sync-at: '2026-12-10T13:15:06.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.2.4'
