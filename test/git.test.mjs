@@ -23,7 +23,7 @@ test('parseLsRemote：解析 ref 与默认分支', () => {
   assert.equal(refs.get('refs/tags/v0.4.27^{}'), SHA('c'));
 });
 
-test('listRepoVersions：返回全部语义化 tag，按语义化版本升序', () => {
+test('listRepoVersions：只收录严格 vX.Y.Z 的 tag，按语义化版本升序', () => {
   const refs = new Map([
     ['HEAD', SHA('a')],
     ['refs/heads/main', SHA('a')],
@@ -39,11 +39,24 @@ test('listRepoVersions：返回全部语义化 tag，按语义化版本升序', 
   const versions = listRepoVersions(refs);
   assert.deepEqual(
     versions.map((v) => v.version),
-    ['v0.2.0', 'v0.4.9', 'v0.4.10', 'v0.4.28', 'v1.0.0-rc.1', 'v1.0.0'],
+    ['v0.2.0', 'v0.4.9', 'v0.4.10', 'v0.4.28', 'v1.0.0'],
   );
-  // 预发布版本低于同号的正式版本
-  assert.equal(versions[versions.length - 1].version, 'v1.0.0');
   assert.equal(versions[versions.length - 1].commit, SHA('2'));
+});
+
+test('listRepoVersions：过滤预发布 / 构建元数据 / 无 v 前缀的 tag', () => {
+  const refs = new Map([
+    ['refs/tags/v0.1.54', SHA('1')],
+    ['refs/tags/v0.1.53', SHA('2')],
+    ['refs/tags/v0.1.48-diagnostic.38', SHA('3')],
+    ['refs/tags/v0.1.48-diagnostic.37', SHA('4')],
+    ['refs/tags/v0.1.47+build.1', SHA('5')],
+    ['refs/tags/0.1.46', SHA('6')],
+  ]);
+
+  const versions = listRepoVersions(refs);
+  assert.deepEqual(versions.map((v) => v.version), ['v0.1.53', 'v0.1.54']);
+  assert.equal(resolveRepoVersion(refs, 'main').version, 'v0.1.54');
 });
 
 test('listRepoVersions：annotated tag 取 peeled commit', () => {

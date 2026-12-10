@@ -41,7 +41,7 @@ jobs:
         id: build
         uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
-          version: 'v0.4.45'
+          version: 'v0.4.49'
           entry: sync
           pack: 'true'
           pack-entry: sync
@@ -62,7 +62,7 @@ jobs:
         id: build-validate
         uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
-          version: 'v0.4.45'
+          version: 'v0.4.49'
           entry: validate/main.no
           pack: 'true'
           pack-entry: validate

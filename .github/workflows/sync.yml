@@ -70,12 +70,12 @@ jobs:
 
       # 从源码构建同步程序：build-nolang 自带编译器下载 + std 源，不再需要
       # setup-nolang + no install 两步（后者依赖已发布 Release，会跑旧版本）。
-      # v0.4.45+ 匹配 sync/package.noml 与 nogit AST 包要求。
+      # v0.4.49+ 匹配 sync/package.noml 与 nogit AST 包要求。
       - name: 构建 Nolang 版 sync
         id: build
         uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
-          version: 'v0.4.45'
+          version: 'v0.4.49'
           entry: sync
           name: sync
           targets: linux/amd64

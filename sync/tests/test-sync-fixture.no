@@ -486,6 +486,20 @@ t-all-unpublished = () {
     check(has(root, 'state/sync.noml', '所有包均声明 publish = false'), 'all-unpublished: warning in state')
 }
 
+; release tag 过滤：只认严格 vX.Y.Z
+t-release-tags = () {
+    sv = core.parse-release-tag('v0.1.54')
+    check(sv.ok, 'release-tag: stable accepted')
+    sv = core.parse-release-tag('v0.1.48-diagnostic.38')
+    check(sv.ok == false, 'release-tag: pre-release rejected')
+    sv = core.parse-release-tag('v0.1.47+build.1')
+    check(sv.ok == false, 'release-tag: build metadata rejected')
+    sv = core.parse-release-tag('0.1.46')
+    check(sv.ok == false, 'release-tag: no v prefix rejected')
+    sv = core.parse-semver('0.1.0')
+    check(sv.ok, 'release-tag: manifest version still loose')
+}
+
 print('RUN nohub.sync.fixture')
 print('CASE full')
 t-full-sync()
@@ -531,6 +545,8 @@ print('CASE unpublished')
 t-unpublished()
 print('CASE all-unpublished')
 t-all-unpublished()
+print('CASE release-tags')
+t-release-tags()
 print('PASS=' - PASSED.to-str() - ' FAIL=' - FAILED.to-str())
 {
     FAILED > 0 -> exit(1)

@@ -532,6 +532,25 @@ is-digit-str = (s str) (yes bool) {
     }
 }
 
+; release tag 只认严格的 vX.Y.Z：预发布 / 构建元数据 / 无 v 前缀一律过滤。
+; package.noml 自报的 version 仍走宽松的 parse-semver（允许 0.1.0 这种无 v 写法）。
+parse-release-tag = (s str) (v semver) {
+    v = parse-semver(s)
+    v.ok == false -> return
+    s.starts-with('v') == false -> {
+        v.ok = false
+        return
+    }
+    s.find-byte-from('+', 0) >= 0 -> {
+        v.ok = false
+        return
+    }
+    v.has-pre -> {
+        v.ok = false
+        return
+    }
+}
+
 compare-prerelease = (a str, b str) (cmp i64) {
     cmp = 0
     a == b -> return
@@ -658,7 +677,7 @@ list-versions = (names str, shas str, count i64) (vs []version, n i64) {
                     full.ends-with('^{}') -> _
 
                     -> {
-                        sv = parse-semver(full)
+                        sv = parse-release-tag(full)
                         {
                             sv.ok -> {
                                 commit = ref-get(names, shas, count, nm - '^{}')

@@ -382,7 +382,7 @@ node bin/nohub.mjs sync --root <dir>           # 指向另一个实例仓库
 任务对作者文件里每个 `status` 为 `active` 的仓库执行：
 
 1. 由 `<host>/<owner>/<name>` 推导出仓库地址，用 `git ls-remote --symref` 一次拿到全部 ref 与默认分支。
-2. 列出该仓库的**全部语义化 tag**（升序），每个 tag 都是一个仓库版本；没有语义化 tag 时退化为分支 HEAD 短 SHA，只产生一个版本。state 中已记录的版本直接跳过，只处理新出现的版本（上次失败时最新版本重试；`--force` 则全部重抓）。
+2. 列出该仓库的**全部 release tag**（严格 `v<major>.<minor>.<patch>`，升序），每个 tag 都是一个仓库版本；预发布/构建元数据 tag（如 `v0.1.48-diagnostic.38`）与无 `v` 前缀的 tag 一律过滤。没有 release tag 时退化为分支 HEAD 短 SHA，只产生一个版本。state 中已记录的版本直接跳过，只处理新出现的版本（上次失败时最新版本重试；`--force` 则全部重抓）。
 3. 对**每个待处理版本**以该 tag 为 ref，拉取 `workspace`（缺省 `/workspace.noml`）指向的 `workspace.noml`。
 4. 若该文件不存在，回退到仓库根目录的 `package.noml`，把仓库当作单包处理。
 5. 若有 `workspace.noml`，遍历其键值，逐个拉取 `<repo>/<path>/package.noml`。
@@ -433,7 +433,7 @@ latest.noml
 
 - `<host>/<owner>/<repo>` 由作者记录路径解析。
 - `<pkg>` 是 `workspace.noml` 的键，必须与 `package.noml` 的 `name` 一致。
-- `<version>` 是**仓库版本**：同步时用 `git ls-remote` 取该仓库的**全部语义化 tag**（如 `v0.4.28`、`v0.4.27`…），只为版本最高的 10 个 tag 各写一份快照，更早的 tag 不落盘且已有快照会清理；仓库没有 tag 时退化为 `branch` HEAD 的短 SHA，只写一份。它决定快照目录的名字，与 `package.noml` 里包自报的 `version` 字段可以不同。
+- `<version>` 是**仓库版本**：同步时用 `git ls-remote` 取该仓库的**全部 release tag**（严格 `vX.Y.Z`，如 `v0.4.28`、`v0.4.27`…；`v0.1.48-diagnostic.38` 这类预发布 tag 不算版本），只为版本最高的 10 个 tag 各写一份快照，更早的 tag 不落盘且已有快照会清理；仓库没有 tag 时退化为 `branch` HEAD 的短 SHA，只写一份。它决定快照目录的名字，与 `package.noml` 里包自报的 `version` 字段可以不同。
 - `latest.noml` 分两层：
   - **全局**：仓库根目录一份，noml 数组，每个元素是一条 `<pkg>:<version>@<host>/<owner>/<repo>` 规格（与 `no` 的依赖写法 `key:version@host/owner/repo` 一致），供搜索与安装快速列出所有包的最新版本。
   - **包级**：`packages/<pkg>/<host>/<owner>/<repo>/latest.noml`，对象 `{ version, commit, synced-at, versions }`，记录该包当前最新的仓库版本、commit 与本次同步时间，供索引构建读取 `latestCommit` / `latestSyncedAt`；`versions` 是最多 10 条 `{ version, commit }` 的升序索引，对应磁盘上保留的快照版本。
@@ -460,7 +460,7 @@ packages/glossary/github.com/lizongying/nolang/latest.noml
 
 并在根目录 `latest.noml` 写入/更新对应条目，例如 `'glossary:v0.4.28@github.com/lizongying/nolang'`（只列最新版本）。
 
-同步按**全部语义化 tag** 计算版本，但每次只补齐版本最高的 10 个 tag 的快照；窗口外的老版本不抓取，磁盘上已有的对应目录会在同步时清理。旧 tag 上若还没有 `workspace.noml` / `package.noml`，该版本只跳过并告警。
+同步按**全部 release tag（严格 `vX.Y.Z`）**计算版本，但每次只补齐版本最高的 10 个 tag 的快照；窗口外的老版本不抓取，磁盘上已有的对应目录会在同步时清理。旧 tag 上若还没有 `workspace.noml` / `package.noml`，该版本只跳过并告警。
 
 快照在**保留窗口内是不可变**的：同一 `<version>` 目录一旦写入就不再修改；版本更新写新目录，`latest.noml` 原子指向新版本，仅保留最新 10 个版本，更早的目录与索引条目会被清理。删除作者记录里的仓库时，同步任务清理该仓库的 `workspaces/...` 与 `packages/...` 目录（含包级 `latest.noml`），并从根 `latest.noml` 移除对应条目、从索引移除；已安装用户不受影响，因为源码始终在原仓库。
 

@@ -3,7 +3,7 @@
   description: 'nohub repos 作者记录的 PR 准入校验器'
   license: 'MIT'
   compiler: {
-    version: 'v0.4.45'
+    version: 'v0.4.49'
     link-libs: []
   }
   output: '/dist'
