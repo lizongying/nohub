@@ -1,0 +1,20 @@
+{
+  name: 'nosync'
+  description: 'Local rsync-style incremental synchronizer in pure Nolang'
+  category: 'utility'
+  keywords: ['rsync', 'sync', 'delta', 'local']
+  author: '李宗英'
+  email: 'lizongying@msn.com'
+  organization: ''
+  repository: 'git@github.com:lizongying/notools.git'
+  homepage: 'https://github.com/lizongying/notools'
+  license: 'MIT'
+  mirrors: []
+  dependencies: []
+  compiler: {
+    version: 'v0.4.56'
+    link-libs: []
+  }
+  output: '/dist'
+  ignore: ['tests/', 'tmp/']
+}

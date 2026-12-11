@@ -1,7 +1,7 @@
 ; 由 web/build.mjs 自动生成，请勿手动修改。
 ; 重新生成：node web/build.mjs
 {
-  generated-at: '2026-12-10T13:15:13.046Z'
+  generated-at: '2026-12-11T11:15:30.718Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
@@ -44,9 +44,9 @@
     },
     {
       name: 'noagent'
-      tag: 'v0.1.54'
+      tag: 'v0.1.57'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.54'
+      version: 'v0.1.57'
       description: 'Pure Nolang autonomous LLM agent CLI (OpenAI-compatible chat completions, tool-calling loop, SSE streaming, sessions)'
       keywords: [
         'llm',
@@ -105,9 +105,9 @@
     },
     {
       name: 'nogit'
-      tag: 'v0.1.54'
+      tag: 'v0.1.57'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.54'
+      version: 'v0.1.57'
       description: 'Pure Nolang implementation of Git (no system git binary)'
       keywords: []
       category: ''
@@ -119,9 +119,9 @@
     },
     {
       name: 'noimg'
-      tag: 'v0.1.54'
+      tag: 'v0.1.57'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.54'
+      version: 'v0.1.57'
       description: 'Pure Nolang image processing library (libvips-style)'
       keywords: []
       category: ''
@@ -133,9 +133,9 @@
     },
     {
       name: 'nojq'
-      tag: 'v0.1.54'
+      tag: 'v0.1.57'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.54'
+      version: 'v0.1.57'
       description: 'Pure Nolang implementation of jq (1.7 compatible)'
       keywords: [
         'jq',
@@ -151,9 +151,9 @@
     },
     {
       name: 'nonpm'
-      tag: 'v0.1.54'
+      tag: 'v0.1.57'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.54'
+      version: 'v0.1.57'
       description: 'Pure Nolang implementation of pnpm (fast, disk-efficient package manager)'
       keywords: [
         'pnpm',
@@ -193,9 +193,9 @@
     },
     {
       name: 'nosync'
-      tag: 'v0.1.54'
+      tag: 'v0.1.57'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.54'
+      version: 'v0.1.57'
       description: 'Local rsync-style incremental synchronizer in pure Nolang'
       keywords: [
         'rsync',
@@ -212,9 +212,9 @@
     },
     {
       name: 'notools'
-      tag: 'v0.1.54'
+      tag: 'v0.1.57'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.54'
+      version: 'v0.1.57'
       description: 'Unix utilities implemented in Nolang'
       keywords: [
         'cli',
@@ -236,9 +236,9 @@
     },
     {
       name: 'noui'
-      tag: 'v0.1.10'
+      tag: 'v0.1.12'
       repo: 'github.com/lizongying/noui'
-      version: 'v0.1.10'
+      version: 'v0.1.12'
       description: 'GPUI 精神内核的 Nolang 实现 —— 可运行纵切面'
       keywords: [
         'nolang',
@@ -256,9 +256,9 @@
     },
     {
       name: 'nouv'
-      tag: 'v0.1.54'
+      tag: 'v0.1.57'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.54'
+      version: 'v0.1.57'
       description: 'Pure Nolang implementation of uv (Python package and project manager)'
       keywords: [
         'uv',
@@ -277,9 +277,9 @@
     },
     {
       name: 'noview'
-      tag: 'v0.1.1'
+      tag: 'v0.1.5'
       repo: 'github.com/lizongying/noview'
-      version: 'v0.1.1'
+      version: 'v0.1.5'
       description: 'A minimalist image viewer written in Nolang, powered by noui and noimg'
       keywords: [
         'nolang',
