@@ -2157,10 +2157,12 @@ sync = (o opts) (rep report, fatal str) {
         }
     }
     t-wrap-prune = now-ms()
+    eprint('[sync] 收尾 prune 完成 ' - sub-i(t-wrap-prune, t-wrap-start).to-str() - 'ms')
     lc, lch = rebuild-latest(o, ups, removed-keys)
     rep.latest-count = lc
     rep.latest-changed = lch
     t-wrap-latest = now-ms()
+    eprint('[sync] 收尾 latest 完成 ' - sub-i(t-wrap-latest, t-wrap-prune).to-str() - 'ms')
     rep.state-written = write-state(o, sd, sroot, state-ups)
     t-wrap-state = now-ms()
     wrap-line = '[sync] 收尾 完成 prune=' - sub-i(t-wrap-prune, t-wrap-start).to-str() - 'ms'

@@ -130,18 +130,21 @@ jobs:
         run: |
           timeout 600 ./dist/sync-linux-amd64 sync ${{ inputs.repo }} --strict $FORCE
 
-      # 失败/超时后的取证步骤：单独把首个仓库再跑一遍（--dry-run，不写盘），
-      # 用 strace 只跟网络系统调用 + /usr/bin/time -v 报 CPU 占比，一次就能分开
-      # 两种完全不同的故障：CPU ~0% 且最后一行停在不完整的 connect/recv ⇒ 阻塞在网络；
-      # CPU ~100% 且网络调用早已返回 ⇒ 解析/循环里空转。
-      - name: 诊断（失败时 strace 复跑首个仓库）
-        if: failure()
+      # 失败/超时后的取证步骤：单独把首个仓库再跑一遍，用 strace 只跟网络
+      # 系统调用 + /usr/bin/time -v 报 CPU 占比与最大内存，一次就能分开几种
+      # 完全不同的故障：CPU ~0% 且最后一行停在不完整的 connect/recv ⇒ 阻塞在网络；
+      # CPU ~100% 且网络调用早已返回 ⇒ 解析/循环里空转；Max RSS 逼近 runner
+      # 上限 ⇒ 内存爆掉（表现为 runner 直接收到 shutdown 信号，日志里没有退出码）。
+      # 不加 --dry-run：要复现的就是收尾阶段真实写盘路径。
+      # 同时接 cancelled()：历史上三次都是被 runner shutdown 取消，不是 failure()。
+      - name: 诊断（失败/取消时 strace 复跑首个仓库）
+        if: failure() || cancelled()
         run: |
           set +e
           command -v strace >/dev/null 2>&1 || { echo 'strace 不可用，跳过诊断'; exit 0; }
           timeout 200 /usr/bin/time -v strace -f -tt -e trace=network \
             -o "$RUNNER_TEMP/diag.strace" \
-            ./dist/sync-linux-amd64 sync github.com/lizongying/nolang --dry-run
+            ./dist/sync-linux-amd64 sync github.com/lizongying/nolang
           echo "::notice::诊断退出码 $?"
           echo '--- strace 尾部（最后一行没写完的就是卡住的系统调用）---'
           tail -60 "$RUNNER_TEMP/diag.strace"
