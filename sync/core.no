@@ -2143,6 +2143,11 @@ sync = (o opts) (rep report, fatal str) {
         }
     }
 
+    ; 收尾阶段（prune / latest / state）以前没有任何输出，CI 里出现过
+    ; 「最后一个仓库打完就静默 60~110 秒，然后 runner 被 shutdown」的现象，
+    ; 无法区分是卡在这三步之一、还是卡在进程退出。这里分段打点 + 计时。
+    t-wrap-start = now-ms()
+    eprint('[sync] 收尾 开始')
     {
         f.raw.len-bytes() == 0 -> {
             removed, removed-keys = prune(o, live)
@@ -2151,10 +2156,17 @@ sync = (o opts) (rep report, fatal str) {
             }
         }
     }
+    t-wrap-prune = now-ms()
     lc, lch = rebuild-latest(o, ups, removed-keys)
     rep.latest-count = lc
     rep.latest-changed = lch
+    t-wrap-latest = now-ms()
     rep.state-written = write-state(o, sd, sroot, state-ups)
+    t-wrap-state = now-ms()
+    wrap-line = '[sync] 收尾 完成 prune=' - sub-i(t-wrap-prune, t-wrap-start).to-str() - 'ms'
+    wrap-line = wrap-line - ' latest=' - sub-i(t-wrap-latest, t-wrap-prune).to-str() - 'ms'
+    wrap-line = wrap-line - ' state=' - sub-i(t-wrap-state, t-wrap-latest).to-str() - 'ms'
+    eprint(wrap-line)
 
     ; partial 只表示个别上游包被跳过，不应让整次同步失败。
     rep.ok = rep.errors == 0
@@ -2242,6 +2254,12 @@ run-sync = (o opts) {
         exit(1)
     }
     print-report(rep, o)
+
+    ; 报告已写完（io.out 之后）：留一行显式终点，用于区分「进程卡在退出」
+    ; 与「runner 被外部 shutdown 导致 stdout 未落盘」。
+    exit-code = '1'
+    rep.ok -> exit-code = '0'
+    eprint('[sync] 报告已输出，退出码 ' - exit-code)
     o.strict && rep.ok == false -> exit(1)
 }
 
