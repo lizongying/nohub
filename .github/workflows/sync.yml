@@ -40,8 +40,17 @@ on:
     branches: [main]
     # main 不再跟踪 repos/**，种子变更由 repos 分支的 push 触发；
     # web/** 仅改页面时也要重新发布到 gh-pages；
-    # sync/ 依赖或同步器源码变更时立即重跑，避免等每日定时兜底
-    paths: ['web/index.html', 'web/app.js', 'web/styles.css', 'web/noml.js', 'web/i18n.js', 'sync/package.noml', 'sync/core.no']
+    # sync/ 依赖或同步器源码变更时立即重跑，避免等每日定时兜底；
+    # 本工作流自身改动也要跑一次，否则改完没有验证机会（2026-12-13 踩过）。
+    paths:
+      - 'web/index.html'
+      - 'web/app.js'
+      - 'web/styles.css'
+      - 'web/noml.js'
+      - 'web/i18n.js'
+      - 'sync/package.noml'
+      - 'sync/core.no'
+      - '.github/workflows/sync.yml'
 
 permissions:
   contents: write

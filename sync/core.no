@@ -1898,7 +1898,24 @@ sync-one = (o opts, sd noml.doc, sroot i64, host str, owner str, a author) (r on
     }
 
     repo-url = 'https://' - host - '/' - owner - '/' - name
+
+    ; 这一步是整个同步里唯一「一次调用可能耗时很久」的网络动作（拉 info/refs）。
+    ; 先把 URL 打出来：挂起时日志的最后一行就能直接指向具体请求，不用再猜是
+    ; 卡在 ls-remote、解析还是抓清单（2026-12-13 CI 挂起排查就是这么走的）。
+    eprint('[sync] ' - key - ' ls-remote ' - repo-url)
+    t-ls-start = now-ms()
     ls-names, ls-shas, ls-count, ls-branch, ls-err, ls-ok = ls-remote-for(o, repo-url)
+    t-ls-end = now-ms()
+    ls-spent = 0
+    {
+        #{overflow=wrap}
+        ls-spent ?= t-ls-end - t-ls-start
+    }: {
+        err -> _
+
+        -> _
+    }
+    eprint('[sync] ' - key - ' ls-remote 完成 ' - ls-spent.to-str() - 'ms')
     {
         ! ls-ok -> {
             r.status = 'error'
