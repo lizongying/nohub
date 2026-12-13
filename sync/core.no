@@ -2202,10 +2202,14 @@ print-report = (rep report, o opts) {
                     parts = s.split('\t')
                     out = out - '    - 跳过 ' - arr-str(parts, 1) - '（' - arr-str(parts, 2) - '）：' - arr-str(parts, 3) - '\n'
                 }
-                w <- r.warnings: {
-                    out = out - '    ! ' - w - '\n'
-                }
             }
+        }
+
+        ; 告警不分状态一律打印：失败/跳过的仓库，真正的原因（缺 license、
+        ; tag 不存在、清单校验不过）几乎都只记录在 warnings 里，只在成功
+        ; 分支打印会退化成「所有包都未通过校验，已全部跳过」这种无信息量的结论。
+        w <- r.warnings: {
+            out = out - '    ! ' - w - '\n'
         }
     }
     rep.removed.len() > 0 -> {
