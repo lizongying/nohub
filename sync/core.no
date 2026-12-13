@@ -1933,6 +1933,7 @@ sync-one = (o opts, sd noml.doc, sroot i64, host str, owner str, a author) (r on
         }
     }
     vcount = vs.len()
+    eprint('[sync] ' - key - ' refs=' - ls-count.to-str() - ' 版本数=' - vcount.to-str())
 
     ; 每个仓库只保留最新 MAX-VERSIONS 个版本：更早的 tag 不抓取、不写快照、不进索引。
     keep-from = 0
@@ -1962,7 +1963,9 @@ sync-one = (o opts, sd noml.doc, sroot i64, host str, owner str, a author) (r on
 
             -> {
                 touched = add-i(touched, 1)
+                eprint('[sync] ' - key - ' 抓取 ' - v.name)
                 st, pkgs, skips, warns, fatal = do-version(o, host, owner, name, v, is-latest, workspace, ls-names, ls-shas, ls-count)
+                eprint('[sync] ' - key - ' 抓取完成 ' - v.name - ' ' - st)
                 pi <- [0..pkgs.len()): {
                     idx-pkg.push(arr-str(pkgs, pi))
                     idx-ver.push(v.name)
