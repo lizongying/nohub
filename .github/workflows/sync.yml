@@ -49,6 +49,10 @@ permissions:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    # 历史上「同步清单」曾在一次网络挂起里跑满 GitHub 默认的 360 分钟才被取消
+    # （2026-12-13，两次）。正常全量同步约 1 分钟，20 分钟足够 20 倍余量；
+    # 配合下面 sync 命令的 `timeout 900` 双重兜底，挂起时快速失败而不是白烧额度。
+    timeout-minutes: 20
     steps:
       # 固定检出 main：repos 分支只有种子，没有 sync 源码与 web 脚本。
       - uses: actions/checkout@v7
@@ -104,8 +108,11 @@ jobs:
           FORCE: ${{ inputs.force && '--force' || '' }}
         # 调用 build-nolang 产出的二进制（dist/sync-linux-amd64，未带版本后缀），
         # 与 build.yml 发布的资产区分：这里只为当前工作流构建运行，不发布。
+        # `timeout 900` 是进程级硬兜底：nogit 的网络读取已带 30s recv 超时
+        # （notools v0.1.62），但 tls.dial 的握手读取仍可能无限阻塞；900s 保证
+        # 整个同步不会把 job 拖到 timeout-minutes。超时退出码 124 直接判红。
         run: |
-          ./dist/sync-linux-amd64 sync ${{ inputs.repo }} --strict $FORCE
+          timeout 900 ./dist/sync-linux-amd64 sync ${{ inputs.repo }} --strict $FORCE
 
       - name: 重建索引
         run: node web/build.mjs
