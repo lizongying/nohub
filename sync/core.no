@@ -2064,6 +2064,11 @@ sync = (o opts) (rep report, fatal str) {
     ups []str
     removed-keys []str
     state-ups []state-entry
+
+    ; 进度写 stderr：报告仍是末尾一次性 io.out（与 Node 参考实现对齐），
+    ; 但整次同步一旦卡住，stdout 一个字都不会有，CI 里只能看到超时。
+    ; 这两行让「卡在哪个仓库、卡了多久」直接从 job 日志读出来。
+    eprint('[sync] 待同步仓库 ' - authors.len().to-str() - ' 个')
     a <- authors: {
         {
             f.repo.len-bytes() > 0 && f.repo != a.name -> _
@@ -2091,7 +2096,12 @@ sync = (o opts) (rep report, fatal str) {
                         idx-pkg []str
                         idx-ver []str
                         idx-commit []str
+                        t-start = now-ms()
+                        eprint('[sync] ' - key - ' 开始')
                         r, touched, latest-touched, one-ups, one-state, idx-pkg, idx-ver, idx-commit = sync-one(o, sd, sroot, a.host, a.owner, a)
+                        t-end = now-ms()
+                        spent = t-end - t-start
+                        eprint('[sync] ' - key - ' ' - r.status - ' ' - spent.to-str() - 'ms')
                         rep.repos.push(r)
                         {
                             r.status == 'ok' || r.status == 'partial' -> {
