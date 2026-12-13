@@ -9,4 +9,5 @@
   'nossh',
   'noview',
   'nodb',
+  'nocalc',
 ]
