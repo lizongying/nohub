@@ -74,12 +74,13 @@ jobs:
 
       # 从源码构建同步程序：build-nolang 自带编译器下载 + std 源，不再需要
       # setup-nolang + no install 两步（后者依赖已发布 Release，会跑旧版本）。
-      # v0.4.60+ 匹配 sync/package.noml 与 nogit AST 包要求。
+      # v0.4.64+ 匹配 sync/package.noml 与 nogit AST 包要求，并带上 net-dial
+      # 的 connect 超时（见下面「同步清单」步骤的说明）。
       - name: 构建 Nolang 版 sync
         id: build
         uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
-          version: 'v0.4.60'
+          version: 'v0.4.64'
           entry: sync
           name: sync
           targets: linux/amd64
@@ -108,9 +109,15 @@ jobs:
           FORCE: ${{ inputs.force && '--force' || '' }}
         # 调用 build-nolang 产出的二进制（dist/sync-linux-amd64，未带版本后缀），
         # 与 build.yml 发布的资产区分：这里只为当前工作流构建运行，不发布。
-        # `timeout 900` 是进程级硬兜底：nogit 的网络读取已带 30s recv 超时
-        # （notools v0.1.62），但 tls.dial 的握手读取仍可能无限阻塞；900s 保证
-        # 整个同步不会把 job 拖到 timeout-minutes。超时退出码 124 直接判红。
+        # `timeout 900` 只是进程级硬兜底，真正的快速失败来自下层超时：
+        #   - connect：v0.4.64 起 net-dial 在 connect 前用 setsockopt 压住 TCP
+        #     连接超时（linux TCP_SYNCNT=2 ≈ 7s）。历史故障正是这一层：
+        #     对端被黑洞时 connect 会干等内核 SYN 重传（约 127s），再被 dns.dial
+        #     的 IP 回退与 TLS 1.2 回退各自放大一次，一次 ls-remote 就吃掉
+        #     15 分钟以上（2026-12-13 当天连续三次把 job 烧到 6 小时上限）。
+        #   - recv：nogit 建连后设 30s SO_RCVTIMEO（notools v0.1.62），
+        #     std 的 TLS 记录读取本身有 10s 轮询预算。
+        # 正常全量同步约 1 分钟；超时退出码 124 直接判红。
         run: |
           timeout 900 ./dist/sync-linux-amd64 sync ${{ inputs.repo }} --strict $FORCE
 
