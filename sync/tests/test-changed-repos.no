@@ -1,0 +1,99 @@
+; changed-repos 的纯函数测试，对照旧 Node 版 test/changed-repos.test.mjs 的语义。
+
+# sync/changed-repos
+
+PASSED = 0
+FAILED = 0
+
+check = (cond bool, msg str) {
+    {
+        cond -> PASSED = changed-repos.add-i(PASSED, 1)
+
+        -> {
+            FAILED = changed-repos.add-i(FAILED, 1)
+            print('FAIL: ' - msg)
+        }
+    }
+}
+
+file-it = (key str, text str) (e changed-repos.repo-item) {
+    e = changed-repos.repo-item{key: '', body: ''}
+    e.key = key
+    e.body = text
+}
+
+; 用 before/after 文件数组构造 scope
+make-scope = (bf []changed-repos.repo-item, af []changed-repos.repo-item) (s changed-repos.scope) {
+    s = changed-repos.diff-repos(bf, af)
+}
+
+FILE = 'repos|github.com|lizongying'
+
+print('RUN sync.changed-repos')
+
+; 新增的仓库 → 只同步它
+b1 []changed-repos.repo-item
+b1.push(file-it(FILE, '[\n  \'nolang\',\n  \'notools\',\n]\n'))
+a1 []changed-repos.repo-item
+a1.push(file-it(FILE, '[\n  \'nolang\',\n  \'notools\',\n  \'nocalc\',\n]\n'))
+s1 = make-scope(b1, a1)
+check(s1.full == false, 'added: full=false')
+check(s1.repos.len() == 1, 'added: repo count')
+check(changed-repos.arr-str(s1.repos, 0) == 'github.com/lizongying/nocalc', 'added: repo key')
+
+; 新增 + 修改
+b2 []changed-repos.repo-item
+b2.push(file-it(FILE, '[\n  \'nolang\',\n  { name: \'nocalc\', branch: \'main\' },\n]\n'))
+a2 []changed-repos.repo-item
+a2.push(file-it(FILE, '[\n  \'nolang\',\n  { name: \'nocalc\', branch: \'release\' },\n  \'noterm\',\n]\n'))
+s2 = make-scope(b2, a2)
+check(s2.full == false, 'added+modified: full=false')
+check(s2.repos.len() == 2, 'added+modified: repo count')
+check(s2.modified.len() == 1, 'added+modified: modified count')
+check(s2.added.len() == 1, 'added+modified: added count')
+
+; 有删除 → 全量
+b3 []changed-repos.repo-item
+b3.push(file-it(FILE, '[\n  \'nolang\',\n  \'notools\',\n  \'nocalc\',\n]\n'))
+a3 []changed-repos.repo-item
+a3.push(file-it(FILE, '[\n  \'nolang\',\n  \'noterm\',\n]\n'))
+s3 = make-scope(b3, a3)
+check(s3.full == true, 'deleted: full=true')
+check(s3.deleted.len() == 2, 'deleted: count')
+
+; 纯注释变更 → 全量
+b4 []changed-repos.repo-item
+b4.push(file-it(FILE, '[\n  ; 旧注释\n  \'nolang\',\n]\n'))
+a4 []changed-repos.repo-item
+a4.push(file-it(FILE, '[\n  ; 新注释\n  \'nolang\',\n]\n'))
+s4 = make-scope(b4, a4)
+check(s4.full == true, 'comment-only: full=true')
+check(s4.repos.len() == 0, 'comment-only: no repos')
+
+; 跨作者文件
+bf5 []changed-repos.repo-item
+bf5.push(file-it('repos|github.com|lizongying', '[\n  \'nolang\',\n]\n'))
+bf5.push(file-it('repos|github.com|other', '[\n  \'nolang\',\n]\n'))
+af5 []changed-repos.repo-item
+af5.push(file-it('repos|github.com|lizongying', '[\n  \'nolang\',\n  \'nocalc\',\n]\n'))
+af5.push(file-it('repos|github.com|other', '[\n  \'nolang\',\n  \'nocalc\',\n]\n'))
+s5 = make-scope(bf5, af5)
+check(s5.full == false, 'cross-owner: full=false')
+check(s5.repos.len() == 2, 'cross-owner: repo count')
+check(changed-repos.arr-str(s5.repos, 0) == 'github.com/lizongying/nocalc', 'cross-owner: first key')
+check(changed-repos.arr-str(s5.repos, 1) == 'github.com/other/nocalc', 'cross-owner: second key')
+
+; 删除文件整体 → 全量
+b6 []changed-repos.repo-item
+b6.push(file-it(FILE, '[\n  \'nolang\',\n]\n'))
+a6 []changed-repos.repo-item
+s6 = make-scope(b6, a6)
+check(s6.full == true, 'file-deleted: full=true')
+check(s6.deleted.len() == 1, 'file-deleted: deleted count')
+
+print('PASS=' - PASSED.to-str() - ' FAIL=' - FAILED.to-str())
+{
+    FAILED > 0 -> exit(1)
+
+    -> exit(0)
+}

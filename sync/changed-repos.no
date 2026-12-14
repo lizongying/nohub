@@ -1,0 +1,413 @@
+; nohub 同步范围解析（Nolang 实现）。
+;
+; 比较 before / after 两个 revision 的 repos/**.noml，求出本次需要同步的仓库：
+;   - 新增：after 有、before 没有
+;   - 修改：两边都有，但条目文本变了（branch / workspace / status 等）
+; 输出约定（与旧 Node 版一致）：
+;   stdout 一行、空格分隔的 host/owner/repo；空输出表示全量同步：
+;     - 有仓库被删除（需要 prune 清理旧快照）
+;     - 没有新增/修改（纯注释变更，保留「改注释补跑」的用法）
+;     - before/after 无效或 git 操作失败（安全降级为全量）
+;   stderr 写人类可读的原因。
+
+# std/process
+# std/str
+
+; 条目：key = host/owner/repo，text = 规范化的条目文本
+repo-item {
+    key str
+    body str
+}
+
+; 比较结果
+scope {
+    repos []str
+    full bool
+    added []str
+    modified []str
+    deleted []str
+}
+
+add-i = (a i64, b i64) (r i64) {
+    #{overflow=wrap}
+    t = a + b
+    r = t: {
+        ok -> it
+
+        -> a
+    }
+}
+
+sub-i = (a i64, b i64) (r i64) {
+    #{overflow=wrap}
+    t = a - b
+    r = t: {
+        ok -> it
+
+        -> a
+    }
+}
+
+arr-str = (arr []str, i i64) (out str) {
+    out = ''
+    r = arr[i]
+    r: {
+        ok -> out = it
+
+        nil || err -> _
+    }
+}
+
+arr-entry = (arr []repo-item, i i64) (out repo-item) {
+    out = repo-item{key: '', body: ''}
+    r = arr[i]
+    r: {
+        ok -> out = it
+
+        nil || err -> _
+    }
+}
+
+contains-str = (arr []str, want str) (yes bool) {
+    yes = false
+    v <- arr: {
+        {
+            v == want -> yes = true
+        }
+    }
+}
+
+; 在条目数组里按 key 查找，找不到返回 -1
+find-entry = (arr []repo-item, want str) (idx i64) {
+    idx = -1
+    i <- [0..arr.len()): {
+        {
+            idx < 0 && arr-entry(arr, i).key == want -> idx = i
+        }
+    }
+}
+
+; 统计一行里 { 与 } 的数量差
+brace-delta = (line str) (d i64) {
+    d = line.count('{') - line.count('}')
+}
+
+; 从条目文本提取仓库名：字符串元素或带 name 的对象元素
+extract-name = (item str) (name str) {
+    name = ''
+    t = item.trim()
+    {
+        t.starts-with('\'') && t.ends-with('\''): {
+            t.len-bytes() > 2 -> name = t.slice(1, sub-i(t.len-bytes(), 1))
+        }
+
+        -> {
+            p = t.index('name')
+            p >= 0 -> {
+                rest = t.slice(add-i(p, 4), t.len-bytes())
+                q = rest.index('\'')
+                q >= 0 -> {
+                    tail = rest.slice(add-i(q, 1), rest.len-bytes())
+                    e = tail.index('\'')
+                    e > 0 -> name = tail.slice(0, e)
+                }
+            }
+        }
+    }
+}
+
+; 去掉行尾逗号、折叠空白，得到可比较的条目文本
+normalize-entry = (item str) (out str) {
+    out = item.trim()
+    {
+        out.ends-with(',') -> out = out.slice(0, sub-i(out.len-bytes(), 1)).trim()
+    }
+    parts = out.split(' ')
+    out = ''
+    first = true
+    p <- parts: {
+        p.len-bytes() == 0 -> continue
+        {
+            first == false -> out = out - ' '
+        }
+        out = out - p
+        first = false
+    }
+}
+
+; 去掉 ; 到行尾的注释
+strip-comments = (text str) (out str) {
+    out = ''
+    lines = text.lines()
+    li <- [0..lines.len()): {
+        l = arr-str(lines, li)
+        c = l.index(';')
+        {
+            c >= 0 -> out = out - l.slice(0, c) - '\n'
+            -> out = out - l - '\n'
+        }
+    }
+}
+
+; 解析一份 repos/<host>/<owner>.noml，返回该作者的条目
+parse-repos-text = (text str, host str, owner str) (out []repo-item) {
+    clean = strip-comments(text)
+
+    ; 按括号深度把多行对象合成单条
+    parsed []repo-item
+    buf = ''
+    depth = 0
+    lines = clean.lines()
+    li <- [0..lines.len()): {
+        line = arr-str(lines, li).trim()
+        line.len-bytes() == 0 -> continue
+        {
+            buf.len-bytes() > 0 -> {
+                buf = buf - ' ' - line
+                depth = depth + brace-delta(line)
+                {
+                    depth <= 0 -> {
+                        parsed.push(repo-item{key: '', body: normalize-entry(buf)})
+                        buf = ''
+                        depth = 0
+                    }
+                }
+                continue
+            }
+        }
+        {
+            line.starts-with('{') -> {
+                buf = line
+                depth = brace-delta(line)
+                {
+                    depth <= 0 -> {
+                        parsed.push(repo-item{key: '', body: normalize-entry(buf)})
+                        buf = ''
+                        depth = 0
+                    }
+                }
+                continue
+            }
+        }
+        parsed.push(repo-item{key: '', body: normalize-entry(line)})
+    }
+    {
+        buf.len-bytes() > 0 -> parsed.push(repo-item{key: '', body: normalize-entry(buf)})
+    }
+
+    ; 提取名字，补上 key
+    i <- [0..parsed.len()): {
+        e = arr-entry(parsed, i)
+        name = extract-name(e.body)
+        {
+            name.len-bytes() > 0 -> out.push(repo-item{
+                key: host - '/' - owner - '/' - name
+                body: e.body
+            })
+        }
+    }
+}
+
+; 收集所有文件的条目
+; key 形如 repos|host|owner，text 是文件原文
+collect = (files []repo-item) (out []repo-item) {
+    f <- files: {
+        parts = f.key.split('|')
+        {
+            parts.len() < 3 -> continue
+        }
+        host = arr-str(parts, 1)
+        owner = arr-str(parts, 2)
+        items = parse-repos-text(f.body, host, owner)
+        it <- items: {
+            out.push(it)
+        }
+    }
+}
+
+; 简易选择排序（字符串数组，升序，原地）
+sort-strs = (a []str) {
+    i <- [0..a.len()): {
+        best = i
+        j <- [add-i(i, 1)..a.len()): {
+            {
+                arr-str(a, j).compare(arr-str(a, best)) < 0 -> best = j
+            }
+        }
+        {
+            best != i -> {
+                tmp = arr-str(a, i)
+                a[i]: { ok -> it = arr-str(a, best) }
+                a[best]: { ok -> it = tmp }
+            }
+        }
+    }
+}
+
+; 用分隔符连接字符串数组
+join-strs = (arr []str, sep str) (out str) {
+    out = ''
+    first = true
+    v <- arr: {
+        {
+            first == false -> out = out - sep
+        }
+        out = out - v
+        first = false
+    }
+}
+
+; 比较两棵树，返回同步范围
+diff-repos = (before []repo-item, after []repo-item) (s scope) {
+    b = collect(before)
+    a = collect(after)
+
+    e <- a: {
+        j = find-entry(b, e.key)
+        {
+            j < 0 -> s.added.push(e.key)
+
+            -> {
+                {
+                    arr-entry(b, j).body != e.body -> s.modified.push(e.key)
+                }
+            }
+        }
+    }
+    e <- b: {
+        find-entry(a, e.key) < 0 -> s.deleted.push(e.key)
+    }
+
+    sort-strs(s.added)
+    sort-strs(s.modified)
+    sort-strs(s.deleted)
+
+    ; 合并 added + modified，去重
+    ks <- s.added: {
+        contains-str(s.repos, ks) == false -> s.repos.push(ks)
+    }
+    ks <- s.modified: {
+        contains-str(s.repos, ks) == false -> s.repos.push(ks)
+    }
+    sort-strs(s.repos)
+
+    s.full = s.deleted.len() > 0 || s.repos.len() == 0
+}
+
+; 执行 git 命令，捕获 stdout；失败返回空串
+git-out = (args []str) (out str, ok bool) {
+    out = ''
+    ok = false
+    o = process.cmdopts{}
+    res = process.exec('git', args, o)
+    {
+        res.code == 0 -> {
+            out = res.stdout
+            ok = true
+        }
+    }
+}
+
+; 读取某个 revision 里的文件；不存在返回空
+git-show = (rev str, file str) (text str, ok bool) {
+    args []str
+    args.push('show')
+    args.push(rev - ':' - file)
+    text, ok = git-out(args)
+}
+
+; 从 git 历史计算同步范围
+changed-repos-from-git = (before str, after str) (s scope, err str) {
+    {
+        before.len-bytes() == 0 || after.len-bytes() == 0 -> {
+            err = '缺少有效的 before/after'
+            s.full = true
+            return
+        }
+    }
+
+    args []str
+    args.push('diff')
+    args.push('--name-only')
+    args.push(before)
+    args.push(after)
+    args.push('--')
+    args.push('repos/')
+    listing, ok = git-out(args)
+    {
+        ok == false -> {
+            err = 'git diff 失败'
+            s.full = true
+            return
+        }
+    }
+
+    before-files []repo-item
+    after-files []repo-item
+    paths = listing.lines()
+    pi <- [0..paths.len()): {
+        path = arr-str(paths, pi).trim()
+        {
+            path.ends-with('.noml') == false -> continue
+        }
+        b, bok = git-show(before, path)
+        a, aok = git-show(after, path)
+        {
+            bok -> before-files.push(repo-item{key: path, body: b})
+        }
+        {
+            aok -> after-files.push(repo-item{key: path, body: a})
+        }
+    }
+
+    ; 把路径换成 repos|host|owner|文本 的形式供 collect 使用
+    bf []repo-item
+    af []repo-item
+    f <- before-files: {
+        ps = f.key.split('/')
+        {
+            ps.len() < 3 -> continue
+        }
+        owner-file = arr-str(ps, ps.len() - 1)
+        {
+            owner-file.ends-with('.noml') == false -> continue
+        }
+        owner = owner-file.slice(0, sub-i(owner-file.len-bytes(), 5))
+        host = arr-str(ps, 1)
+        bf.push(repo-item{key: 'repos|' - host - '|' - owner, body: f.body})
+    }
+    f <- after-files: {
+        ps = f.key.split('/')
+        {
+            ps.len() < 3 -> continue
+        }
+        owner-file = arr-str(ps, ps.len() - 1)
+        {
+            owner-file.ends-with('.noml') == false -> continue
+        }
+        owner = owner-file.slice(0, sub-i(owner-file.len-bytes(), 5))
+        host = arr-str(ps, 1)
+        af.push(repo-item{key: 'repos|' - host - '|' - owner, body: f.body})
+    }
+
+    s = diff-repos(bf, af)
+}
+
+; CLI：输出同步范围到 stdout，原因到 stderr
+run-changed-repos = (before str, after str) {
+    s, err = changed-repos-from-git(before, after)
+    {
+        s.full -> {
+            why = ''
+            {
+                s.deleted.len() > 0 -> why = '删除 ' - join-strs(s.deleted, '、')
+                err.len-bytes() > 0 -> why = err
+                -> why = '无新增或修改的仓库'
+            }
+            eprint('同步范围=全量（' - why - '）')
+            return
+        }
+    }
+    io.out(join-strs(s.repos, ' ') - '\n')
+    eprint('同步范围=' - s.repos.len().to-str() - ' 个仓库：' - join-strs(s.repos, '、'))
+}

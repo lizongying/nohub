@@ -1,9 +1,10 @@
 ; nohub sync — Nolang 实现
 ;
-; 与 bin/nohub.mjs + lib/*.mjs 参考实现逐项对齐：
-;   - noml 解析/序列化只用 std/noml
-;   - 远端 refs 通过 nogit/src/remote（v0.1.36 增量模块）
-;   - 所有文件读写、清理、状态、输出格式与 Node 一致
+; 提供三个子命令（由 main.no 分派）：
+;   - sync           拉取上游清单、写版本快照与 latest.noml
+;   - changed-repos  比较两次提交需同步的仓库（cr- 前缀）
+;   - build-index    重建 web/data.js 与 web/index.noml（bi- 前缀）
+; noml 解析/序列化只用 std/noml，远端 refs 通过 nogit/src/remote。
 ;
 ; 测试注入：opts.test-root 非空时，HTTP 与 ls-remote 改读本地 fixture。
 
@@ -2288,4 +2289,1247 @@ run-sync = (o opts) {
 
 probe = () (x i64) {
     x = 42
+}
+
+; === changed-repos（同步范围计算，由 Nolang 实现）===
+cr-repo-item {
+    key str
+    body str
+}
+
+; 比较结果
+cr-scope {
+    repos []str
+    full bool
+    added []str
+    modified []str
+    deleted []str
+}
+
+cr-add-i = (a i64, b i64) (r i64) {
+    #{overflow=wrap}
+    t = a + b
+    r = t: {
+        ok -> it
+
+        -> a
+    }
+}
+
+cr-sub-i = (a i64, b i64) (r i64) {
+    #{overflow=wrap}
+    t = a - b
+    r = t: {
+        ok -> it
+
+        -> a
+    }
+}
+
+cr-arr-str = (arr []str, i i64) (out str) {
+    out = ''
+    r = arr[i]
+    r: {
+        ok -> out = it
+
+        nil || err -> _
+    }
+}
+
+cr-arr-entry = (arr []cr-repo-item, i i64) (out cr-repo-item) {
+    out = cr-repo-item{key: '', body: ''}
+    r = arr[i]
+    r: {
+        ok -> out = it
+
+        nil || err -> _
+    }
+}
+
+cr-contains-str = (arr []str, want str) (yes bool) {
+    yes = false
+    v <- arr: {
+        {
+            v == want -> yes = true
+        }
+    }
+}
+
+; 在条目数组里按 key 查找，找不到返回 -1
+cr-find-entry = (arr []cr-repo-item, want str) (idx i64) {
+    idx = -1
+    i <- [0..arr.len()): {
+        {
+            idx < 0 && cr-arr-entry(arr, i).key == want -> idx = i
+        }
+    }
+}
+
+; 统计一行里 { 与 } 的数量差
+cr-brace-delta = (line str) (d i64) {
+    d = line.count('{') - line.count('}')
+}
+
+; 从条目文本提取仓库名：字符串元素或带 name 的对象元素
+cr-extract-name = (item str) (name str) {
+    name = ''
+    t = item.trim()
+    {
+        t.starts-with('\'') && t.ends-with('\''): {
+            t.len-bytes() > 2 -> name = t.slice(1, cr-sub-i(t.len-bytes(), 1))
+        }
+
+        -> {
+            p = t.index('name')
+            p >= 0 -> {
+                rest = t.slice(cr-add-i(p, 4), t.len-bytes())
+                q = rest.index('\'')
+                q >= 0 -> {
+                    tail = rest.slice(cr-add-i(q, 1), rest.len-bytes())
+                    e = tail.index('\'')
+                    e > 0 -> name = tail.slice(0, e)
+                }
+            }
+        }
+    }
+}
+
+; 去掉行尾逗号、折叠空白，得到可比较的条目文本
+cr-normalize-entry = (item str) (out str) {
+    out = item.trim()
+    {
+        out.ends-with(',') -> out = out.slice(0, cr-sub-i(out.len-bytes(), 1)).trim()
+    }
+    parts = out.split(' ')
+    out = ''
+    first = true
+    p <- parts: {
+        p.len-bytes() == 0 -> continue
+        {
+            first == false -> out = out - ' '
+        }
+        out = out - p
+        first = false
+    }
+}
+
+; 去掉 ; 到行尾的注释
+cr-strip-comments = (text str) (out str) {
+    out = ''
+    lines = text.lines()
+    li <- [0..lines.len()): {
+        l = cr-arr-str(lines, li)
+        c = l.index(';')
+        {
+            c >= 0 -> out = out - l.slice(0, c) - '\n'
+            -> out = out - l - '\n'
+        }
+    }
+}
+
+; 解析一份 repos/<host>/<owner>.noml，返回该作者的条目
+cr-parse-repos-text = (text str, host str, owner str) (out []cr-repo-item) {
+    clean = cr-strip-comments(text)
+
+    ; 按括号深度把多行对象合成单条
+    parsed []cr-repo-item
+    buf = ''
+    depth = 0
+    lines = clean.lines()
+    li <- [0..lines.len()): {
+        line = cr-arr-str(lines, li).trim()
+        line.len-bytes() == 0 -> continue
+        {
+            buf.len-bytes() > 0 -> {
+                buf = buf - ' ' - line
+                depth = depth + cr-brace-delta(line)
+                {
+                    depth <= 0 -> {
+                        parsed.push(cr-repo-item{key: '', body: cr-normalize-entry(buf)})
+                        buf = ''
+                        depth = 0
+                    }
+                }
+                continue
+            }
+        }
+        {
+            line.starts-with('{') -> {
+                buf = line
+                depth = cr-brace-delta(line)
+                {
+                    depth <= 0 -> {
+                        parsed.push(cr-repo-item{key: '', body: cr-normalize-entry(buf)})
+                        buf = ''
+                        depth = 0
+                    }
+                }
+                continue
+            }
+        }
+        parsed.push(cr-repo-item{key: '', body: cr-normalize-entry(line)})
+    }
+    {
+        buf.len-bytes() > 0 -> parsed.push(cr-repo-item{key: '', body: cr-normalize-entry(buf)})
+    }
+
+    ; 提取名字，补上 key
+    i <- [0..parsed.len()): {
+        e = cr-arr-entry(parsed, i)
+        name = cr-extract-name(e.body)
+        {
+            name.len-bytes() > 0 -> out.push(cr-repo-item{
+                key: host - '/' - owner - '/' - name
+                body: e.body
+            })
+        }
+    }
+}
+
+; 收集所有文件的条目
+; key 形如 repos|host|owner，text 是文件原文
+cr-collect = (files []cr-repo-item) (out []cr-repo-item) {
+    f <- files: {
+        parts = f.key.split('|')
+        {
+            parts.len() < 3 -> continue
+        }
+        host = cr-arr-str(parts, 1)
+        owner = cr-arr-str(parts, 2)
+        items = cr-parse-repos-text(f.body, host, owner)
+        it <- items: {
+            out.push(it)
+        }
+    }
+}
+
+; 简易选择排序（字符串数组，升序，原地）
+cr-sort-strs = (a []str) {
+    i <- [0..a.len()): {
+        best = i
+        j <- [cr-add-i(i, 1)..a.len()): {
+            {
+                cr-arr-str(a, j).compare(cr-arr-str(a, best)) < 0 -> best = j
+            }
+        }
+        {
+            best != i -> {
+                tmp = cr-arr-str(a, i)
+                a[i]: { ok -> it = cr-arr-str(a, best) }
+                a[best]: { ok -> it = tmp }
+            }
+        }
+    }
+}
+
+; 用分隔符连接字符串数组
+cr-join-strs = (arr []str, sep str) (out str) {
+    out = ''
+    first = true
+    v <- arr: {
+        {
+            first == false -> out = out - sep
+        }
+        out = out - v
+        first = false
+    }
+}
+
+; 比较两棵树，返回同步范围
+cr-diff-repos = (before []cr-repo-item, after []cr-repo-item) (s cr-scope) {
+    b = cr-collect(before)
+    a = cr-collect(after)
+
+    e <- a: {
+        j = cr-find-entry(b, e.key)
+        {
+            j < 0 -> s.added.push(e.key)
+
+            -> {
+                {
+                    cr-arr-entry(b, j).body != e.body -> s.modified.push(e.key)
+                }
+            }
+        }
+    }
+    e <- b: {
+        cr-find-entry(a, e.key) < 0 -> s.deleted.push(e.key)
+    }
+
+    cr-sort-strs(s.added)
+    cr-sort-strs(s.modified)
+    cr-sort-strs(s.deleted)
+
+    ; 合并 added + modified，去重
+    ks <- s.added: {
+        cr-contains-str(s.repos, ks) == false -> s.repos.push(ks)
+    }
+    ks <- s.modified: {
+        cr-contains-str(s.repos, ks) == false -> s.repos.push(ks)
+    }
+    cr-sort-strs(s.repos)
+
+    s.full = s.deleted.len() > 0 || s.repos.len() == 0
+}
+
+; 执行 git 命令，捕获 stdout；失败返回空串
+cr-git-out = (args []str) (out str, ok bool) {
+    out = ''
+    ok = false
+    o = process.cmdopts{}
+    res = process.exec('git', args, o)
+    {
+        res.code == 0 -> {
+            out = res.stdout
+            ok = true
+        }
+    }
+}
+
+; 读取某个 revision 里的文件；不存在返回空
+cr-git-show = (rev str, file str) (text str, ok bool) {
+    args []str
+    args.push('show')
+    args.push(rev - ':' - file)
+    text, ok = cr-git-out(args)
+}
+
+; 从 git 历史计算同步范围
+cr-changed-repos-from-git = (before str, after str) (s cr-scope, err str) {
+    {
+        before.len-bytes() == 0 || after.len-bytes() == 0 -> {
+            err = '缺少有效的 before/after'
+            s.full = true
+            return
+        }
+    }
+
+    args []str
+    args.push('diff')
+    args.push('--name-only')
+    args.push(before)
+    args.push(after)
+    args.push('--')
+    args.push('repos/')
+    listing, ok = cr-git-out(args)
+    {
+        ok == false -> {
+            err = 'git diff 失败'
+            s.full = true
+            return
+        }
+    }
+
+    before-files []cr-repo-item
+    after-files []cr-repo-item
+    paths = listing.lines()
+    pi <- [0..paths.len()): {
+        path = cr-arr-str(paths, pi).trim()
+        {
+            path.ends-with('.noml') == false -> continue
+        }
+        b, bok = cr-git-show(before, path)
+        a, aok = cr-git-show(after, path)
+        {
+            bok -> before-files.push(cr-repo-item{key: path, body: b})
+        }
+        {
+            aok -> after-files.push(cr-repo-item{key: path, body: a})
+        }
+    }
+
+    ; 把路径换成 repos|host|owner|文本 的形式供 cr-collect 使用
+    bf []cr-repo-item
+    af []cr-repo-item
+    f <- before-files: {
+        ps = f.key.split('/')
+        {
+            ps.len() < 3 -> continue
+        }
+        owner-file = cr-arr-str(ps, ps.len() - 1)
+        {
+            owner-file.ends-with('.noml') == false -> continue
+        }
+        owner = owner-file.slice(0, cr-sub-i(owner-file.len-bytes(), 5))
+        host = cr-arr-str(ps, 1)
+        bf.push(cr-repo-item{key: 'repos|' - host - '|' - owner, body: f.body})
+    }
+    f <- after-files: {
+        ps = f.key.split('/')
+        {
+            ps.len() < 3 -> continue
+        }
+        owner-file = cr-arr-str(ps, ps.len() - 1)
+        {
+            owner-file.ends-with('.noml') == false -> continue
+        }
+        owner = owner-file.slice(0, cr-sub-i(owner-file.len-bytes(), 5))
+        host = cr-arr-str(ps, 1)
+        af.push(cr-repo-item{key: 'repos|' - host - '|' - owner, body: f.body})
+    }
+
+    s = cr-diff-repos(bf, af)
+}
+
+; CLI：输出同步范围到 stdout，原因到 stderr
+cr-run-changed-repos = (before str, after str) {
+    s, err = cr-changed-repos-from-git(before, after)
+    {
+        s.full -> {
+            why = ''
+            {
+                s.deleted.len() > 0 -> why = '删除 ' - cr-join-strs(s.deleted, '、')
+                err.len-bytes() > 0 -> why = err
+                -> why = '无新增或修改的仓库'
+            }
+            eprint('同步范围=全量（' - why - '）')
+            return
+        }
+    }
+    io.out(cr-join-strs(s.repos, ' ') - '\n')
+    eprint('同步范围=' - s.repos.len().to-str() - ' 个仓库：' - cr-join-strs(s.repos, '、'))
+}
+
+; === build-index（索引重建，由 Nolang 实现）===
+bi-snapshot {
+    pkg-dir str
+    host str
+    owner str
+    repo str
+    repo-version str
+    pkg noml.doc
+    latest noml.doc
+    has-latest bool
+}
+
+; 索引记录（对应 build.mjs 的 recordFromSnapshot）
+bi-record {
+    name str
+    version str
+    description str
+    keywords []str
+    author str
+    email str
+    organization str
+    repository str
+    repo-url str
+    homepage str
+    license str
+    dependencies []str
+    dev-dependencies []str
+    category str
+    docs str
+    readme str
+    tag-pattern str
+    tag-prefix str
+    publish bool
+    has-compiler bool
+    c-version str
+    c-has-version bool
+    c-link-libs []str
+    c-has-link-libs bool
+    c-anon-fn bool
+    c-has-anon bool
+    output str
+    ignore []str
+    host str
+    owner str
+    repo str
+    repo-version str
+    repo-key str
+    tag str
+    docs-url str
+    bi-snapshot-path str
+    latest-commit str
+    latest-synced-at str
+}
+
+; 首页简表记录
+bi-brief {
+    name str
+    tag str
+    repo str
+    version str
+    description str
+    keywords []str
+    category str
+    license str
+    author str
+    email str
+    repository str
+    publish bool
+}
+
+bi-add-i = (a i64, b i64) (r i64) {
+    #{overflow=wrap}
+    t = a + b
+    r = t: {
+        ok -> it
+
+        -> a
+    }
+}
+
+bi-sub-i = (a i64, b i64) (r i64) {
+    #{overflow=wrap}
+    t = a - b
+    r = t: {
+        ok -> it
+
+        -> a
+    }
+}
+
+bi-arr-str = (arr []str, i i64) (out str) {
+    out = ''
+    r = arr[i]
+    r: {
+        ok -> out = it
+
+        nil || err -> _
+    }
+}
+
+; doc 取字符串，找不到给缺省值
+bi-doc-str = (d noml.doc, key str, fallback str) (out str) {
+    o = d.get-str(key)
+    out = o: {
+        ok -> it
+
+        nil || err -> fallback
+    }
+}
+
+; doc 取字符串数组
+bi-pool-get-str-safe = (p noml.pool, idx i64, key str) (out str) {
+    out = ''
+    o = p.get-str(idx, key)
+    o: {
+        ok -> out = it
+
+        nil || err -> _
+    }
+}
+
+bi-pool-arr-at = (p noml.pool, arridx i64) (arr []str) {
+    n = p.len(arridx)
+    i <- [0..n): {
+        e = p.at(arridx, i)
+        e: {
+            ok -> {
+                sv = p.val-str(it)
+                sv: {
+                    ok -> arr.push(it)
+
+                    nil || err -> _
+                }
+            }
+            nil || err -> _
+        }
+    }
+}
+
+bi-pool-get-arr-safe = (p noml.pool, idx i64, key str) (arr []str) {
+    o = p.get(idx, key)
+    o: {
+        ok -> arr = bi-pool-arr-at(p, it)
+
+        nil || err -> _
+    }
+}
+
+bi-doc-str-array = (d noml.doc, key str) (arr []str) {
+    p = d.node-pool
+    child = p.get(d.root-index(), key)
+    child: {
+        ok -> {
+            n = p.len(it)
+            i <- [0..n): {
+                e = p.at(it, i)
+                e: {
+                    ok -> {
+                        sv = p.val-str(it)
+                        sv: {
+                            ok -> arr.push(it)
+
+                            nil || err -> _
+                        }
+                    }
+
+                    nil || err -> _
+                }
+            }
+        }
+
+        nil || err -> _
+    }
+}
+
+; doc 取布尔，找不到给缺省
+bi-doc-bool = (d noml.doc, key str, fallback bool) (out bool) {
+    o = d.get-bool(key)
+    out = o: {
+        ok -> it
+
+        nil || err -> fallback
+    }
+}
+
+; 把 git 克隆地址统一成可点击的 https 页面地址
+bi-normalize-repo-url = (url str) (out str) {
+    s = url.trim()
+    s.len-bytes() == 0 -> return
+    {
+        s.starts-with('git@'): {
+            p = s.index(':')
+            p > 0 -> {
+                host = s.slice(4, p)
+                rest = s.slice(bi-add-i(p, 1), s.len-bytes())
+                out = 'https://' - host - '/' - rest.replace-str('.git', '').trim-char("/")
+                return
+            }
+        }
+    }
+    {
+        s.starts-with('ssh://'): {
+            p = s.index('/', 6)
+            p > 0 -> {
+                host = s.slice(6, p)
+                at = host.index('@')
+                at >= 0 -> host = host.slice(bi-add-i(at, 1), host.len-bytes())
+                colon = host.index(':')
+                colon >= 0 -> host = host.slice(0, colon)
+                rest = s.slice(bi-add-i(p, 1), s.len-bytes())
+                out = 'https://' - host - '/' - rest.replace-str('.git', '').trim-char("/")
+                return
+            }
+        }
+    }
+    {
+        s.contains('://') -> out = s.replace-str('.git', '').trim-char("/")
+
+        -> out = 'https://' - s.replace-str('.git', '').trim-char("/")
+    }
+}
+
+; resolveTag：tag_pattern -> tag_prefix -> version
+bi-resolve-tag = (pkg noml.doc, version str) (out str) {
+    pat = bi-doc-str(pkg, 'tag_pattern', '')
+    {
+        pat.len-bytes() > 0 -> out = pat.replace-str('{version}', version)
+
+        -> {
+            prefix = bi-doc-str(pkg, 'tag_prefix', '')
+            {
+                prefix.len-bytes() > 0 -> out = prefix - version
+
+                -> out = version
+            }
+        }
+    }
+}
+
+; docs 回退链：docs -> homepage -> repository（正规化）
+bi-resolve-docs = (pkg noml.doc) (out str) {
+    d = bi-doc-str(pkg, 'docs', '')
+    {
+        d.len-bytes() > 0 -> out = d
+        -> {
+            h = bi-doc-str(pkg, 'homepage', '')
+            {
+                h.len-bytes() > 0 -> out = h
+                -> out = bi-normalize-repo-url(bi-doc-str(pkg, 'repository', ''))
+            }
+        }
+    }
+}
+
+; 语义化版本比较：a > b 返回正数
+bi-compare-versions = (a str, b str) (cmp i64) {
+    aa = a.to-lower().replace-str('v', '')
+    bb = b.to-lower().replace-str('v', '')
+    pa = aa.split('.')
+    pb = bb.split('.')
+    n = pa.len()
+    pb.len() > n -> n = pb.len()
+    i <- [0..n): {
+        av = bi-arr-str(pa, i).to-i64()
+        bv = bi-arr-str(pb, i).to-i64()
+        an = av: {
+            ok -> it
+
+            nil || err -> 0
+        }
+        bn = bv: {
+            ok -> it
+
+            nil || err -> 0
+        }
+        dv = an - bn
+        d = dv: {
+            ok -> it
+
+            nil || err -> 0
+        }
+        {
+            d != 0 -> {
+                cmp = d
+                return
+            }
+        }
+    }
+}
+
+; 递归扫描 packages/，收集 <ver>/package.noml 文件
+bi-walk-packages = (dir str, out []str) {
+    {
+        fs.is-dir(dir) == false -> return
+    }
+    all []str
+    fs.walk(dir, all)
+    p <- all: {
+        {
+            p.ends-with('/package.noml') -> out.push(p)
+        }
+    }
+}
+
+; 解析一份快照文件（路径形如 packages/<pkg>/<host>/<owner>/<repo>/<ver>/package.noml）
+bi-parse-snapshot = (file str) (s bi-snapshot, ok bool) {
+    ; 取相对 packages/ 的路径：<pkg>/<host>/<owner>/<repo>/<ver>/package.noml
+    rel = file
+    pk = file.index('packages/')
+    {
+        pk >= 0 -> rel = file.slice(bi-add-i(pk, 9), file.len-bytes())
+    }
+    parts = rel.split('/')
+    {
+        parts.len() < 6 -> return
+    }
+    s.pkg-dir = bi-arr-str(parts, 0)
+    s.host = bi-arr-str(parts, 1)
+    s.owner = bi-arr-str(parts, 2)
+    s.repo = bi-arr-str(parts, 3)
+    s.repo-version = bi-arr-str(parts, 4)
+
+    rr = fs.read-str(file)
+    {
+        rr: {
+            ok -> {
+                raw = it
+                r = noml.parse(raw)
+                r: {
+                    ok -> {
+                        s.pkg = it
+                        ; publish: false 的快照不进索引
+                        {
+                            bi-doc-bool(s.pkg, 'publish', true) == false -> return
+                        }
+                        ; 读取同级 latest.noml
+                        latest-file = file.slice(0, file.rindex('/')) - '/../latest.noml'
+                        lr0 = fs.read-str(latest-file)
+                        {
+                            lr0: {
+                                ok -> {
+                                    lraw = it
+                                    lr = noml.parse(lraw)
+                                    lr: {
+                                        ok -> {
+                                            s.latest = it
+                                            s.has-latest = true
+                                        }
+
+                                        nil || err -> _
+                                    }
+                                }
+
+                                nil || err -> _
+                            }
+                        }
+                        ok = true
+                    }
+
+                    nil || err -> _
+                }
+            }
+
+            nil || err -> _
+        }
+    }
+}
+
+; 快照 -> 索引记录
+bi-record-from = (s bi-snapshot) (r bi-record) {
+    version = bi-doc-str(s.pkg, 'version', s.repo-version)
+    r.name = bi-doc-str(s.pkg, 'name', s.pkg-dir)
+    r.version = version
+    r.description = bi-doc-str(s.pkg, 'description', '')
+    r.keywords = bi-doc-str-array(s.pkg, 'keywords')
+    r.author = bi-doc-str(s.pkg, 'author', '')
+    r.email = bi-doc-str(s.pkg, 'email', '')
+    r.organization = bi-doc-str(s.pkg, 'organization', '')
+    r.repository = bi-doc-str(s.pkg, 'repository', '')
+    r.repo-url = bi-normalize-repo-url(r.repository)
+    r.homepage = bi-doc-str(s.pkg, 'homepage', '')
+    r.license = bi-doc-str(s.pkg, 'license', '')
+    r.dependencies = bi-doc-str-array(s.pkg, 'dependencies')
+    r.dev-dependencies = bi-doc-str-array(s.pkg, 'dev-dependencies')
+    r.category = bi-doc-str(s.pkg, 'category', '')
+    r.docs = bi-doc-str(s.pkg, 'docs', '')
+    r.readme = bi-doc-str(s.pkg, 'readme', '')
+    r.tag-pattern = bi-doc-str(s.pkg, 'tag_pattern', '')
+    r.tag-prefix = bi-doc-str(s.pkg, 'tag_prefix', '')
+    r.publish = bi-doc-bool(s.pkg, 'publish', true)
+    cp = s.pkg.node-pool
+    c = cp.get(s.pkg.root-index(), 'compiler')
+    c: {
+        ok -> {
+            ci = it
+            r.has-compiler = true
+            cv = cp.get(ci, 'version')
+            cv: {
+                ok -> {
+                    csv = cp.val-str(it)
+                    csv: {
+                        ok -> {
+                            r.c-version = it
+                            r.c-has-version = true
+                        }
+                        nil || err -> _
+                    }
+                }
+                nil || err -> _
+            }
+            cl = cp.get(ci, 'link-libs')
+            cl: {
+                ok -> {
+                    r.c-link-libs = bi-pool-arr-at(cp, it)
+                    r.c-has-link-libs = true
+                }
+                nil || err -> _
+            }
+            anon = cp.get(ci, 'anonymous-fn-type')
+            anon: {
+                ok -> {
+                    ab = cp.val-bool(it)
+                    ab: {
+                        ok -> {
+                            r.c-anon-fn = it
+                            r.c-has-anon = true
+                        }
+                        nil || err -> _
+                    }
+                }
+                nil || err -> _
+            }
+        }
+        nil || err -> _
+    }
+    r.output = bi-doc-str(s.pkg, 'output', '')
+    r.ignore = bi-doc-str-array(s.pkg, 'ignore')
+    r.host = s.host
+    r.owner = s.owner
+    r.repo = s.repo
+    r.repo-version = s.repo-version
+    r.repo-key = s.host - '/' - s.owner - '/' - s.repo
+    r.tag = bi-resolve-tag(s.pkg, version)
+    r.docs-url = bi-resolve-docs(s.pkg)
+    r.bi-snapshot-path = 'packages/' - s.pkg-dir - '/' - s.host - '/' - s.owner - '/' - s.repo - '/' - s.repo-version - '/package.noml'
+    {
+        s.has-latest -> {
+            r.latest-commit = bi-doc-str(s.latest, 'commit', '')
+            r.latest-synced-at = bi-doc-str(s.latest, 'synced-at', '')
+        }
+    }
+}
+
+; 快照 -> 首页简表
+bi-brief-from = (s bi-snapshot) (b bi-brief) {
+    name = bi-doc-str(s.pkg, 'name', s.pkg-dir)
+    b.name = name
+    b.tag = bi-resolve-tag(s.pkg, s.repo-version)
+    b.repo = s.host - '/' - s.owner - '/' - s.repo
+    b.version = s.repo-version
+    b.description = bi-doc-str(s.pkg, 'description', '')
+    b.keywords = bi-doc-str-array(s.pkg, 'keywords')
+    b.category = bi-doc-str(s.pkg, 'category', '')
+    b.license = bi-doc-str(s.pkg, 'license', '')
+    b.author = bi-doc-str(s.pkg, 'author', '')
+    b.email = bi-doc-str(s.pkg, 'email', '')
+    b.repository = bi-doc-str(s.pkg, 'repository', '')
+    b.publish = bi-doc-bool(s.pkg, 'publish', true)
+}
+
+; 写入 web/data.js（JSON）
+bi-arr-record = (arr []bi-record, i i64) (out bi-record) {
+    out = bi-record{name: '', version: '', description: '', keywords: [], author: '', email: '', organization: '', repository: '', repo-url: '', homepage: '', license: '', dependencies: [], dev-dependencies: [], category: '', docs: '', readme: '', tag-pattern: '', tag-prefix: '', publish: false, has-compiler: false, c-version: '', c-has-version: false, c-link-libs: [], c-has-link-libs: false, c-anon-fn: false, c-has-anon: false, output: '', ignore: [], host: '', owner: '', repo: '', repo-version: '', repo-key: '', tag: '', docs-url: '', bi-snapshot-path: '', latest-commit: '', latest-synced-at: ''}
+    r = arr[i]
+    r: {
+        ok -> out = it
+
+        nil || err -> _
+    }
+}
+
+; 按 name 升序、repoKey 升序、repoVersion 降序排列
+bi-sort-records = (a []bi-record) {
+    i <- [0..a.len()): {
+        best = i
+        j <- [bi-add-i(i, 1)..a.len()): {
+            c = bi-arr-record(a, j).name.compare(bi-arr-record(a, best).name)
+            {
+                c < 0 -> best = j
+
+                c == 0 -> {
+                    c2 = bi-arr-record(a, j).repo-key.compare(bi-arr-record(a, best).repo-key)
+                    {
+                        c2 < 0 -> best = j
+
+                        c2 == 0 -> {
+                            bi-compare-versions(bi-arr-record(a, j).repo-version, bi-arr-record(a, best).repo-version) > 0 -> best = j
+                        }
+                    }
+                }
+            }
+        }
+        {
+            best != i -> {
+                tmp = bi-arr-record(a, i)
+                a[i]: { ok -> it = bi-arr-record(a, best) }
+                a[best]: { ok -> it = tmp }
+            }
+        }
+    }
+}
+
+; 把 noml doc 的一个 obj 节点复制到 json obj（保留 str/bool/num/arr-of-str）
+bi-empty-arr = () (j json) {
+    r = json.parse('[]')
+    j = r: {
+        ok -> it
+
+        nil || err -> json.new()
+    }
+}
+
+bi-empty-obj = () (j json) {
+    r = json.parse('{}')
+    j = r: {
+        ok -> it
+
+        nil || err -> json.new()
+    }
+}
+
+
+bi-copy-doc-obj = (cdoc noml.doc, j json) {
+    p = cdoc.node-pool
+    root = cdoc.root-index()
+    n = p.len(root)
+    i <- [0..n): {
+        ko = p.key(root, i)
+        ko: {
+            ok -> {
+                key = it
+                vo = p.get(root, key)
+                vo: {
+                    ok -> {
+                        vi = it
+                        is-str = p.is-str(vi)
+                        {
+                            is-str -> {
+                                sv = p.val-str(vi)
+                                sv: {
+                                    ok -> j.set-str(key, it)
+
+                                    nil || err -> _
+                                }
+                            }
+                        }
+                        is-bool = p.is-bool(vi)
+                        {
+                            is-bool -> {
+                                bv = p.val-bool(vi)
+                                bv: {
+                                    ok -> j.set-bool(key, it)
+
+                                    nil || err -> _
+                                }
+                            }
+                        }
+                        is-num = p.is-num(vi)
+                        {
+                            is-num -> {
+                                nv = p.val-num(vi)
+                                nv: {
+                                    ok -> j.set-num(key, it)
+
+                                    nil || err -> _
+                                }
+                            }
+                        }
+                        is-arr = p.is-arr(vi)
+                        {
+                            is-arr -> {
+                                ja = bi-empty-arr()
+                                m = p.len(vi)
+                                ai <- [0..m): {
+                                    eo = p.at(vi, ai)
+                                    eo: {
+                                        ok -> {
+                                            es = p.val-str(it)
+                                            es: {
+                                                ok -> ja.arr-push-str(it)
+
+                                                nil || err -> _
+                                            }
+                                        }
+
+                                        nil || err -> _
+                                    }
+                                }
+                                j.set-key(key, ja)
+                            }
+                        }
+                    }
+
+                    nil || err -> _
+                }
+            }
+
+            nil || err -> _
+        }
+    }
+}
+
+bi-write-data-js = (records []bi-record, generated-at str, out-file str) {
+    j = json.new()
+    j.set-str('generatedAt', generated-at)
+    j.set-str('source', 'nohub packages/ 目录快照')
+    j.set-i64('count', records.len())
+
+    arr = bi-empty-arr()
+    r <- records: {
+        obj = json.new()
+        obj.set-str('name', r.name)
+        obj.set-str('version', r.version)
+        obj.set-str('description', r.description)
+        keys = bi-empty-arr()
+        k <- r.keywords: { keys.arr-push-str(k) }
+        obj.set-key('keywords', keys)
+        obj.set-str('author', r.author)
+        obj.set-str('email', r.email)
+        obj.set-str('organization', r.organization)
+        obj.set-str('repository', r.repository)
+        obj.set-str('repoUrl', r.repo-url)
+        obj.set-str('homepage', r.homepage)
+        obj.set-str('license', r.license)
+        deps = bi-empty-arr()
+        d <- r.dependencies: { deps.arr-push-str(d) }
+        obj.set-key('dependencies', deps)
+        ddeps = bi-empty-arr()
+        d <- r.dev-dependencies: { ddeps.arr-push-str(d) }
+        obj.set-key('devDependencies', ddeps)
+        obj.set-str('category', r.category)
+        obj.set-str('docs', r.docs)
+        obj.set-str('readme', r.readme)
+        obj.set-str('tagPattern', r.tag-pattern)
+        obj.set-str('tagPrefix', r.tag-prefix)
+        obj.set-bool('publish', r.publish)
+        {
+            r.has-compiler -> {
+                cj = bi-empty-obj()
+                {
+                    r.c-has-version -> cj.set-str('version', r.c-version)
+                }
+                {
+                    r.c-has-link-libs -> {
+                        la = bi-empty-arr()
+                        lv <- r.c-link-libs: { la.arr-push-str(lv) }
+                        cj.set-key('link-libs', la)
+                    }
+                }
+                {
+                    r.c-has-anon -> cj.set-bool('anonymous-fn-type', r.c-anon-fn)
+                }
+                obj.set-key('compiler', cj)
+            }
+        }
+        obj.set-str('output', r.output)
+        ign = bi-empty-arr()
+        ig <- r.ignore: { ign.arr-push-str(ig) }
+        obj.set-key('ignore', ign)
+        obj.set-str('host', r.host)
+        obj.set-str('owner', r.owner)
+        obj.set-str('repo', r.repo)
+        obj.set-str('repoVersion', r.repo-version)
+        obj.set-str('repoKey', r.repo-key)
+        obj.set-str('tag', r.tag)
+        obj.set-str('docsUrl', r.docs-url)
+        obj.set-str('snapshotPath', r.bi-snapshot-path)
+        obj.set-str('latestCommit', r.latest-commit)
+        obj.set-str('latestSyncedAt', r.latest-synced-at)
+        arr.arr-push(obj)
+    }
+    j.set-key('packages', arr)
+
+    banner = '// 由 sync build-index 自动生成，请勿手动修改。\n// 重新生成：no build sync && dist/sync build-index\n'
+    ; 防御：部分编译器版本的 std/json 序列化中文串会补 NUL，这里统一剔除
+    body = j.pretty().replace-str('\0', '')
+    fs.write-str(out-file, banner - 'window.NOHUB_INDEX = ' - body - ';\n')
+}
+
+bi-write-index-noml = (briefs []bi-brief, generated-at str, out-file str) {
+    d = noml.new()
+    root = d.new-obj()
+    d.set-root(root)
+    d.put(root, 'generated-at', d.new-str(generated-at))
+    d.put(root, 'source', d.new-str('nohub packages/ 目录快照'))
+    arr = d.new-arr()
+    b <- briefs: {
+        o = d.new-obj()
+        d.put(o, 'name', d.new-str(b.name))
+        d.put(o, 'tag', d.new-str(b.tag))
+        d.put(o, 'repo', d.new-str(b.repo))
+        d.put(o, 'version', d.new-str(b.version))
+        d.put(o, 'description', d.new-str(b.description))
+        ka = d.new-arr()
+        k <- b.keywords: { d.push(ka, d.new-str(k)) }
+        d.put(o, 'keywords', ka)
+        d.put(o, 'category', d.new-str(b.category))
+        d.put(o, 'license', d.new-str(b.license))
+        d.put(o, 'author', d.new-str(b.author))
+        d.put(o, 'email', d.new-str(b.email))
+        d.put(o, 'repository', d.new-str(b.repository))
+        d.put(o, 'publish', d.new-bool(b.publish))
+        d.push(arr, o)
+    }
+    d.put(root, 'packages', arr)
+
+    banner = '; 由 sync build-index 自动生成，请勿手动修改。\n; 重新生成：no build sync && dist/sync build-index\n'
+    fs.write-str(out-file, banner - d.stringify() - '\n')
+}
+
+
+bi-arr-brief = (arr []bi-brief, i i64) (out bi-brief) {
+    out = bi-brief{name: '', tag: '', repo: '', version: '', description: '', keywords: [], category: '', license: '', author: '', email: '', repository: '', publish: false}
+    r = arr[i]
+    r: {
+        ok -> out = it
+
+        nil || err -> _
+    }
+}
+
+bi-find-brief = (arr []bi-brief, key str) (idx i64) {
+    idx = -1
+    i <- [0..arr.len()): {
+        b = bi-arr-brief(arr, i)
+        k = b.name - '@' - b.repo
+        {
+            idx < 0 && k == key -> idx = i
+        }
+    }
+}
+
+bi-pad2 = (n i64) (out str) {
+    out = n.to-str()
+    n < 10 -> out = '0' - out
+}
+
+bi-sort-briefs = (a []bi-brief) {
+    i <- [0..a.len()): {
+        best = i
+        j <- [bi-add-i(i, 1)..a.len()): {
+            {
+                bi-arr-brief(a, j).name.compare(bi-arr-brief(a, best).name) < 0 -> best = j
+            }
+        }
+        {
+            best != i -> {
+                tmp = bi-arr-brief(a, i)
+                a[i]: { ok -> it = bi-arr-brief(a, best) }
+                a[best]: { ok -> it = tmp }
+            }
+        }
+    }
+}
+
+
+; CLI 入口
+bi-run-build-index = (args []str) {
+    root str = os.get-wd()
+    i <- [1..args.len()): {
+        av = args[i]
+        av: {
+            ok -> {
+                a = it
+                {
+                    a == '--root' && i + 1 < args.len() -> {
+                        v = args[i + 1]
+                        v: {
+                            ok -> root = it
+
+                            nil || err -> _
+                        }
+                        i = i + 1
+                    }
+                    a.starts-with('--root=') -> root = a.slice(7, a.len())
+                }
+            }
+
+            nil || err -> _
+        }
+    }
+
+    pkg-dir = root - '/packages'
+    files []str
+    bi-walk-packages(pkg-dir, files)
+
+    snapshots []bi-snapshot
+    f <- files: {
+        s, ok = bi-parse-snapshot(f)
+        {
+            ok -> snapshots.push(s)
+        }
+    }
+
+    ; 构造完整索引记录
+    records []bi-record
+    s <- snapshots: {
+        records.push(bi-record-from(s))
+    }
+    bi-sort-records(records)
+
+    ; 首页简表：按 name@repo 分组，取 repoVersion 最大者
+    briefs []bi-brief
+    seen []str
+    s <- snapshots: {
+        key = bi-doc-str(s.pkg, 'name', s.pkg-dir) - '@' - s.host - '/' - s.owner - '/' - s.repo
+        j = bi-find-brief(briefs, key)
+        {
+            j < 0 -> {
+                b = bi-brief-from(s)
+                briefs.push(b)
+                seen.push(key)
+            }
+
+            -> {
+                {
+                    bi-compare-versions(s.repo-version, bi-arr-brief(briefs, j).version) > 0 -> {
+                        briefs[j]: { ok -> it = bi-brief-from(s) }
+                    }
+                }
+            }
+        }
+    }
+    bi-sort-briefs(briefs)
+
+    t = time.now-time()
+    d = t.date()
+    now = d.year.to-str() - '-' - bi-pad2(d.month) - '-' - bi-pad2(d.day) - 'T' - bi-pad2(d.hour) - ':' - bi-pad2(d.min) - ':' - bi-pad2(d.sec) - '.000Z'
+    bi-write-data-js(records, now, root - '/web/data.js')
+    bi-write-index-noml(briefs, now, root - '/web/index.noml')
+
+    io.out('索引已生成：web/data.js（' - records.len().to-str() - ' 条）、web/index.noml（' - briefs.len().to-str() - ' 个包）\n')
 }

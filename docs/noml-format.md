@@ -271,7 +271,7 @@ nohub 通过 GitHub 登录确定开发者身份，路径 `repos/<host>/<owner>.n
 
 ### 6.4 同步触发与执行（GitHub Actions）
 
-同步由 nohub 仓库里的 **GitHub Actions 工作流**执行，不需要常驻服务：作者记录落在 `repos` 分支上，工作流感知到改动后自动跑同步并回写快照。实现统一在 main 的 `.github/workflows/sync.yml`，`repos` 分支上只有一个薄封装把 push 转调过来；无论哪种触发，都先从 `repos` 分支取种子到工作区 `repos/` 再同步。
+同步程序是 **Nolang 实现**（`sync/main.no` 入口、`sync/core.no` 逻辑），由 nohub 仓库里的 **GitHub Actions 工作流**执行，不需要常驻服务：先经 `build-nolang` 从当前源码构建 linux/amd64 二进制，再运行同步；编译器版本与 AST 依赖见 `sync/package.noml`。作者记录落在 `repos` 分支上，工作流感知到改动后自动跑同步并回写快照。实现统一在 main 的 `.github/workflows/sync.yml`，`repos` 分支上只有一个薄封装把 push 转调过来；无论哪种触发，都先从 `repos` 分支取种子到工作区 `repos/` 再同步。
 
 四个触发源：
 
@@ -319,16 +319,21 @@ jobs:
         run: |
           git fetch --depth 1 origin +refs/heads/repos:refs/remotes/origin/repos
           git archive origin/repos repos | tar -x
-      - uses: actions/setup-node@v7
+      - name: 构建 Nolang 版 sync
+        uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
-          node-version: 24
-          package-manager-cache: false
+          version: 'v0.4.65'
+          entry: sync
+          name: sync
+          targets: linux/amd64
+          cc: zig
+          output-dir: dist
       - name: 同步清单
         env:
           FORCE: ${{ inputs.force && '--force' || '' }}
-        run: node bin/nohub.mjs sync ${{ inputs.repo }} --strict $FORCE
+        run: ./dist/sync-linux-amd64 sync ${{ inputs.repo }} --strict $FORCE
       - name: 重建索引
-        run: node web/build.mjs
+        run: ./dist/sync-linux-amd64 build-index
       - name: 回写快照
         run: |
           git add workspaces packages latest.noml state web/data.js web/index.noml web/noml.js
@@ -363,16 +368,17 @@ jobs:
 
 ### 6.5 命令行
 
-参考实现的同步逻辑落在 `lib/sync.mjs`，命令行入口是 `bin/nohub.mjs`，工作流调用的就是它：
+同步逻辑是 Nolang 实现，入口为 `sync/main.no`、核心逻辑在 `sync/core.no`；本地用 `no build sync` 构建，工作流用 `build-nolang` 构建后调用二进制：
 
 ```bash
-node bin/nohub.mjs sync                        # 全量同步（会清理已移除仓库的快照）
-node bin/nohub.mjs sync github.com/o/r         # 只同步一个仓库（增量，不清理）
-node bin/nohub.mjs sync owner/repo             # 简写，缺省 github.com
-node bin/nohub.mjs sync --dry-run              # 只报告，不写盘
-node bin/nohub.mjs sync --strict               # 有失败或部分成功时以非零码退出
-node bin/nohub.mjs sync --force                # 忽略增量状态，重新抓取全部版本
-node bin/nohub.mjs sync --root <dir>           # 指向另一个实例仓库
+./dist/sync-linux-amd64 sync                        # 全量同步（会清理已移除仓库的快照）
+./dist/sync-linux-amd64 sync github.com/o/r         # 只同步一个仓库（增量，不清理）
+./dist/sync-linux-amd64 sync owner/repo             # 简写，缺省 github.com
+./dist/sync-linux-amd64 sync nocalc                 # 只写仓库名亦可
+./dist/sync-linux-amd64 sync --dry-run              # 只报告，不写盘
+./dist/sync-linux-amd64 sync --strict               # 有失败或部分成功时以非零码退出
+./dist/sync-linux-amd64 sync --force                # 忽略增量状态，重新抓取全部版本
+./dist/sync-linux-amd64 sync --root <dir>           # 指向另一个实例仓库
 ```
 
 `--root` 让同一份代码可以驱动任意 nohub 实例（公共实例或私有实例），目录结构要求一致。
@@ -521,7 +527,7 @@ packages/glossary/github.com/lizongying/nolang/latest.noml
 
 ## 9. 索引输出
 
-nohub 同步产出的是 `packages/**/package.noml` 快照与 `latest.noml`，`web/build.mjs` 再生成根级 `index.noml`（每包一条最新版本，只带首页列表所需字段）。`no search` / `no info` / `no docs` 与 gh-pages 静态搜索页首屏都 fetch 这份根级 `index.noml` 建索引，点击详情/切换历史版本时才按需读 `packages/**/package.noml`；nohub 自身不提供 CLI 检索命令。每条记录包含：
+nohub 同步产出的是 `packages/**/package.noml` 快照与 `latest.noml`，Nolang 同步器的 `build-index` 子命令再生成根级 `index.noml`（每包一条最新版本，只带首页列表所需字段）。`no search` / `no info` / `no docs` 与 gh-pages 静态搜索页首屏都 fetch 这份根级 `index.noml` 建索引，点击详情/切换历史版本时才按需读 `packages/**/package.noml`；nohub 自身不提供 CLI 检索命令。每条记录包含：
 
 | 字段 | 来源 |
 | --- | --- |
@@ -544,7 +550,7 @@ nohub 同步产出的是 `packages/**/package.noml` 快照与 `latest.noml`，`w
 
 ### 9.1 gh-pages 数据布局与前端解析
 
-`web/build.mjs` 除 `web/data.js`（本地预览注入）外，还生成根级首页清单 `web/index.noml`：按 `name@host/owner/repo` 分组，每包只保留仓库版本最高的一条，字段为首页列表/搜索所需（`name` / `tag` / `repo` / `version` / `description` / `keywords` / `category` / `license` / `author` / `email` / `repository` / `publish`）。其中 `repo` 是合成字段 `host/owner/repo`，`version` 即仓库版本（不再单列 `repo_version`、`snapshot`、`host`、`owner`）。`publish: false` 的快照不参与分组与展示：同步阶段就不会落盘，构建时对历史遗留快照再过滤一遍。工作流把它和同步产出的 `packages/`、`workspaces/`、`latest.noml` 一起发布到 gh-pages 根级：
+`build-index` 除 `web/data.js`（本地预览注入）外，还生成根级首页清单 `web/index.noml`：按 `name@host/owner/repo` 分组，每包只保留仓库版本最高的一条，字段为首页列表/搜索所需（`name` / `tag` / `repo` / `version` / `description` / `keywords` / `category` / `license` / `author` / `email` / `repository` / `publish`）。其中 `repo` 是合成字段 `host/owner/repo`，`version` 即仓库版本（不再单列 `repo_version`、`snapshot`、`host`、`owner`）。`publish: false` 的快照不参与分组与展示：同步阶段就不会落盘，构建时对历史遗留快照再过滤一遍。工作流把它和同步产出的 `packages/`、`workspaces/`、`latest.noml` 一起发布到 gh-pages 根级：
 
 ```
 index.html  app.js  styles.css  noml.js

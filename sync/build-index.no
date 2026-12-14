@@ -1,0 +1,860 @@
+; nohub 索引重建（Nolang 实现），取代 web/build.mjs。
+;
+; 扫描 packages/<pkg>/<host>/<owner>/<repo>/<ver>/package.noml 版本快照，
+; 解析 package.noml 与同级 latest.noml，产出：
+;   - web/data.js    ：window.NOHUB_INDEX = <json>（本地预览，含全部版本）
+;   - web/index.noml ：首页清单（gh-pages 发布到根级，每包一条最新版本）
+
+# std/fs
+# std/noml
+# std/json
+# std/str
+# std/time
+
+; 一条快照（解析后的 package.noml + latest.noml）
+snapshot {
+    pkg-dir str
+    host str
+    owner str
+    repo str
+    repo-version str
+    pkg noml.doc
+    latest noml.doc
+    has-latest bool
+}
+
+; 索引记录（对应 build.mjs 的 recordFromSnapshot）
+record {
+    name str
+    version str
+    description str
+    keywords []str
+    author str
+    email str
+    organization str
+    repository str
+    repo-url str
+    homepage str
+    license str
+    dependencies []str
+    dev-dependencies []str
+    category str
+    docs str
+    readme str
+    tag-pattern str
+    tag-prefix str
+    publish bool
+    has-compiler bool
+    c-version str
+    c-has-version bool
+    c-link-libs []str
+    c-has-link-libs bool
+    c-anon-fn bool
+    c-has-anon bool
+    output str
+    ignore []str
+    host str
+    owner str
+    repo str
+    repo-version str
+    repo-key str
+    tag str
+    docs-url str
+    snapshot-path str
+    latest-commit str
+    latest-synced-at str
+}
+
+; 首页简表记录
+brief {
+    name str
+    tag str
+    repo str
+    version str
+    description str
+    keywords []str
+    category str
+    license str
+    author str
+    email str
+    repository str
+    publish bool
+}
+
+add-i = (a i64, b i64) (r i64) {
+    #{overflow=wrap}
+    t = a + b
+    r = t: {
+        ok -> it
+
+        -> a
+    }
+}
+
+sub-i = (a i64, b i64) (r i64) {
+    #{overflow=wrap}
+    t = a - b
+    r = t: {
+        ok -> it
+
+        -> a
+    }
+}
+
+arr-str = (arr []str, i i64) (out str) {
+    out = ''
+    r = arr[i]
+    r: {
+        ok -> out = it
+
+        nil || err -> _
+    }
+}
+
+; doc 取字符串，找不到给缺省值
+doc-str = (d noml.doc, key str, fallback str) (out str) {
+    o = d.get-str(key)
+    out = o: {
+        ok -> it
+
+        nil || err -> fallback
+    }
+}
+
+; doc 取字符串数组
+pool-get-str-safe = (p noml.pool, idx i64, key str) (out str) {
+    out = ''
+    o = p.get-str(idx, key)
+    o: {
+        ok -> out = it
+
+        nil || err -> _
+    }
+}
+
+pool-arr-at = (p noml.pool, arridx i64) (arr []str) {
+    n = p.len(arridx)
+    i <- [0..n): {
+        e = p.at(arridx, i)
+        e: {
+            ok -> {
+                sv = p.val-str(it)
+                sv: {
+                    ok -> arr.push(it)
+
+                    nil || err -> _
+                }
+            }
+            nil || err -> _
+        }
+    }
+}
+
+pool-get-arr-safe = (p noml.pool, idx i64, key str) (arr []str) {
+    o = p.get(idx, key)
+    o: {
+        ok -> arr = pool-arr-at(p, it)
+
+        nil || err -> _
+    }
+}
+
+doc-str-array = (d noml.doc, key str) (arr []str) {
+    p = d.node-pool
+    child = p.get(d.root-index(), key)
+    child: {
+        ok -> {
+            n = p.len(it)
+            i <- [0..n): {
+                e = p.at(it, i)
+                e: {
+                    ok -> {
+                        sv = p.val-str(it)
+                        sv: {
+                            ok -> arr.push(it)
+
+                            nil || err -> _
+                        }
+                    }
+
+                    nil || err -> _
+                }
+            }
+        }
+
+        nil || err -> _
+    }
+}
+
+; doc 取布尔，找不到给缺省
+doc-bool = (d noml.doc, key str, fallback bool) (out bool) {
+    o = d.get-bool(key)
+    out = o: {
+        ok -> it
+
+        nil || err -> fallback
+    }
+}
+
+; 把 git 克隆地址统一成可点击的 https 页面地址
+normalize-repo-url = (url str) (out str) {
+    s = url.trim()
+    s.len-bytes() == 0 -> return
+    {
+        s.starts-with('git@'): {
+            p = s.index(':')
+            p > 0 -> {
+                host = s.slice(4, p)
+                rest = s.slice(add-i(p, 1), s.len-bytes())
+                out = 'https://' - host - '/' - rest.replace-str('.git', '').trim-char("/")
+                return
+            }
+        }
+    }
+    {
+        s.starts-with('ssh://'): {
+            p = s.index('/', 6)
+            p > 0 -> {
+                host = s.slice(6, p)
+                at = host.index('@')
+                at >= 0 -> host = host.slice(add-i(at, 1), host.len-bytes())
+                colon = host.index(':')
+                colon >= 0 -> host = host.slice(0, colon)
+                rest = s.slice(add-i(p, 1), s.len-bytes())
+                out = 'https://' - host - '/' - rest.replace-str('.git', '').trim-char("/")
+                return
+            }
+        }
+    }
+    {
+        s.contains('://') -> out = s.replace-str('.git', '').trim-char("/")
+
+        -> out = 'https://' - s.replace-str('.git', '').trim-char("/")
+    }
+}
+
+; resolveTag：tag_pattern -> tag_prefix -> version
+resolve-tag = (pkg noml.doc, version str) (out str) {
+    pat = doc-str(pkg, 'tag_pattern', '')
+    {
+        pat.len-bytes() > 0 -> out = pat.replace-str('{version}', version)
+
+        -> {
+            prefix = doc-str(pkg, 'tag_prefix', '')
+            {
+                prefix.len-bytes() > 0 -> out = prefix - version
+
+                -> out = version
+            }
+        }
+    }
+}
+
+; docs 回退链：docs -> homepage -> repository（正规化）
+resolve-docs = (pkg noml.doc) (out str) {
+    d = doc-str(pkg, 'docs', '')
+    {
+        d.len-bytes() > 0 -> out = d
+        -> {
+            h = doc-str(pkg, 'homepage', '')
+            {
+                h.len-bytes() > 0 -> out = h
+                -> out = normalize-repo-url(doc-str(pkg, 'repository', ''))
+            }
+        }
+    }
+}
+
+; 语义化版本比较：a > b 返回正数
+compare-versions = (a str, b str) (cmp i64) {
+    aa = a.to-lower().replace-str('v', '')
+    bb = b.to-lower().replace-str('v', '')
+    pa = aa.split('.')
+    pb = bb.split('.')
+    n = pa.len()
+    pb.len() > n -> n = pb.len()
+    i <- [0..n): {
+        av = arr-str(pa, i).to-i64()
+        bv = arr-str(pb, i).to-i64()
+        an = av: {
+            ok -> it
+
+            nil || err -> 0
+        }
+        bn = bv: {
+            ok -> it
+
+            nil || err -> 0
+        }
+        dv = an - bn
+        d = dv: {
+            ok -> it
+
+            nil || err -> 0
+        }
+        {
+            d != 0 -> {
+                cmp = d
+                return
+            }
+        }
+    }
+}
+
+; 递归扫描 packages/，收集 <ver>/package.noml 文件
+walk-packages = (dir str, out []str) {
+    {
+        fs.is-dir(dir) == false -> return
+    }
+    all []str
+    fs.walk(dir, all)
+    p <- all: {
+        {
+            p.ends-with('/package.noml') -> out.push(p)
+        }
+    }
+}
+
+; 解析一份快照文件（路径形如 packages/<pkg>/<host>/<owner>/<repo>/<ver>/package.noml）
+parse-snapshot = (file str) (s snapshot, ok bool) {
+    ; 取相对 packages/ 的路径：<pkg>/<host>/<owner>/<repo>/<ver>/package.noml
+    rel = file
+    pk = file.index('packages/')
+    {
+        pk >= 0 -> rel = file.slice(add-i(pk, 9), file.len-bytes())
+    }
+    parts = rel.split('/')
+    {
+        parts.len() < 6 -> return
+    }
+    s.pkg-dir = arr-str(parts, 0)
+    s.host = arr-str(parts, 1)
+    s.owner = arr-str(parts, 2)
+    s.repo = arr-str(parts, 3)
+    s.repo-version = arr-str(parts, 4)
+
+    rr = fs.read-str(file)
+    {
+        rr: {
+            ok -> {
+                raw = it
+                r = noml.parse(raw)
+                r: {
+                    ok -> {
+                        s.pkg = it
+                        ; publish: false 的快照不进索引
+                        {
+                            doc-bool(s.pkg, 'publish', true) == false -> return
+                        }
+                        ; 读取同级 latest.noml
+                        latest-file = file.slice(0, file.rindex('/')) - '/../latest.noml'
+                        lr0 = fs.read-str(latest-file)
+                        {
+                            lr0: {
+                                ok -> {
+                                    lraw = it
+                                    lr = noml.parse(lraw)
+                                    lr: {
+                                        ok -> {
+                                            s.latest = it
+                                            s.has-latest = true
+                                        }
+
+                                        nil || err -> _
+                                    }
+                                }
+
+                                nil || err -> _
+                            }
+                        }
+                        ok = true
+                    }
+
+                    nil || err -> _
+                }
+            }
+
+            nil || err -> _
+        }
+    }
+}
+
+; 快照 -> 索引记录
+record-from = (s snapshot) (r record) {
+    version = doc-str(s.pkg, 'version', s.repo-version)
+    r.name = doc-str(s.pkg, 'name', s.pkg-dir)
+    r.version = version
+    r.description = doc-str(s.pkg, 'description', '')
+    r.keywords = doc-str-array(s.pkg, 'keywords')
+    r.author = doc-str(s.pkg, 'author', '')
+    r.email = doc-str(s.pkg, 'email', '')
+    r.organization = doc-str(s.pkg, 'organization', '')
+    r.repository = doc-str(s.pkg, 'repository', '')
+    r.repo-url = normalize-repo-url(r.repository)
+    r.homepage = doc-str(s.pkg, 'homepage', '')
+    r.license = doc-str(s.pkg, 'license', '')
+    r.dependencies = doc-str-array(s.pkg, 'dependencies')
+    r.dev-dependencies = doc-str-array(s.pkg, 'dev-dependencies')
+    r.category = doc-str(s.pkg, 'category', '')
+    r.docs = doc-str(s.pkg, 'docs', '')
+    r.readme = doc-str(s.pkg, 'readme', '')
+    r.tag-pattern = doc-str(s.pkg, 'tag_pattern', '')
+    r.tag-prefix = doc-str(s.pkg, 'tag_prefix', '')
+    r.publish = doc-bool(s.pkg, 'publish', true)
+    cp = s.pkg.node-pool
+    c = cp.get(s.pkg.root-index(), 'compiler')
+    c: {
+        ok -> {
+            ci = it
+            r.has-compiler = true
+            cv = cp.get(ci, 'version')
+            cv: {
+                ok -> {
+                    csv = cp.val-str(it)
+                    csv: {
+                        ok -> {
+                            r.c-version = it
+                            r.c-has-version = true
+                        }
+                        nil || err -> _
+                    }
+                }
+                nil || err -> _
+            }
+            cl = cp.get(ci, 'link-libs')
+            cl: {
+                ok -> {
+                    r.c-link-libs = pool-arr-at(cp, it)
+                    r.c-has-link-libs = true
+                }
+                nil || err -> _
+            }
+            anon = cp.get(ci, 'anonymous-fn-type')
+            anon: {
+                ok -> {
+                    ab = cp.val-bool(it)
+                    ab: {
+                        ok -> {
+                            r.c-anon-fn = it
+                            r.c-has-anon = true
+                        }
+                        nil || err -> _
+                    }
+                }
+                nil || err -> _
+            }
+        }
+        nil || err -> _
+    }
+    r.output = doc-str(s.pkg, 'output', '')
+    r.ignore = doc-str-array(s.pkg, 'ignore')
+    r.host = s.host
+    r.owner = s.owner
+    r.repo = s.repo
+    r.repo-version = s.repo-version
+    r.repo-key = s.host - '/' - s.owner - '/' - s.repo
+    r.tag = resolve-tag(s.pkg, version)
+    r.docs-url = resolve-docs(s.pkg)
+    r.snapshot-path = 'packages/' - s.pkg-dir - '/' - s.host - '/' - s.owner - '/' - s.repo - '/' - s.repo-version - '/package.noml'
+    {
+        s.has-latest -> {
+            r.latest-commit = doc-str(s.latest, 'commit', '')
+            r.latest-synced-at = doc-str(s.latest, 'synced-at', '')
+        }
+    }
+}
+
+; 快照 -> 首页简表
+brief-from = (s snapshot) (b brief) {
+    name = doc-str(s.pkg, 'name', s.pkg-dir)
+    b.name = name
+    b.tag = resolve-tag(s.pkg, s.repo-version)
+    b.repo = s.host - '/' - s.owner - '/' - s.repo
+    b.version = s.repo-version
+    b.description = doc-str(s.pkg, 'description', '')
+    b.keywords = doc-str-array(s.pkg, 'keywords')
+    b.category = doc-str(s.pkg, 'category', '')
+    b.license = doc-str(s.pkg, 'license', '')
+    b.author = doc-str(s.pkg, 'author', '')
+    b.email = doc-str(s.pkg, 'email', '')
+    b.repository = doc-str(s.pkg, 'repository', '')
+    b.publish = doc-bool(s.pkg, 'publish', true)
+}
+
+; 写入 web/data.js（JSON）
+arr-record = (arr []record, i i64) (out record) {
+    out = record{name: '', version: '', description: '', keywords: [], author: '', email: '', organization: '', repository: '', repo-url: '', homepage: '', license: '', dependencies: [], dev-dependencies: [], category: '', docs: '', readme: '', tag-pattern: '', tag-prefix: '', publish: false, has-compiler: false, c-version: '', c-has-version: false, c-link-libs: [], c-has-link-libs: false, c-anon-fn: false, c-has-anon: false, output: '', ignore: [], host: '', owner: '', repo: '', repo-version: '', repo-key: '', tag: '', docs-url: '', snapshot-path: '', latest-commit: '', latest-synced-at: ''}
+    r = arr[i]
+    r: {
+        ok -> out = it
+
+        nil || err -> _
+    }
+}
+
+; 按 name 升序、repoKey 升序、repoVersion 降序排列
+sort-records = (a []record) {
+    i <- [0..a.len()): {
+        best = i
+        j <- [add-i(i, 1)..a.len()): {
+            c = arr-record(a, j).name.compare(arr-record(a, best).name)
+            {
+                c < 0 -> best = j
+
+                c == 0 -> {
+                    c2 = arr-record(a, j).repo-key.compare(arr-record(a, best).repo-key)
+                    {
+                        c2 < 0 -> best = j
+
+                        c2 == 0 -> {
+                            compare-versions(arr-record(a, j).repo-version, arr-record(a, best).repo-version) > 0 -> best = j
+                        }
+                    }
+                }
+            }
+        }
+        {
+            best != i -> {
+                tmp = arr-record(a, i)
+                a[i]: { ok -> it = arr-record(a, best) }
+                a[best]: { ok -> it = tmp }
+            }
+        }
+    }
+}
+
+; 把 noml doc 的一个 obj 节点复制到 json obj（保留 str/bool/num/arr-of-str）
+empty-arr = () (j json) {
+    r = json.parse('[]')
+    j = r: {
+        ok -> it
+
+        nil || err -> json.new()
+    }
+}
+
+empty-obj = () (j json) {
+    r = json.parse('{}')
+    j = r: {
+        ok -> it
+
+        nil || err -> json.new()
+    }
+}
+
+
+copy-doc-obj = (cdoc noml.doc, j json) {
+    p = cdoc.node-pool
+    root = cdoc.root-index()
+    n = p.len(root)
+    i <- [0..n): {
+        ko = p.key(root, i)
+        ko: {
+            ok -> {
+                key = it
+                vo = p.get(root, key)
+                vo: {
+                    ok -> {
+                        vi = it
+                        is-str = p.is-str(vi)
+                        {
+                            is-str -> {
+                                sv = p.val-str(vi)
+                                sv: {
+                                    ok -> j.set-str(key, it)
+
+                                    nil || err -> _
+                                }
+                            }
+                        }
+                        is-bool = p.is-bool(vi)
+                        {
+                            is-bool -> {
+                                bv = p.val-bool(vi)
+                                bv: {
+                                    ok -> j.set-bool(key, it)
+
+                                    nil || err -> _
+                                }
+                            }
+                        }
+                        is-num = p.is-num(vi)
+                        {
+                            is-num -> {
+                                nv = p.val-num(vi)
+                                nv: {
+                                    ok -> j.set-num(key, it)
+
+                                    nil || err -> _
+                                }
+                            }
+                        }
+                        is-arr = p.is-arr(vi)
+                        {
+                            is-arr -> {
+                                ja = empty-arr()
+                                m = p.len(vi)
+                                ai <- [0..m): {
+                                    eo = p.at(vi, ai)
+                                    eo: {
+                                        ok -> {
+                                            es = p.val-str(it)
+                                            es: {
+                                                ok -> ja.arr-push-str(it)
+
+                                                nil || err -> _
+                                            }
+                                        }
+
+                                        nil || err -> _
+                                    }
+                                }
+                                j.set-key(key, ja)
+                            }
+                        }
+                    }
+
+                    nil || err -> _
+                }
+            }
+
+            nil || err -> _
+        }
+    }
+}
+
+write-data-js = (records []record, generated-at str, out-file str) {
+    j = json.new()
+    j.set-str('generatedAt', generated-at)
+    j.set-str('source', 'nohub packages/ 目录快照')
+    j.set-i64('count', records.len())
+
+    arr = empty-arr()
+    r <- records: {
+        obj = json.new()
+        obj.set-str('name', r.name)
+        obj.set-str('version', r.version)
+        obj.set-str('description', r.description)
+        keys = empty-arr()
+        k <- r.keywords: { keys.arr-push-str(k) }
+        obj.set-key('keywords', keys)
+        obj.set-str('author', r.author)
+        obj.set-str('email', r.email)
+        obj.set-str('organization', r.organization)
+        obj.set-str('repository', r.repository)
+        obj.set-str('repoUrl', r.repo-url)
+        obj.set-str('homepage', r.homepage)
+        obj.set-str('license', r.license)
+        deps = empty-arr()
+        d <- r.dependencies: { deps.arr-push-str(d) }
+        obj.set-key('dependencies', deps)
+        ddeps = empty-arr()
+        d <- r.dev-dependencies: { ddeps.arr-push-str(d) }
+        obj.set-key('devDependencies', ddeps)
+        obj.set-str('category', r.category)
+        obj.set-str('docs', r.docs)
+        obj.set-str('readme', r.readme)
+        obj.set-str('tagPattern', r.tag-pattern)
+        obj.set-str('tagPrefix', r.tag-prefix)
+        obj.set-bool('publish', r.publish)
+        {
+            r.has-compiler -> {
+                cj = empty-obj()
+                {
+                    r.c-has-version -> cj.set-str('version', r.c-version)
+                }
+                {
+                    r.c-has-link-libs -> {
+                        la = empty-arr()
+                        lv <- r.c-link-libs: { la.arr-push-str(lv) }
+                        cj.set-key('link-libs', la)
+                    }
+                }
+                {
+                    r.c-has-anon -> cj.set-bool('anonymous-fn-type', r.c-anon-fn)
+                }
+                obj.set-key('compiler', cj)
+            }
+        }
+        obj.set-str('output', r.output)
+        ign = empty-arr()
+        ig <- r.ignore: { ign.arr-push-str(ig) }
+        obj.set-key('ignore', ign)
+        obj.set-str('host', r.host)
+        obj.set-str('owner', r.owner)
+        obj.set-str('repo', r.repo)
+        obj.set-str('repoVersion', r.repo-version)
+        obj.set-str('repoKey', r.repo-key)
+        obj.set-str('tag', r.tag)
+        obj.set-str('docsUrl', r.docs-url)
+        obj.set-str('snapshotPath', r.snapshot-path)
+        obj.set-str('latestCommit', r.latest-commit)
+        obj.set-str('latestSyncedAt', r.latest-synced-at)
+        arr.arr-push(obj)
+    }
+    j.set-key('packages', arr)
+
+    banner = '// 由 sync build-index 自动生成，请勿手动修改。\n// 重新生成：no build sync && dist/sync build-index\n'
+    ; 防御：部分编译器版本的 std/json 序列化中文串会补 NUL，这里统一剔除
+    body = j.pretty().replace-str('\0', '')
+    fs.write-str(out-file, banner - 'window.NOHUB_INDEX = ' - body - ';\n')
+}
+
+write-index-noml = (briefs []brief, generated-at str, out-file str) {
+    d = noml.new()
+    root = d.new-obj()
+    d.set-root(root)
+    d.put(root, 'generated-at', d.new-str(generated-at))
+    d.put(root, 'source', d.new-str('nohub packages/ 目录快照'))
+    arr = d.new-arr()
+    b <- briefs: {
+        o = d.new-obj()
+        d.put(o, 'name', d.new-str(b.name))
+        d.put(o, 'tag', d.new-str(b.tag))
+        d.put(o, 'repo', d.new-str(b.repo))
+        d.put(o, 'version', d.new-str(b.version))
+        d.put(o, 'description', d.new-str(b.description))
+        ka = d.new-arr()
+        k <- b.keywords: { d.push(ka, d.new-str(k)) }
+        d.put(o, 'keywords', ka)
+        d.put(o, 'category', d.new-str(b.category))
+        d.put(o, 'license', d.new-str(b.license))
+        d.put(o, 'author', d.new-str(b.author))
+        d.put(o, 'email', d.new-str(b.email))
+        d.put(o, 'repository', d.new-str(b.repository))
+        d.put(o, 'publish', d.new-bool(b.publish))
+        d.push(arr, o)
+    }
+    d.put(root, 'packages', arr)
+
+    banner = '; 由 sync build-index 自动生成，请勿手动修改。\n; 重新生成：no build sync && dist/sync build-index\n'
+    fs.write-str(out-file, banner - d.stringify() - '\n')
+}
+
+
+arr-brief = (arr []brief, i i64) (out brief) {
+    out = brief{name: '', tag: '', repo: '', version: '', description: '', keywords: [], category: '', license: '', author: '', email: '', repository: '', publish: false}
+    r = arr[i]
+    r: {
+        ok -> out = it
+
+        nil || err -> _
+    }
+}
+
+find-brief = (arr []brief, key str) (idx i64) {
+    idx = -1
+    i <- [0..arr.len()): {
+        b = arr-brief(arr, i)
+        k = b.name - '@' - b.repo
+        {
+            idx < 0 && k == key -> idx = i
+        }
+    }
+}
+
+pad2 = (n i64) (out str) {
+    out = n.to-str()
+    n < 10 -> out = '0' - out
+}
+
+sort-briefs = (a []brief) {
+    i <- [0..a.len()): {
+        best = i
+        j <- [add-i(i, 1)..a.len()): {
+            {
+                arr-brief(a, j).name.compare(arr-brief(a, best).name) < 0 -> best = j
+            }
+        }
+        {
+            best != i -> {
+                tmp = arr-brief(a, i)
+                a[i]: { ok -> it = arr-brief(a, best) }
+                a[best]: { ok -> it = tmp }
+            }
+        }
+    }
+}
+
+
+; CLI 入口
+run-build-index = (args []str) {
+    root str = os.get-wd()
+    i <- [1..args.len()): {
+        av = args[i]
+        av: {
+            ok -> {
+                a = it
+                {
+                    a == '--root' && i + 1 < args.len() -> {
+                        v = args[i + 1]
+                        v: {
+                            ok -> root = it
+
+                            nil || err -> _
+                        }
+                        i = i + 1
+                    }
+                    a.starts-with('--root=') -> root = a.slice(7, a.len())
+                }
+            }
+
+            nil || err -> _
+        }
+    }
+
+    pkg-dir = root - '/packages'
+    files []str
+    walk-packages(pkg-dir, files)
+
+    snapshots []snapshot
+    f <- files: {
+        s, ok = parse-snapshot(f)
+        {
+            ok -> snapshots.push(s)
+        }
+    }
+
+    ; 构造完整索引记录
+    records []record
+    s <- snapshots: {
+        records.push(record-from(s))
+    }
+    sort-records(records)
+
+    ; 首页简表：按 name@repo 分组，取 repoVersion 最大者
+    briefs []brief
+    seen []str
+    s <- snapshots: {
+        key = doc-str(s.pkg, 'name', s.pkg-dir) - '@' - s.host - '/' - s.owner - '/' - s.repo
+        j = find-brief(briefs, key)
+        {
+            j < 0 -> {
+                b = brief-from(s)
+                briefs.push(b)
+                seen.push(key)
+            }
+
+            -> {
+                {
+                    compare-versions(s.repo-version, arr-brief(briefs, j).version) > 0 -> {
+                        briefs[j]: { ok -> it = brief-from(s) }
+                    }
+                }
+            }
+        }
+    }
+    sort-briefs(briefs)
+
+    t = time.now-time()
+    d = t.date()
+    now = d.year.to-str() - '-' - pad2(d.month) - '-' - pad2(d.day) - 'T' - pad2(d.hour) - ':' - pad2(d.min) - ':' - pad2(d.sec) - '.000Z'
+    write-data-js(records, now, root - '/web/data.js')
+    write-index-noml(briefs, now, root - '/web/index.noml')
+
+    io.out('索引已生成：web/data.js（' - records.len().to-str() - ' 条）、web/index.noml（' - briefs.len().to-str() - ' 个包）\n')
+}
+
+; 独立入口（作为 CLI 直接运行时）
+args []str = os.args()
+run-build-index(args)

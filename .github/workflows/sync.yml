@@ -12,6 +12,11 @@ name: sync
 # 每次同步先从 gh-pages 取回 state 与已发布快照，实现增量：记录过的版本直接跳过，
 # 只抓新增 tag；上次失败的最新版本会重试。手动可勾选 force 全量重抓，
 # 也可从 repo 下拉里只选一个仓库（如 nocalc）单独重抓，其余仓库快照原样保留。
+# 同步范围：repos 种子一次变更（PR 合并 / main 源码变更）只同步本次新增或修改的
+# 仓库，避免加一个仓库就全量重抓；删除仓库或种子无实质变化则退回全量（前者要靠
+# prune 清理旧快照，后者保留「改注释补跑」的用法）。每日定时始终全量，继续兜底
+# 抓上游新 tag。范围由 Nolang sync 的 changed-repos 子命令比较 repos 分支最近一次提交得出。
+# 被过滤的同步不跑 prune、latest/state 按仓库合并，因此其余仓库快照原样保留。
 # 发布前校验已发布包不得消失，避免同步异常时把线上数据清空。
 on:
   workflow_call:
@@ -84,22 +89,19 @@ jobs:
           ref: main
 
       # 种子以 repos 分支为准，解到工作区根 repos/ 供 sync/core.no 读取。
+      # 取两代提交：下面算同步范围要 diff origin/repos^..origin/repos。
       - name: 从 repos 分支取种子
         run: |
           set -e
-          git fetch --depth 1 origin +refs/heads/repos:refs/remotes/origin/repos
+          git fetch --depth 2 origin +refs/heads/repos:refs/remotes/origin/repos
           git archive origin/repos repos | tar -x -C "$GITHUB_WORKSPACE"
           test -f "$GITHUB_WORKSPACE/repos/github.com/lizongying.noml"
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          package-manager-cache: false # Disable automatic npm caching if not required
-
-      # 从源码构建同步程序：build-nolang 自带编译器下载 + std 源，不再需要
-      # setup-nolang + no install 两步（后者依赖已发布 Release，会跑旧版本）。
+      # 从源码构建同步程序：build-nolang 自带编译器下载 + std 源，不需要 setup-node。
       # v0.4.64+ 匹配 sync/package.noml 与 nogit AST 包要求，并带上 net-dial
       # 的 connect 超时（见下面「同步清单」步骤的说明）；现跟随 v0.4.65。
+      # 必须在「计算同步范围」前构建：changed-repos 与 build-index 子命令都在这个
+      # 二进制里（源码同在 sync/，由 sync/core.no 提供）。
       - name: 构建 Nolang 版 sync
         id: build
         uses: lizongying/nolang/.github/actions/build-nolang@main
@@ -111,6 +113,43 @@ jobs:
           cc: zig
           fail-on-error: 'true'
           output-dir: dist
+
+      # 判断本次只同步哪几个仓库：
+      #   - 每日定时 → 全量（兜底抓上游新 tag；否则种子不变时不跑任何仓库）；
+      #   - 手动 / main 源码变更 / repos PR 合并 → diff repos 分支最近一次提交，
+      #     只跑新增/修改的仓库；手动选了单个仓库时尊重下拉选择。
+      # 判定依据：reusable workflow 的 github context 属于 caller，这里用
+      # github.event_name 区分；context 拿不到时一律全量，安全降级。
+      # 空列表（纯注释变更 / 删除仓库 / 解析失败）一律退回全量：
+      # 前者保留「改注释补跑」的用法，后者要靠 prune 清理旧快照。
+      # 实现在 Nolang 版 sync 的 changed-repos 子命令（sync/core.no，构建产物已就绪）。
+      # 输出 repos（空格分隔的 host/owner/repo，空=全量）与 target（诊断用单个）。
+      - name: 计算同步范围
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_REPO: ${{ inputs.repo }}
+        run: |
+          set -e
+          repos=''
+          # 下拉的「全量」归一成空串：手动触发也要按最近一次 repos 提交收敛。
+          [ "$INPUT_REPO" = '全量' ] && INPUT_REPO=''
+          if [ "$EVENT_NAME" != 'schedule' ] && [ -z "$INPUT_REPO" ]; then
+            before=$(git rev-parse origin/repos^ 2>/dev/null || true)
+            after=$(git rev-parse origin/repos)
+            if [ -n "$before" ]; then
+              # stdout 是空格分隔的仓库键，stderr 是人类可读原因；失败/空列表退回全量。
+              repos=$(./dist/sync-linux-amd64 changed-repos "$before" "$after" 2>"$RUNNER_TEMP/scope.log" || true)
+              cat "$RUNNER_TEMP/scope.log"
+            fi
+          fi
+          echo "repos=$repos" >> "$GITHUB_OUTPUT"
+          echo "target=${repos%% *}" >> "$GITHUB_OUTPUT"
+          if [ -n "$repos" ]; then
+            echo "本次只同步：$repos"
+          else
+            echo '本次全量同步'
+          fi
 
       # 增量同步的 state 与已发布快照必须一起恢复：sync 按 state 里的 versions
       # 跳过已同步版本，只给新版本写快照。若只恢复 state 不恢复 packages/workspaces，
@@ -131,8 +170,10 @@ jobs:
       - name: 同步清单
         env:
           FORCE: ${{ inputs.force && '--force' || '' }}
-          # workflow_call 不传 repo（或传空）即全量；下拉的「全量」也归一成空串。
-          REPO: ${{ inputs.repo == '全量' && '' || inputs.repo }}
+          # 手动下拉选了具体仓库时优先用 selections；否则用「计算同步范围」的结果。
+          # 两者都为空即全量。
+          MANUAL_REPO: ${{ inputs.repo == '全量' && '' || inputs.repo }}
+          SCOPED_REPOS: ${{ steps.scope.outputs.repos }}
         # 调用 build-nolang 产出的二进制（dist/sync-linux-amd64，未带版本后缀），
         # 与 build.yml 发布的资产区分：这里只为当前工作流构建运行，不发布。
         # `timeout 600` 只是进程级硬兜底，真正的快速失败来自下层超时：
@@ -148,12 +189,31 @@ jobs:
         # 报告「没有匹配的收录记录」却仍退出 0，run 显示 success，极易误判。
         # 这里把 stdout/stderr 一起收进临时文件：同步本身失败照常判红，
         # 成功但 0 匹配（filter 写错或收录清单为空）也显式判红。
+        # 多个仓库时逐个跑并合并报告：filtered sync 不 prune、latest/state
+        # 逐仓库合并写回，所以其余仓库快照原样保留。
         run: |
           set -o pipefail
-          timeout 600 ./dist/sync-linux-amd64 sync $REPO --strict $FORCE 2>&1 | tee "$RUNNER_TEMP/sync-report.txt"
-          if grep -q '没有匹配的收录记录' "$RUNNER_TEMP/sync-report.txt"; then
-            echo '::error::同步报告显示 0 个匹配仓库（filter 可能写错，或收录清单为空），拒绝以 success 结束'
-            exit 1
+          REPORT="$RUNNER_TEMP/sync-report.txt"
+          : > "$REPORT"
+          if [ -n "$MANUAL_REPO" ]; then
+            targets="$MANUAL_REPO"
+          else
+            targets="$SCOPED_REPOS"
+          fi
+          if [ -n "$targets" ]; then
+            for repo in $targets; do
+              timeout 600 ./dist/sync-linux-amd64 sync "$repo" --strict $FORCE 2>&1 | tee -a "$REPORT"
+              if grep -q '没有匹配的收录记录' "$REPORT"; then
+                echo '::error::同步报告显示 0 个匹配仓库（filter 可能写错，或收录清单为空），拒绝以 success 结束'
+                exit 1
+              fi
+            done
+          else
+            timeout 600 ./dist/sync-linux-amd64 sync --strict $FORCE 2>&1 | tee "$REPORT"
+            if grep -q '没有匹配的收录记录' "$REPORT"; then
+              echo '::error::同步报告显示 0 个匹配仓库（filter 可能写错，或收录清单为空），拒绝以 success 结束'
+              exit 1
+            fi
           fi
 
       # 失败/超时后的取证步骤：单独把本次目标仓库再跑一遍（全量时退回首个），用 strace 只跟网络
@@ -166,11 +226,13 @@ jobs:
       - name: 诊断（失败/取消时 strace 复跑目标仓库）
         if: failure() || cancelled()
         env:
-          REPO: ${{ inputs.repo == '全量' && '' || inputs.repo }}
+          MANUAL_REPO: ${{ inputs.repo == '全量' && '' || inputs.repo }}
+          SCOPED_TARGET: ${{ steps.scope.outputs.target }}
         run: |
           set +e
           command -v strace >/dev/null 2>&1 || { echo 'strace 不可用，跳过诊断'; exit 0; }
-          TARGET="$REPO"
+          TARGET="$MANUAL_REPO"
+          [ -n "$TARGET" ] || TARGET="$SCOPED_TARGET"
           [ -n "$TARGET" ] || TARGET='github.com/lizongying/nolang'
           timeout 200 /usr/bin/time -v strace -f -tt -e trace=network \
             -o "$RUNNER_TEMP/diag.strace" \
@@ -179,8 +241,10 @@ jobs:
           echo '--- strace 尾部（最后一行没写完的就是卡住的系统调用）---'
           tail -60 "$RUNNER_TEMP/diag.strace"
 
+      # build-index 子命令扫描 packages/ 快照，重建 web/data.js（本地预览）与
+      # web/index.noml（gh-pages 首屏），与 sync 共用同一个 Nolang 二进制。
       - name: 重建索引
-        run: node web/build.mjs
+        run: ./dist/sync-linux-amd64 build-index
 
       # 同步产物只发布到 gh-pages，不回写 main：main 由作者/维护者手动维护，
       # CI 不在 main 上产生提交，避免每日同步把 main 的历史刷满 manifest 更新。
