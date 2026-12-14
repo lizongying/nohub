@@ -1,7 +1,7 @@
 ; 由 web/build.mjs 自动生成，请勿手动修改。
 ; 重新生成：node web/build.mjs
 {
-  generated-at: '2026-12-14T02:43:55.843Z'
+  generated-at: '2026-12-14T03:45:36.994Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
@@ -85,9 +85,9 @@
     },
     {
       name: 'nocalc'
-      tag: 'v0.1.2'
+      tag: 'v0.1.3'
       repo: 'github.com/lizongying/nocalc'
-      version: 'v0.1.2'
+      version: 'v0.1.3'
       description: '顺序求值的计算器：不做运算符优先级，显示自动加括号，结果可复制'
       keywords: [
         'nolang',
@@ -352,9 +352,9 @@
     },
     {
       name: 'sync'
-      tag: 'v0.1.21'
+      tag: 'v0.1.22'
       repo: 'github.com/lizongying/nohub'
-      version: 'v0.1.21'
+      version: 'v0.1.22'
       description: 'Nolang implementation of nohub sync'
       keywords: []
       category: ''
@@ -386,9 +386,9 @@
     },
     {
       name: 'validate'
-      tag: 'v0.1.21'
+      tag: 'v0.1.22'
       repo: 'github.com/lizongying/nohub'
-      version: 'v0.1.21'
+      version: 'v0.1.22'
       description: 'nohub repos 作者记录的 PR 准入校验器'
       keywords: []
       category: ''

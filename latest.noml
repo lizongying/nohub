@@ -1,9 +1,9 @@
 [
-  'nocalc:v0.1.2@github.com/lizongying/nocalc',
+  'nocalc:v0.1.3@github.com/lizongying/nocalc',
   'nodb:v0.1.10@github.com/lizongying/nodb',
   'noedit:v0.1.12@github.com/lizongying/noedit',
-  'sync:v0.1.21@github.com/lizongying/nohub',
-  'validate:v0.1.21@github.com/lizongying/nohub',
+  'sync:v0.1.22@github.com/lizongying/nohub',
+  'validate:v0.1.22@github.com/lizongying/nohub',
   'compiler:v0.4.65@github.com/lizongying/nolang',
   'glossary:v0.4.65@github.com/lizongying/nolang',
   'mysql-driver:v0.4.65@github.com/lizongying/nolang',

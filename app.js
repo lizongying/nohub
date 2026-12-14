@@ -17,7 +17,7 @@
   var I18N = window.NOHUB_I18N || { languages: ['zh-CN'], labels: {}, htmlLang: {}, strings: {} };
 
   // no 运行时一键安装命令（尚未安装 no 时先执行）
-  var NO_INSTALL_CMD = 'curl -fsSL https://raw.githubusercontent.com/lizongying/nolang/main/install.sh | sh';
+  var NO_INSTALL_CMD = 'curl -fsSL https://lizongying.github.io/nolang/install.sh | sh';
 
   // ---------- 多语言 / 分类哨兵 ----------
   var DEFAULT_LANG = 'zh-TW';
