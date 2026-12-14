@@ -99,14 +99,14 @@ jobs:
 
       # 从源码构建同步程序：build-nolang 自带编译器下载 + std 源，不需要 setup-node。
       # v0.4.64+ 匹配 sync/package.noml 与 nogit AST 包要求，并带上 net-dial
-      # 的 connect 超时（见下面「同步清单」步骤的说明）；现跟随 v0.4.65。
+      # 的 connect 超时（见下面「同步清单」步骤的说明）；现跟随 v0.4.68。
       # 必须在「计算同步范围」前构建：changed-repos 与 build-index 子命令都在这个
       # 二进制里（源码同在 sync/，由 sync/core.no 提供）。
       - name: 构建 Nolang 版 sync
         id: build
         uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
-          version: 'v0.4.65'
+          version: 'v0.4.68'
           entry: sync
           name: sync
           targets: linux/amd64

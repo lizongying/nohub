@@ -322,7 +322,7 @@ jobs:
       - name: 构建 Nolang 版 sync
         uses: lizongying/nolang/.github/actions/build-nolang@main
         with:
-          version: 'v0.4.65'
+          version: 'v0.4.68'
           entry: sync
           name: sync
           targets: linux/amd64

@@ -3457,7 +3457,7 @@ bi-sort-briefs = (a []bi-brief) {
 
 
 ; CLI 入口
-; 不把全局 args 当参数传：v0.4.65+ 下传入的 []str 头会被破坏，len() 读到野值。
+; 不把全局 args 当参数传：v0.4.65~v0.4.67 下传入的 []str 头会被破坏，len() 读到野值。
 bi-run-build-index = () {
     args []str = os.args()
     root str = os.get-wd()
