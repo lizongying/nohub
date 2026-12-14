@@ -1,0 +1,20 @@
+; Package manifest — https://github.com/lizongying/nolang
+{
+  name: 'nocalc'
+  description: '顺序求值的计算器：不做运算符优先级，显示自动加括号，结果可复制'
+  keywords: ['nolang', 'calculator', 'noui', 'gui']
+  author: 'lizongying'
+  email: 'lizongying@msn.com'
+  organization: 'nolang'
+  repository: 'https://github.com/lizongying/nocalc'
+  homepage: 'https://github.com/lizongying/nocalc'
+  license: 'MIT'
+  dependencies: [
+    'noui:v0.1.13@github.com/lizongying/nolang',
+  ]
+  compiler: {
+    version: 'v0.4.60'
+  }
+  category: 'gui'
+  ignore: []
+}

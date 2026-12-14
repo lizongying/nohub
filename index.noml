@@ -1,14 +1,14 @@
 ; 由 web/build.mjs 自动生成，请勿手动修改。
 ; 重新生成：node web/build.mjs
 {
-  generated-at: '2026-12-14T07:38:06.543Z'
+  generated-at: '2026-12-14T07:57:07.309Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
       name: 'compiler'
-      tag: 'v0.4.65'
+      tag: 'v0.4.67'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.65'
+      version: 'v0.4.67'
       description: 'Nolang 自举编译器（noc）：用 Nolang 写的 Nolang 编译器'
       keywords: [
         'nolang',
@@ -25,9 +25,9 @@
     },
     {
       name: 'glossary'
-      tag: 'v0.4.65'
+      tag: 'v0.4.67'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.65'
+      version: 'v0.4.67'
       description: 'Nolang 词条化知识库：类型、注解、关键字、语法构造、std 模块与陷阱的 CLI + MCP 检索前端'
       keywords: [
         'nolang',
@@ -44,9 +44,9 @@
     },
     {
       name: 'mysql-driver'
-      tag: 'v0.4.65'
+      tag: 'v0.4.67'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.65'
+      version: 'v0.4.67'
       description: 'MySQL driver for Nolang (pure Nolang, no libmysqlclient)'
       keywords: [
         'nolang',
@@ -85,9 +85,9 @@
     },
     {
       name: 'nocalc'
-      tag: 'v0.1.3'
+      tag: 'v0.1.5'
       repo: 'github.com/lizongying/nocalc'
-      version: 'v0.1.3'
+      version: 'v0.1.5'
       description: '顺序求值的计算器：不做运算符优先级，显示自动加括号，结果可复制'
       keywords: [
         'nolang',
@@ -334,9 +334,9 @@
     },
     {
       name: 'sqlite-driver'
-      tag: 'v0.4.65'
+      tag: 'v0.4.67'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.65'
+      version: 'v0.4.67'
       description: 'SQLite driver for Nolang using FFI'
       keywords: [
         'nolang',
@@ -366,9 +366,9 @@
     },
     {
       name: 'test'
-      tag: 'v0.4.65'
+      tag: 'v0.4.67'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.65'
+      version: 'v0.4.67'
       description: 'Lightweight assertions and a test runner for Nolang projects'
       keywords: [
         'nolang',
