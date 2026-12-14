@@ -1,7 +1,7 @@
 /* ============================================================
  nohub 搜索页交互逻辑
  数据来源：
-   - 本地预览：data.js（由 web/build.mjs 从 packages/ 快照预编译，含全部版本）
+   - 本地预览：data.js（由 sync build-index 从 packages/ 快照预编译，含全部版本）
    - gh-pages：fetch 根级 index.noml（每包一条最新版本，只带首页列表所需字段）
               → 直接渲染列表；点击卡片时才延迟请求该包的 latest.noml
                （versions 版本索引，用于版本切换）与默认版本 package.noml（详情），
