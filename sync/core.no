@@ -1493,31 +1493,44 @@ prune-old-versions = (o opts, host str, owner str, name str, keep []str) (remove
     }
 }
 
+; 清理已不在收录记录里的仓库快照（workspaces/ 与 packages/ 两棵树）。
+;
+; 注意：这里刻意用「下标循环 + arr-str」而不是嵌套的 `x <- list`，
+; 也不再复用 host/owner/repo 这类同名循环变量。原实现（两段各四层嵌套
+; `<-` 循环、变量名在两段之间重复、pkg-dir 还有一次自赋值）在 macOS 上
+; 表现为每处理一个包耗时约 ×3 递增（0→1→4→13→47→124→318ms…），
+; 全量同步时最终吃满 24GB+ 内存并卡死；改成扁平下标循环后耗时回到
+; 每包 <1ms。详见 .workbuddy-ai/memory 里 2026-12-13 的记录。
 prune = (o opts, live []str) (removed []str, removed-keys []str) {
     removed-keys = []
-    base = join-path(o.root, 'workspaces')
-    hosts = fs.dir-entries(base)
-    host <- hosts: {
-        host-dir = join-path(base, host)
+
+    ; workspaces/<host>/<owner>/<repo>
+    ws-base = join-path(o.root, 'workspaces')
+    ws-hosts = fs.dir-entries(ws-base)
+    ws-hi <- [0..ws-hosts.len()): {
+        ws-host = arr-str(ws-hosts, ws-hi)
+        ws-host-dir = join-path(ws-base, ws-host)
         {
-            fs.is-dir(host-dir) -> {
-                owners = fs.dir-entries(host-dir)
-                owner <- owners: {
-                    owner-dir = join-path(host-dir, owner)
+            fs.is-dir(ws-host-dir) -> {
+                ws-owners = fs.dir-entries(ws-host-dir)
+                ws-oi <- [0..ws-owners.len()): {
+                    ws-owner = arr-str(ws-owners, ws-oi)
+                    ws-owner-dir = join-path(ws-host-dir, ws-owner)
                     {
-                        fs.is-dir(owner-dir) -> {
-                            repos = fs.dir-entries(owner-dir)
-                            repo <- repos: {
-                                dir = join-path(owner-dir, repo)
+                        fs.is-dir(ws-owner-dir) -> {
+                            ws-repos = fs.dir-entries(ws-owner-dir)
+                            ws-ri <- [0..ws-repos.len()): {
+                                ws-repo = arr-str(ws-repos, ws-ri)
+                                ws-dir = join-path(ws-owner-dir, ws-repo)
                                 {
-                                    fs.is-dir(dir) -> {
-                                        key = host - '/' - owner - '/' - repo
+                                    fs.is-dir(ws-dir) -> {
+                                        ws-key = ws-host - '/' - ws-owner - '/' - ws-repo
                                         {
-                                            contains-str(live, key) == false -> {
-                                                removed.push('workspaces/' - key)
-                                                removed-keys.push(key)
+                                            contains-str(live, ws-key) == false -> {
+                                                removed.push('workspaces/' - ws-key)
+                                                removed-keys.push(ws-key)
                                                 {
-                                                    o.dry-run == false -> remove-tree(dir)
+                                                    o.dry-run == false -> remove-tree(ws-dir)
                                                 }
                                             }
                                         }
@@ -1530,34 +1543,40 @@ prune = (o opts, live []str) (removed []str, removed-keys []str) {
             }
         }
     }
-    pkgs = fs.dir-entries(join-path(o.root, 'packages'))
-    pkg <- pkgs: {
-        pkg-dir = join-path(o.root, 'packages')
-        pkg-dir = join-path(pkg-dir, pkg)
+
+    ; packages/<pkg>/<host>/<owner>/<repo>
+    pk-base = join-path(o.root, 'packages')
+    pk-names = fs.dir-entries(pk-base)
+    pk-i <- [0..pk-names.len()): {
+        pk-name = arr-str(pk-names, pk-i)
+        pk-dir = join-path(pk-base, pk-name)
         {
-            fs.is-dir(pkg-dir) -> {
-                hosts = fs.dir-entries(pkg-dir)
-                host <- hosts: {
-                    host-dir = join-path(pkg-dir, host)
+            fs.is-dir(pk-dir) -> {
+                pk-hosts = fs.dir-entries(pk-dir)
+                pk-hi <- [0..pk-hosts.len()): {
+                    pk-host = arr-str(pk-hosts, pk-hi)
+                    pk-host-dir = join-path(pk-dir, pk-host)
                     {
-                        fs.is-dir(host-dir) -> {
-                            owners = fs.dir-entries(host-dir)
-                            owner <- owners: {
-                                owner-dir = join-path(host-dir, owner)
+                        fs.is-dir(pk-host-dir) -> {
+                            pk-owners = fs.dir-entries(pk-host-dir)
+                            pk-oi <- [0..pk-owners.len()): {
+                                pk-owner = arr-str(pk-owners, pk-oi)
+                                pk-owner-dir = join-path(pk-host-dir, pk-owner)
                                 {
-                                    fs.is-dir(owner-dir) -> {
-                                        repos = fs.dir-entries(owner-dir)
-                                        repo <- repos: {
-                                            dir = join-path(owner-dir, repo)
+                                    fs.is-dir(pk-owner-dir) -> {
+                                        pk-repos = fs.dir-entries(pk-owner-dir)
+                                        pk-ri <- [0..pk-repos.len()): {
+                                            pk-repo = arr-str(pk-repos, pk-ri)
+                                            pk-repo-dir = join-path(pk-owner-dir, pk-repo)
                                             {
-                                                fs.is-dir(dir) -> {
-                                                    key = host - '/' - owner - '/' - repo
+                                                fs.is-dir(pk-repo-dir) -> {
+                                                    pk-key = pk-host - '/' - pk-owner - '/' - pk-repo
                                                     {
-                                                        contains-str(live, key) == false -> {
-                                                            removed.push('packages/' - pkg - '/' - key)
-                                                            removed-keys.push(key)
+                                                        contains-str(live, pk-key) == false -> {
+                                                            removed.push('packages/' - pk-name - '/' - pk-key)
+                                                            removed-keys.push(pk-key)
                                                             {
-                                                                o.dry-run == false -> remove-tree(dir)
+                                                                o.dry-run == false -> remove-tree(pk-repo-dir)
                                                             }
                                                         }
                                                     }
