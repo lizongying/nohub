@@ -1,0 +1,8 @@
+{
+  noview: './noview'
+  ; Local overrides for the AST dependencies (their -ast.zip assets are not all
+  ; published under the repos named in package.noml yet). Remove these two lines
+  ; once upstream releases carry noui-ast.zip / noimg-ast.zip.
+  noui: '../noui/noui'
+  noimg: '../notools/noimg'
+}
