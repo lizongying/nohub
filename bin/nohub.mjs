@@ -21,7 +21,7 @@ const USAGE = `用法：
   --force         忽略 state/sync.noml，重新抓取全部版本
 
 说明：
-  位置参数可写 host/owner/repo，也可简写 owner/repo（缺省 github.com）。
+  位置参数可写 host/owner/repo，也可简写 owner/repo 或仓库名（如 nocalc，缺省 github.com）。
   留空表示全量同步。全量同步会清理已不在收录记录里的仓库快照；
   版本同步默认增量：state 里记录过的版本直接跳过，失败的最新版本会重试，
   不产生无意义的文件重写与提交。--force 用于修复被改写的旧 tag。

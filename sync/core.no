@@ -758,7 +758,9 @@ normalize-filter = (raw str) (f filter) {
 
         n == 1 -> {
             f.host = 'github.com'
-            f.owner = parts[0]: {
+            ; 单个词按仓库名匹配（如 nocalc）；sync 里对 owner 也做兜底，
+            ; 兼容此前「只写 owner 同步其全部仓库」的用法。
+            f.repo = parts[0]: {
                 ok -> it
 
                 -> ''
@@ -2110,7 +2112,7 @@ sync = (o opts) (rep report, fatal str) {
     eprint('[sync] 待同步仓库 ' - authors.len().to-str() - ' 个')
     a <- authors: {
         {
-            f.repo.len-bytes() > 0 && f.repo != a.name -> _
+            f.repo.len-bytes() > 0 && f.repo != a.name && f.repo != a.owner -> _
 
             -> {
                 key = a.host - '/' - a.owner - '/' - a.name

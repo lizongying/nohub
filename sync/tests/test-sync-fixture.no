@@ -320,6 +320,31 @@ t-filter = () {
     check(has(root, 'latest.noml', 'notool:v0.4.28@github.com/lizongying/notools'), 'filter: notool latest retained')
 }
 
+; 12b. 单参数 filter：仓库名（如 nocalc）命中单仓库；owner 名仍命中该作者全部仓库
+t-filter-short-name = () {
+    name = 'filter-short-name'
+    root = make-root(name, AUTHORS_TWO)
+    fix = make-fixture(name, REFS)
+    put(fix, 'files/github.com/lizongying/notools/workspace.noml', '{ notool: \'/notool\' }\n')
+    put(fix, 'files/github.com/lizongying/notools/notool/package.noml', '{\n  name: \'notool\'\n  version: \'0.1.0\'\n  license: \'MIT\'\n}\n')
+
+    ; 仓库名：只同步 notools
+    rep1, fatal1 = run(root, fix, 'notools', false, false, NOW)
+    check-str(fatal1, '', 'filter-short: no fatal')
+    check-int(rep1.errors, 0, 'filter-short: no errors')
+    check-int(rep1.repos.len(), 1, 'filter-short: one repo')
+    check(has-file(root, 'packages/notool/github.com/lizongying/notools/v0.4.28/package.noml'), 'filter-short: notools written')
+    check(has-file(root, 'packages/glossary/github.com/lizongying/nolang/v0.4.28/package.noml') == false, 'filter-short: nolang skipped')
+
+    ; owner 名：兼容旧行为，两个仓库都同步
+    root2 = make-root(name - '-owner', AUTHORS_TWO)
+    rep2, fatal2 = run(root2, fix, 'lizongying', false, false, NOW)
+    check-str(fatal2, '', 'filter-owner: no fatal')
+    check-int(rep2.repos.len(), 2, 'filter-owner: two repos')
+    check(has-file(root2, 'packages/notool/github.com/lizongying/notools/v0.4.28/package.noml'), 'filter-owner: notools written')
+    check(has-file(root2, 'packages/glossary/github.com/lizongying/nolang/v0.4.28/package.noml'), 'filter-owner: nolang written')
+}
+
 ; 13. tag 无法解析：告警但不阻断
 t-tag-warning = () {
     name = 'tag-warning'
@@ -525,6 +550,8 @@ print('CASE paused')
 t-paused()
 print('CASE filter')
 t-filter()
+print('CASE filter-short-name')
+t-filter-short-name()
 print('CASE tag-warning')
 t-tag-warning()
 print('CASE dry-run')
