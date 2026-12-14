@@ -226,6 +226,64 @@ test('旧版本没有清单：跳过该版本并告警，不影响整仓', async
   assert.ok(exists(dir, 'packages/glossary/github.com/lizongying/nolang/v0.4.28/package.noml'));
 });
 
+test('旧版本 workspace 路径非法：跳过该版本并告警，不影响整仓', async (t) => {
+  const dir = makeRoot();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  writeAuthors(dir, `[\n  'nolang',\n]\n`);
+
+  // v0.4.27 的 workspace.noml 用相对路径（非法）；v0.4.28（最新）合法
+  const BAD_WORKSPACE = `{
+  glossary: './glossary'
+  noui: './noui'
+}
+`;
+  const fetchRepoFile = async (host, owner, repo, ref, p) => {
+    const key = `${host}/${owner}/${repo}|${p}`;
+    if (p === '/workspace.noml' && ref === 'v0.4.27') return BAD_WORKSPACE;
+    if (!(key in baseFiles)) throw new HttpError(404, key);
+    return baseFiles[key];
+  };
+
+  const report = await sync({ root: dir, now: NOW, fetchRepoFile, lsRemote });
+
+  assert.equal(report.errors, 0);
+  assert.equal(report.repos[0].status, 'ok');
+  assert.deepEqual(
+    report.repos[0].versions.map((v) => [v.version, v.status]),
+    [['v0.4.27', 'skipped'], ['v0.4.28', 'ok']],
+  );
+  assert.ok(!exists(dir, 'packages/glossary/github.com/lizongying/nolang/v0.4.27'));
+  assert.ok(report.repos[0].warnings.some((w) => /v0\.4\.27/.test(w) && /必须以 \/ 开头/.test(w)));
+  assert.ok(exists(dir, 'packages/glossary/github.com/lizongying/nolang/v0.4.28/package.noml'));
+});
+
+test('最新版本 workspace 路径非法：整仓失败', async (t) => {
+  const dir = makeRoot();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  writeAuthors(dir, `[\n  'nolang',\n]\n`);
+
+  const BAD_WORKSPACE = `{
+  glossary: './glossary'
+  noui: './noui'
+}
+`;
+  const fetchRepoFile = async (host, owner, repo, ref, p) => {
+    const key = `${host}/${owner}/${repo}|${p}`;
+    if (p === '/workspace.noml' && ref === 'v0.4.28') return BAD_WORKSPACE;
+    if (!(key in baseFiles)) throw new HttpError(404, key);
+    return baseFiles[key];
+  };
+
+  const report = await sync({ root: dir, now: NOW, fetchRepoFile, lsRemote });
+
+  assert.equal(report.errors, 1);
+  assert.equal(report.repos[0].status, 'error');
+  assert.match(report.repos[0].error, /必须以 \/ 开头/);
+  // 旧版本快照保留，最新版本因非法 workspace 不写
+  assert.ok(exists(dir, 'packages/glossary/github.com/lizongying/nolang/v0.4.27/package.noml'));
+  assert.ok(!exists(dir, 'packages/glossary/github.com/lizongying/nolang/v0.4.28'));
+});
+
 test('最新版本没有清单：整仓失败', async (t) => {
   const dir = makeRoot();
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
