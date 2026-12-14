@@ -215,7 +215,7 @@
     warnings: []
   }
   'github.com/lizongying/nossh': {
-    last-sync-at: '2026-12-14T02:41:51.000Z'
+    last-sync-at: '2026-12-14T02:43:51.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.2.7'
@@ -250,7 +250,7 @@
     ]
   }
   'github.com/lizongying/nocalc': {
-    last-sync-at: '2026-12-14T02:41:51.000Z'
+    last-sync-at: '2026-12-14T02:43:51.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.2'
