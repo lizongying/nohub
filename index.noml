@@ -1,7 +1,7 @@
 ; 由 web/build.mjs 自动生成，请勿手动修改。
 ; 重新生成：node web/build.mjs
 {
-  generated-at: '2026-12-14T09:46:27.510Z'
+  generated-at: '2026-12-14T11:32:01.395Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
@@ -246,6 +246,75 @@
       author: '李宗英'
       email: 'lizongying@msn.com'
       repository: 'git@github.com:lizongying/notools.git'
+      publish: true
+    },
+    {
+      name: 'noterm-agent'
+      tag: 'v0.3.5'
+      repo: 'github.com/lizongying/noterm'
+      version: 'v0.3.5'
+      description: 'Headless programmable session service for LLM and automation (line-framed noml over stdio)'
+      keywords: [
+        'terminal',
+        'headless',
+        'automation',
+        'noml',
+      ]
+      category: 'developer tools'
+      license: 'MIT'
+      author: '李宗英'
+      email: 'lizongying@msn.com'
+      repository: ''
+      publish: true
+    },
+    {
+      name: 'noterm-core'
+      tag: 'v0.3.5'
+      repo: 'github.com/lizongying/noterm'
+      version: 'v0.3.5'
+      description: 'Shared core for noterm: reusable Nolang logic and the C PTY/VT/GUI shims'
+      keywords: [
+        'terminal',
+        'pty',
+        'vt',
+      ]
+      category: 'utilities'
+      license: 'MIT'
+      author: '李宗英'
+      email: 'lizongying@msn.com'
+      repository: ''
+      publish: true
+    },
+    {
+      name: 'noterm-desk'
+      tag: 'v0.3.5'
+      repo: 'github.com/lizongying/noterm'
+      version: 'v0.3.5'
+      description: 'Standalone desktop GUI terminal (SDL3 window)'
+      keywords: [
+        'terminal',
+        'gui',
+        'sdl3',
+      ]
+      category: 'utilities'
+      license: 'MIT'
+      author: '李宗英'
+      email: 'lizongying@msn.com'
+      repository: ''
+      publish: true
+    },
+    {
+      name: 'noterm-tui'
+      tag: 'v0.3.5'
+      repo: 'github.com/lizongying/noterm'
+      version: 'v0.3.5'
+      description: 'Host-terminal multiplexer (tabbed PTY terminal)'
+      keywords: []
+      category: 'utilities'
+      license: 'MIT'
+      author: '李宗英'
+      email: 'lizongying@msn.com'
+      repository: ''
       publish: true
     },
     {

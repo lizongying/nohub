@@ -239,7 +239,7 @@
     warnings: []
   }
   'github.com/lizongying/nossh': {
-    last-sync-at: '2026-12-14T09:46:25.000Z'
+    last-sync-at: '2026-12-14T11:31:57.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.2.7'
@@ -274,7 +274,7 @@
     ]
   }
   'github.com/lizongying/nocalc': {
-    last-sync-at: '2026-12-14T09:46:25.000Z'
+    last-sync-at: '2026-12-14T11:31:57.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.5'
@@ -310,6 +310,127 @@
       'v0.1.0: 所有包都未通过校验，跳过该版本',
       'v0.1.1/nocalc: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
       'v0.1.1: 所有包都未通过校验，跳过该版本',
+    ]
+  }
+  'github.com/lizongying/noterm': {
+    last-sync-at: '2026-12-14T11:31:57.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.3.5'
+    commit: '4a04ed30870d80f2fb15b50ef2f5f88688c12679'
+    branch: 'main'
+    versions: [
+      'v0.3.0',
+      'v0.3.1',
+      'v0.3.2',
+      'v0.3.3',
+      'v0.3.4',
+      'v0.3.5',
+    ]
+    packages: [
+      'noterm-core',
+      'noterm-tui',
+      'noterm-desk',
+      'noterm-agent',
+    ]
+    skipped: [
+      {
+        version: 'v0.3.0'
+        key: 'noterm'
+        path: '/noterm'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.3.1'
+        key: 'noterm-core'
+        path: '/noterm-core'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.3.1'
+        key: 'noterm-tui'
+        path: '/noterm-tui'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.3.1'
+        key: 'noterm-desk'
+        path: '/noterm-desk'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.3.1'
+        key: 'noterm-agent'
+        path: '/noterm-agent'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.3.2'
+        key: 'noterm-core'
+        path: '/noterm-core'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.3.2'
+        key: 'noterm-tui'
+        path: '/noterm-tui'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.3.2'
+        key: 'noterm-desk'
+        path: '/noterm-desk'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.3.2'
+        key: 'noterm-agent'
+        path: '/noterm-agent'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.3.3'
+        key: 'noterm-core'
+        path: '/noterm-core'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.3.3'
+        key: 'noterm-tui'
+        path: '/noterm-tui'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.3.3'
+        key: 'noterm-desk'
+        path: '/noterm-desk'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+      {
+        version: 'v0.3.3'
+        key: 'noterm-agent'
+        path: '/noterm-agent'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+    ]
+    warnings: [
+      'v0.3.0/noterm: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.3.0: 所有包都未通过校验，跳过该版本',
+      'v0.3.1/noterm-core: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.3.1/noterm-tui: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.3.1/noterm-desk: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.3.1/noterm-agent: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.3.1: 所有包都未通过校验，跳过该版本',
+      'v0.3.2/noterm-core: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.3.2/noterm-tui: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.3.2/noterm-desk: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.3.2/noterm-agent: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.3.2: 所有包都未通过校验，跳过该版本',
+      'v0.3.3/noterm-core: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.3.3/noterm-tui: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.3.3/noterm-desk: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.3.3/noterm-agent: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.3.3: 所有包都未通过校验，跳过该版本',
     ]
   }
 }
