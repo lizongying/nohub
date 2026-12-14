@@ -778,7 +778,9 @@ sort-briefs = (a []brief) {
 
 
 ; CLI 入口
-run-build-index = (args []str) {
+run-build-index = () {
+    ; 不把全局 args 当参数传：v0.4.65+ 下传入的 []str 头会被破坏，len() 读到野值。
+    args []str = os.args()
     root str = os.get-wd()
     i <- [1..args.len()): {
         av = args[i]
@@ -856,5 +858,4 @@ run-build-index = (args []str) {
 }
 
 ; 独立入口（作为 CLI 直接运行时）
-args []str = os.args()
-run-build-index(args)
+run-build-index()

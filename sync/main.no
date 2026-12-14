@@ -42,7 +42,7 @@ argc > 1 -> {
     }
 
     cmd == 'build-index' -> {
-        core.bi-run-build-index(args)
+        core.bi-run-build-index()
         exit(0)
     }
 
