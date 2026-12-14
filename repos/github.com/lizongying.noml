@@ -11,4 +11,5 @@
   'noview',
   'nodb',
   'nocalc',
+  'noterm',
 ]
