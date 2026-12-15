@@ -167,3 +167,18 @@ jobs:
                   gh api -X DELETE "repos/${REPO}/releases/assets/${id}" --silent || true
                 done
           ) || echo "  清理跳过（非致命）"
+
+      - name: Notify nohub
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.NOHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::缺少 NOHUB_TOKEN secret，无法通知 nohub 更新版本注释"
+            exit 1
+          fi
+          jq -n --arg repo "${GITHUB_REPOSITORY#*/}" --arg tag "$TAG" \
+            '{event_type: "release-published", client_payload: {repo: $repo, tag: $tag}}' \
+            | gh api repos/lizongying/nohub/dispatches --method POST --input -
