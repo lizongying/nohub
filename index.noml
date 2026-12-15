@@ -1,14 +1,14 @@
 ; 由 sync build-index 自动生成，请勿手动修改。
 ; 重新生成：no build sync && dist/sync build-index
 {
-  generated-at: '2026-12-14T16:06:54.000Z'
+  generated-at: '2026-12-15T02:44:55.000Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
       name: 'compiler'
-      tag: 'v0.4.67'
+      tag: 'v0.4.69'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.67'
+      version: 'v0.4.69'
       description: 'Nolang 自举编译器（noc）：用 Nolang 写的 Nolang 编译器'
       keywords: [
         'nolang',
@@ -25,9 +25,9 @@
     },
     {
       name: 'glossary'
-      tag: 'v0.4.67'
+      tag: 'v0.4.69'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.67'
+      version: 'v0.4.69'
       description: 'Nolang 词条化知识库：类型、注解、关键字、语法构造、std 模块与陷阱的 CLI + MCP 检索前端'
       keywords: [
         'nolang',
@@ -44,9 +44,9 @@
     },
     {
       name: 'mysql-driver'
-      tag: 'v0.4.67'
+      tag: 'v0.4.69'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.67'
+      version: 'v0.4.69'
       description: 'MySQL driver for Nolang (pure Nolang, no libmysqlclient)'
       keywords: [
         'nolang',
@@ -85,9 +85,9 @@
     },
     {
       name: 'nocalc'
-      tag: 'v0.1.5'
+      tag: 'v0.1.6'
       repo: 'github.com/lizongying/nocalc'
-      version: 'v0.1.5'
+      version: 'v0.1.6'
       description: '顺序求值的计算器：不做运算符优先级，显示自动加括号，结果可复制'
       keywords: [
         'nolang',
@@ -206,6 +206,27 @@
       author: 'lizongying'
       email: 'lizongying@msn.com'
       repository: 'git@github.com:lizongying/notools.git'
+      publish: true
+    },
+    {
+      name: 'norust'
+      tag: 'v0.1.1'
+      repo: 'github.com/lizongying/norust'
+      version: 'v0.1.1'
+      description: 'rust2no — Rust → Nolang 静态转译器（以 Nolang 实现）：把 syn 2.x AST 经规范化、IR 降低与发射生成 Nolang 源码，不可映射节点落为可审计占位符'
+      keywords: [
+        'nolang',
+        'rust',
+        'transpiler',
+        'rust2no',
+        'syn',
+        'codegen',
+      ]
+      category: 'developer tools'
+      license: 'Apache-2.0'
+      author: 'lizongying'
+      email: 'lizongying@msn.com'
+      repository: 'https://github.com/lizongying/norust'
       publish: true
     },
     {
@@ -343,9 +364,9 @@
     },
     {
       name: 'noui'
-      tag: 'v0.1.13'
+      tag: 'v0.1.14'
       repo: 'github.com/lizongying/noui'
-      version: 'v0.1.13'
+      version: 'v0.1.14'
       description: 'GPUI 精神内核的 Nolang 实现 —— 可运行纵切面'
       keywords: [
         'nolang',
@@ -403,9 +424,9 @@
     },
     {
       name: 'sqlite-driver'
-      tag: 'v0.4.67'
+      tag: 'v0.4.69'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.67'
+      version: 'v0.4.69'
       description: 'SQLite driver for Nolang using FFI'
       keywords: [
         'nolang',
@@ -421,9 +442,9 @@
     },
     {
       name: 'sync'
-      tag: 'v0.1.22'
+      tag: 'v0.1.24'
       repo: 'github.com/lizongying/nohub'
-      version: 'v0.1.22'
+      version: 'v0.1.24'
       description: 'Nolang implementation of nohub sync'
       keywords: []
       category: ''
@@ -435,9 +456,9 @@
     },
     {
       name: 'test'
-      tag: 'v0.4.67'
+      tag: 'v0.4.69'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.67'
+      version: 'v0.4.69'
       description: 'Lightweight assertions and a test runner for Nolang projects'
       keywords: [
         'nolang',
@@ -455,9 +476,9 @@
     },
     {
       name: 'validate'
-      tag: 'v0.1.22'
+      tag: 'v0.1.24'
       repo: 'github.com/lizongying/nohub'
-      version: 'v0.1.22'
+      version: 'v0.1.24'
       description: 'nohub repos 作者记录的 PR 准入校验器'
       keywords: []
       category: ''

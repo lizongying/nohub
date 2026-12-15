@@ -1,0 +1,18 @@
+; Package manifest — https://github.com/lizongying/nolang
+{
+  name: 'norust'
+  description: 'rust2no — Rust → Nolang 静态转译器（以 Nolang 实现）：把 syn 2.x AST 经规范化、IR 降低与发射生成 Nolang 源码，不可映射节点落为可审计占位符'
+  keywords: ['nolang', 'rust', 'transpiler', 'rust2no', 'syn', 'codegen']
+  author: 'lizongying'
+  email: 'lizongying@msn.com'
+  organization: 'lizongying'
+  repository: 'https://github.com/lizongying/norust'
+  homepage: 'https://github.com/lizongying/norust'
+  license: 'Apache-2.0'
+  dependencies: []
+  compiler: {
+    version: 'v0.4.62'
+  }
+  category: 'developer tools'
+  ignore: []
+}

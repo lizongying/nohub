@@ -1,0 +1,10 @@
+{
+  version: 'v0.1.1'
+  commit: '27df19f435a30458215a38a36be0be45a624c55c'
+  versions: [
+    {
+      version: 'v0.1.1'
+      commit: '27df19f435a30458215a38a36be0be45a624c55c'
+    },
+  ]
+}
