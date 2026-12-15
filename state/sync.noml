@@ -430,14 +430,13 @@
     ]
   }
   'github.com/lizongying/notools': {
-    last-sync-at: '2026-12-15T07:23:51.000Z'
+    last-sync-at: '2026-12-15T08:42:09.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
-    repo-version: 'v0.1.64'
-    commit: '53b0e6b19e367dbb4704209d9b94072bd8ebdc47'
+    repo-version: 'v0.1.65'
+    commit: 'dcd06553e340021e01c8c995439716b65459790a'
     branch: 'main'
     versions: [
-      'v0.1.55',
       'v0.1.56',
       'v0.1.57',
       'v0.1.58',
@@ -447,6 +446,7 @@
       'v0.1.62',
       'v0.1.63',
       'v0.1.64',
+      'v0.1.65',
     ]
     packages: [
       'noagent',

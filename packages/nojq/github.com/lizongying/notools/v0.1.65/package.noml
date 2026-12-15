@@ -1,8 +1,7 @@
 {
-  name: 'nosync'
-  description: 'Local rsync-style incremental synchronizer in pure Nolang'
-  category: 'utility'
-  keywords: ['rsync', 'sync', 'delta', 'local']
+  name: 'nojq'
+  description: 'Pure Nolang implementation of jq (1.7 compatible)'
+  keywords: ['jq', 'json', 'query']
   author: '李宗英'
   email: 'lizongying@msn.com'
   organization: ''
@@ -12,9 +11,9 @@
   mirrors: []
   dependencies: []
   compiler: {
-    version: 'v0.4.56'
+    version: 'v0.4.70'
     link-libs: []
   }
   output: '/dist'
-  ignore: ['tests/', 'tmp/']
+  ignore: []
 }
