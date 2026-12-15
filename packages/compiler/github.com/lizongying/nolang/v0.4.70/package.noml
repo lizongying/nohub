@@ -1,0 +1,17 @@
+{
+  name: 'compiler'
+  dependencies: []
+  compiler: {
+    version: 'v0.4.69'
+  }
+  description: 'Nolang 自举编译器（noc）：用 Nolang 写的 Nolang 编译器'
+  category: 'developer tools'
+  keywords: ['nolang', 'compiler', 'selfhost', 'noc']
+  author: 'lizongying'
+  email: 'lizongying@msn.com'
+  organization: 'nolang'
+  repository: 'https://github.com/lizongying/nolang'
+  homepage: 'https://lizongying.github.io/nolang'
+  license: 'Apache-2.0'
+  ignore: []
+}

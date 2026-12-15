@@ -1,7 +1,7 @@
 {
-  name: 'sqlite-driver'
-  description: 'SQLite driver for Nolang using FFI'
-  keywords: ['nolang', 'sqlite', 'ffi']
+  name: 'mysql-driver'
+  description: 'MySQL driver for Nolang (pure Nolang, no libmysqlclient)'
+  keywords: ['nolang', 'mysql', 'protocol', 'pure']
   author: 'lizongying'
   email: 'lizongying@msn.com'
   organization: 'nolang'
@@ -10,8 +10,7 @@
   license: 'Apache-2.0'
   dependencies: []
   compiler: {
-    version: 'v0.1.0'
-    link-libs: ['sqlite3']
+    version: 'v0.4.69'
   }
   ignore: []
   category: ''
