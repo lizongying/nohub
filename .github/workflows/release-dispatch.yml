@@ -10,9 +10,12 @@ name: release dispatch (repos)
 # 同一份 workflow 也适用于其他作者的 nohub fork：fork 接收自己仓库的 dispatch，
 # 只改 fork 所有者自己的记录文件，PR 跨仓提到上游 repos 分支（PR 作者即作者本人）。
 #
-# 需要 secret NOHUB_TOKEN：对 lizongying/nohub 有 Contents + Pull requests 写权限的
-# 个人 token（fine-grained PAT 选该仓库，或 classic PAT 带 repo 范围）。
-# 用 lizongying 的 token 时 PR 作者是 lizongying，validate 的作者校验天然通过。
+# 需要 secret NOHUB_DISPATCH（兼容旧名 NOHUB_TOKEN）：对 lizongying/nohub 有
+# Contents + Pull requests 写权限的个人 token（fine-grained PAT 选该仓库，或 classic PAT
+# 带 repo 范围）。用 lizongying 的 token 时 PR 作者是 lizongying，validate 的作者校验天然通过。
+# 上游仓库的 release workflow 通过 lizongying/nolang 的共享 action
+# `.github/actions/notify-nohub` 发送 dispatch；其他作者的 nohub fork 复用同一份 workflow，
+# 用 `target: <author>/nohub` 指向自己的 fork。
 
 on:
   repository_dispatch:
@@ -145,7 +148,7 @@ jobs:
         if: steps.update.outputs.skip != 'true'
         shell: bash
         env:
-          GH_TOKEN: ${{ secrets.NOHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.NOHUB_DISPATCH || secrets.NOHUB_TOKEN }}
           UPSTREAM: lizongying/nohub
           BRANCH: ${{ steps.update.outputs.branch }}
           REPO: ${{ github.event.client_payload.repo || inputs.repo }}
@@ -153,7 +156,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::error::缺少 NOHUB_TOKEN secret（需要能对 lizongying/nohub 建 PR 的 token）"
+            echo "::error::缺少 NOHUB_DISPATCH secret（需要能对 lizongying/nohub 建 PR 的 token）"
             exit 1
           fi
           head_owner="${GITHUB_REPOSITORY%%/*}"
