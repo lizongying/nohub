@@ -62,6 +62,8 @@ on:
     # web/** 仅改页面时也要重新发布到 gh-pages；
     # sync/ 依赖或同步器源码变更时立即重跑，避免等每日定时兜底；
     # 本工作流自身改动也要跑一次，否则改完没有验证机会（2026-12-13 踩过）。
+    # repos PR 合并后由 auto-merge.yml 用 workflow_dispatch 补跑本工作流
+    # （GITHUB_TOKEN 的 push 不会触发新 run；该 workflow 需 actions: write）。
     paths:
       - 'web/index.html'
       - 'web/app.js'

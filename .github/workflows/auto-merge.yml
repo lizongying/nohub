@@ -20,6 +20,9 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # 合并后要 `gh workflow run sync.yml` 补跑同步；workflow_dispatch 需要 actions: write，
+  # 否则 GITHUB_TOKEN 会 403 Resource not accessible by integration（2026-12-15 实测）。
+  actions: write
 
 concurrency:
   group: auto-merge-repos-${{ github.event.workflow_run.head_branch }}
