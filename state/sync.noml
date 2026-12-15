@@ -1,36 +1,4 @@
 {
-  'github.com/lizongying/notools': {
-    last-sync-at: '2026-12-14T00:28:32.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.1.63'
-    commit: '259fce67cc5f0bde5ac1c8dc262b29511930d8c2'
-    branch: 'main'
-    versions: [
-      'v0.1.54',
-      'v0.1.55',
-      'v0.1.56',
-      'v0.1.57',
-      'v0.1.58',
-      'v0.1.59',
-      'v0.1.60',
-      'v0.1.61',
-      'v0.1.62',
-      'v0.1.63',
-    ]
-    packages: [
-      'noagent',
-      'nogit',
-      'noimg',
-      'nojq',
-      'nonpm',
-      'notools',
-      'nouv',
-      'nosync',
-    ]
-    skipped: []
-    warnings: []
-  }
   'github.com/lizongying/noedit': {
     last-sync-at: '2026-12-14T00:28:32.000Z'
     last-sync-status: 'ok'
@@ -460,5 +428,37 @@
       'v0.1.0/norust: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
       'v0.1.0: 所有包都未通过校验，跳过该版本',
     ]
+  }
+  'github.com/lizongying/notools': {
+    last-sync-at: '2026-12-15T07:23:51.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.64'
+    commit: '53b0e6b19e367dbb4704209d9b94072bd8ebdc47'
+    branch: 'main'
+    versions: [
+      'v0.1.55',
+      'v0.1.56',
+      'v0.1.57',
+      'v0.1.58',
+      'v0.1.59',
+      'v0.1.60',
+      'v0.1.61',
+      'v0.1.62',
+      'v0.1.63',
+      'v0.1.64',
+    ]
+    packages: [
+      'noagent',
+      'nogit',
+      'noimg',
+      'nojq',
+      'nonpm',
+      'notools',
+      'nouv',
+      'nosync',
+    ]
+    skipped: []
+    warnings: []
   }
 }

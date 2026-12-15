@@ -1,17 +1,17 @@
 {
-  name: 'nojq'
-  description: 'Pure Nolang implementation of jq (1.7 compatible)'
-  keywords: ['jq', 'json', 'query']
-  author: '李宗英'
+  name: 'noimg'
+  description: 'Pure Nolang image processing library (libvips-style)'
+  keywords: []
+  author: 'lizongying'
   email: 'lizongying@msn.com'
-  organization: ''
+  organization: 'nolang'
   repository: 'git@github.com:lizongying/notools.git'
   homepage: 'https://github.com/lizongying/notools'
   license: 'MIT'
   mirrors: []
   dependencies: []
   compiler: {
-    version: 'v0.4.49'
+    version: 'v0.4.70'
     link-libs: []
   }
   output: '/dist'

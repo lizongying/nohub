@@ -12,7 +12,7 @@
   mirrors: []
   dependencies: []
   compiler: {
-    version: 'v0.4.49'
+    version: 'v0.4.70'
     link-libs: []
   }
   output: '/dist'

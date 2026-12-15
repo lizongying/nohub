@@ -1,7 +1,7 @@
 {
-  name: 'nouv'
-  description: 'Pure Nolang implementation of uv (Python package and project manager)'
-  keywords: ['uv', 'python', 'package-manager', 'venv', 'pip', 'pyproject']
+  name: 'noagent'
+  description: 'Pure Nolang autonomous LLM agent CLI (OpenAI-compatible chat completions, tool-calling loop, SSE streaming, sessions)'
+  keywords: ['llm', 'agent', 'cli', 'openai', 'chat-completions', 'tool-calling', 'sse']
   author: 'lizongying'
   email: 'lizongying@msn.com'
   organization: 'nolang'
@@ -11,7 +11,7 @@
   mirrors: []
   dependencies: []
   compiler: {
-    version: 'v0.4.49'
+    version: 'v0.4.70'
     link-libs: []
   }
   output: '/dist'

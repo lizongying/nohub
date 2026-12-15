@@ -1,7 +1,7 @@
 {
-  name: 'noimg'
-  description: 'Pure Nolang image processing library (libvips-style)'
-  keywords: []
+  name: 'nouv'
+  description: 'Pure Nolang implementation of uv (Python package and project manager)'
+  keywords: ['uv', 'python', 'package-manager', 'venv', 'pip', 'pyproject']
   author: 'lizongying'
   email: 'lizongying@msn.com'
   organization: 'nolang'
@@ -11,7 +11,7 @@
   mirrors: []
   dependencies: []
   compiler: {
-    version: 'v0.4.49'
+    version: 'v0.4.70'
     link-libs: []
   }
   output: '/dist'
