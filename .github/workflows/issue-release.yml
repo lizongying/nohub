@@ -1,0 +1,177 @@
+name: issue-release
+
+# 上游仓库发布后向 nohub 提 issue（标题含 [release]，正文两行 repo/tag），
+# 本 workflow 在 nohub 侧校验、改 repos 种子对应行的版本注释、建分支提 PR，
+# 并把结果回复到原 issue。PR 合并后由 auto-merge 显式触发 sync，
+# changed-repos 只同步变动行对应的仓库。
+#
+# 建 PR 优先用 secrets.NOHUB_TOKEN（lizongying 的 PAT，作者也是 lizongying）；
+# 未配置时回退到 GITHUB_TOKEN，此时需在仓库开启
+# Settings → Actions → General → Workflow permissions →
+# Allow GitHub Actions to create and approve pull requests。
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: issue-release-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  release-pr:
+    if: github.event.issue.state == 'open' && contains(github.event.issue.title, '[release]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 解析并校验 issue
+        id: parse
+        shell: bash
+        env:
+          BODY: ${{ github.event.issue.body }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+        run: |
+          set -uo pipefail
+          repo=$(printf '%s\n' "$BODY" | sed -n 's/^[[:space:]]*repo[[:space:]]*:[[:space:]]*\([A-Za-z0-9_.-]*\).*/\1/p' | head -n 1)
+          tag=$(printf '%s\n' "$BODY" | sed -n 's/^[[:space:]]*tag[[:space:]]*:[[:space:]]*\(v\{0,1\}[0-9][0-9A-Za-z.-]*\).*/\1/p' | head -n 1)
+          err=''
+          case "$repo" in
+            nolang|notools|nohub|noui|noedit|nossh|noview|nodb|nocalc|noterm) ;;
+            *) err="repo 不在允许列表：${repo:-<空>}" ;;
+          esac
+          bare=${tag#v}
+          [[ "$bare" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || err="${err} tag 格式非法：${tag:-<空>}"
+          [ "$AUTHOR" = 'lizongying' ] || err="${err} issue 作者不被允许：$AUTHOR"
+
+          if [ -n "$err" ]; then
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            echo "error=$err" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+          echo "repo=$repo" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: 校验 release 存在
+        id: verify
+        if: steps.parse.outputs.ok == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ steps.parse.outputs.repo }}
+          TAG: ${{ steps.parse.outputs.tag }}
+        run: |
+          set -uo pipefail
+          if gh api "repos/lizongying/$REPO/releases/tags/$TAG" >/dev/null 2>&1; then
+            echo 'ok=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'ok=false' >> "$GITHUB_OUTPUT"
+            echo "error=release 不存在：lizongying/$REPO $TAG" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 取 repos 分支
+        if: steps.verify.outputs.ok == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: repos
+          token: ${{ secrets.NOHUB_TOKEN || github.token }}
+
+      - name: 改注释、建分支并提 PR
+        id: pr
+        if: steps.verify.outputs.ok == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.NOHUB_TOKEN || github.token }}
+          REPO: ${{ steps.parse.outputs.repo }}
+          TAG: ${{ steps.parse.outputs.tag }}
+        run: |
+          set -uo pipefail
+          set +e
+          python3 - <<'PY'
+          import os
+          import re
+          import sys
+
+          path = 'repos/github.com/lizongying.noml'
+          repo = os.environ['REPO']
+          tag = os.environ['TAG']
+          with open(path, encoding='utf-8') as fh:
+              lines = fh.read().splitlines(keepends=True)
+
+          pattern = re.compile(
+              r"^(\s*(?:['\"]?" + re.escape(repo) + r"['\"]?|\{\s*name\s*:\s*['\"]"
+              + re.escape(repo) + r"['\"].*\})(,)?\s*)(?:;.*)?$"
+          )
+          changed = False
+          for i, line in enumerate(lines):
+              body = line.rstrip('\n')
+              m = pattern.match(body)
+              if not m:
+                  continue
+              new = m.group(1) + '; ' + tag
+              if new != body:
+                  lines[i] = new + ('\n' if line.endswith('\n') else '')
+                  changed = True
+              break
+
+          if changed:
+              with open(path, 'w', encoding='utf-8') as fh:
+                  fh.write(''.join(lines))
+          sys.exit(0 if changed else 3)
+          PY
+          rc=$?
+          set -e
+          if [ "$rc" -eq 3 ]; then
+            echo 'skipped=true' >> "$GITHUB_OUTPUT"
+            echo "版本注释已是 $TAG，无需建 PR"
+            exit 0
+          fi
+          [ "$rc" -eq 0 ] || { echo "error=解析版本注释失败" >> "$GITHUB_OUTPUT"; exit 1; }
+
+          branch="chore/version-${REPO}-${TAG}-${{ github.run_id }}"
+          git config user.name 'lizongying'
+          git config user.email 'lizongying@msn.com'
+          git switch -c "$branch"
+          git add repos/github.com/lizongying.noml
+          git commit -m "chore(repos): 更新 ${REPO} 版本注释到 ${TAG}"
+          if ! git push origin "$branch"; then
+            echo 'error=推送分支失败（检查 NOHUB_TOKEN 权限）' >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+          if ! url=$(gh pr create --repo "$GITHUB_REPOSITORY" --base repos --head "$branch" \
+            --title "chore(repos): 更新 ${REPO} 版本注释到 ${TAG}" \
+            --body "上游 ${REPO} 发布 ${TAG}，由 issue #${{ github.event.issue.number }} 触发。合并后按变动行同步该仓库。"); then
+            echo 'error=建 PR 失败（检查 NOHUB_TOKEN 或 Actions 建 PR 权限）' >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "number=${url##*/}" >> "$GITHUB_OUTPUT"
+
+      - name: 回复 issue
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PARSE_ERROR: ${{ steps.parse.outputs.error }}
+          VERIFY_ERROR: ${{ steps.verify.outputs.error }}
+          PR_ERROR: ${{ steps.pr.outputs.error }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+          SKIPPED: ${{ steps.pr.outputs.skipped }}
+        run: |
+          set -euo pipefail
+          err="$PARSE_ERROR$VERIFY_ERROR$PR_ERROR"
+          if [ -n "$PR_NUMBER" ]; then
+            msg="已建 PR #$PR_NUMBER：$PR_URL。校验通过后会自动合并并同步。"
+          elif [ "$SKIPPED" = 'true' ]; then
+            msg='版本注释已是最新，无需变更。'
+          else
+            msg="自动处理未完成：${err:-未知原因}"
+          fi
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "$msg"
