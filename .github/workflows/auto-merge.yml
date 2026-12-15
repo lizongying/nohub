@@ -6,10 +6,11 @@ name: auto-merge (repos PR)
 # - 由 main 上的 workflow 定义驱动（workflow_run 只在默认分支读 workflow 文件），
 #   PR head 无法改写这里的逻辑；写权限只给本 workflow，validate 本身仍是 contents: read。
 # - pull_request_target 产生的 workflow_run 里 pull_requests 是空数组，
-#   因此用 head_branch + head_sha 反查对应的 open PR。
-# - 只处理同仓库分支、且改动全部位于 repos/** 的 PR，避免把 head 上的
-#   workflow / 代码顺带合进 repos（repos 上的 workflow 会被 GitHub 直接执行）。
+#   因此用 head_sha 反查对应的 open PR（fork PR 同样适用）。
+# - 允许 fork PR，但改动必须全部是 repos/<host>/<owner>.noml，
+#   避免把 head 上的 workflow / 代码顺带合进 repos（repos 上的 workflow 会被 GitHub 直接执行）。
 # - 合并方式沿用 repos 现有历史（merge commit），不用 squash。
+# - 同仓库分支合并后直接删；fork 分支尝试删除，无权限时仅告警（由 PR 作者自行清理）。
 
 on:
   workflow_run:
@@ -28,8 +29,7 @@ jobs:
   auto-merge:
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'pull_request_target' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      github.event.workflow_run.event == 'pull_request_target'
     runs-on: ubuntu-latest
     steps:
       - name: 定位对应的 repos PR
@@ -42,7 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           number=$(gh pr list --repo "$GITHUB_REPOSITORY" \
-            --base repos --head "$HEAD_BRANCH" --state open \
+            --base repos --state open --limit 100 \
             --json number,headRefOid \
             --jq ".[] | select(.headRefOid == \"$HEAD_SHA\") | .number" | head -n 1)
           if [ -z "$number" ]; then
@@ -60,6 +60,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
           pr="$PR_NUMBER"
@@ -76,15 +78,26 @@ jobs:
           fi
 
           files=$(gh pr view "$pr" --repo "$GITHUB_REPOSITORY" --json files --jq '.files[].path')
-          outside=$(printf '%s\n' "$files" | awk 'NF && $0 !~ /^repos\//')
+          if [ -z "$files" ]; then
+            echo "::error::PR #$pr 没有改动，拒绝自动合并"
+            exit 1
+          fi
+          outside=$(printf '%s\n' "$files" | awk -F/ 'NF && !(NF==3 && $1=="repos" && $3 ~ /\.noml$/)')
           if [ -n "$outside" ]; then
-            echo "::error::PR #$pr 含 repos/** 之外的改动，拒绝自动合并："
+            echo "::error::PR #$pr 含 repos/<host>/<owner>.noml 之外的改动，拒绝自动合并："
             printf '%s\n' "$outside"
             exit 1
           fi
 
-          gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --merge --delete-branch
-          echo "PR #$pr 已合并，源分支已删除"
+          gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --merge
+          echo "PR #$pr 已合并"
+
+          # 同仓库分支直接删除；fork 分支通常没有权限，失败只告警。
+          if ! gh api -X DELETE "repos/${HEAD_REPO}/git/refs/heads/${HEAD_BRANCH}" >/dev/null 2>&1; then
+            echo "::warning::无法删除源分支 ${HEAD_REPO}:${HEAD_BRANCH}（fork 分支请作者自行清理）"
+          else
+            echo "源分支 ${HEAD_REPO}:${HEAD_BRANCH} 已删除"
+          fi
 
           # GITHUB_TOKEN 产生的 push 不会创建新的 workflow run，
           # 因此 repos 分支的 sync-repos.yml 不会因这次合并被触发。
