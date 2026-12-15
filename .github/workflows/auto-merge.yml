@@ -1,0 +1,87 @@
+name: auto-merge (repos PR)
+
+# repos 分支 PR 的准入校验（validate）通过后，自动合并并删除源分支。
+#
+# 设计要点：
+# - 由 main 上的 workflow 定义驱动（workflow_run 只在默认分支读 workflow 文件），
+#   PR head 无法改写这里的逻辑；写权限只给本 workflow，validate 本身仍是 contents: read。
+# - pull_request_target 产生的 workflow_run 里 pull_requests 是空数组，
+#   因此用 head_branch + head_sha 反查对应的 open PR。
+# - 只处理同仓库分支、且改动全部位于 repos/** 的 PR，避免把 head 上的
+#   workflow / 代码顺带合进 repos（repos 上的 workflow 会被 GitHub 直接执行）。
+# - 合并方式沿用 repos 现有历史（merge commit），不用 squash。
+
+on:
+  workflow_run:
+    workflows: [validate]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: auto-merge-repos-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  auto-merge:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request_target' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: 定位对应的 repos PR
+        id: pr
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          number=$(gh pr list --repo "$GITHUB_REPOSITORY" \
+            --base repos --head "$HEAD_BRANCH" --state open \
+            --json number,headRefOid \
+            --jq ".[] | select(.headRefOid == \"$HEAD_SHA\") | .number" | head -n 1)
+          if [ -z "$number" ]; then
+            echo "没有匹配的 open PR（branch=$HEAD_BRANCH sha=$HEAD_SHA），跳过"
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "found=true" >> "$GITHUB_OUTPUT"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "命中 PR #$number"
+
+      - name: 合并并删除源分支
+        if: steps.pr.outputs.found == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+          pr="$PR_NUMBER"
+          info=$(gh pr view "$pr" --repo "$GITHUB_REPOSITORY" \
+            --json state,isDraft,mergeable --jq '[.state, .isDraft, .mergeable] | @tsv')
+          IFS=$'\t' read -r state draft mergeable <<< "$info"
+          if [ "$state" != OPEN ] || [ "$draft" = true ]; then
+            echo "PR #$pr 已关闭或为草稿，跳过"
+            exit 0
+          fi
+          if [ "$mergeable" = CONFLICTING ]; then
+            echo "::error::PR #$pr 有冲突，未自动合并"
+            exit 1
+          fi
+
+          files=$(gh pr view "$pr" --repo "$GITHUB_REPOSITORY" --json files --jq '.files[].path')
+          outside=$(printf '%s\n' "$files" | awk 'NF && $0 !~ /^repos\//')
+          if [ -n "$outside" ]; then
+            echo "::error::PR #$pr 含 repos/** 之外的改动，拒绝自动合并："
+            printf '%s\n' "$outside"
+            exit 1
+          fi
+
+          gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --merge --delete-branch
+          echo "PR #$pr 已合并，源分支已删除"
