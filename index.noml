@@ -1,7 +1,7 @@
 ; 由 sync build-index 自动生成，请勿手动修改。
 ; 重新生成：no build sync && dist/sync build-index
 {
-  generated-at: '2026-12-15T08:42:11.000Z'
+  generated-at: '2026-12-15T10:00:59.000Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
@@ -364,9 +364,9 @@
     },
     {
       name: 'noui'
-      tag: 'v0.1.14'
+      tag: 'v0.1.15'
       repo: 'github.com/lizongying/noui'
-      version: 'v0.1.14'
+      version: 'v0.1.15'
       description: 'GPUI 精神内核的 Nolang 实现 —— 可运行纵切面'
       keywords: [
         'nolang',

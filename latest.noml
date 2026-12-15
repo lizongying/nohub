@@ -23,6 +23,6 @@
   'nosync:v0.1.65@github.com/lizongying/notools',
   'notools:v0.1.65@github.com/lizongying/notools',
   'nouv:v0.1.65@github.com/lizongying/notools',
-  'noui:v0.1.14@github.com/lizongying/noui',
+  'noui:v0.1.15@github.com/lizongying/noui',
   'noview:v0.1.7@github.com/lizongying/noview',
 ]

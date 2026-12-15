@@ -181,31 +181,6 @@
     skipped: []
     warnings: []
   }
-  'github.com/lizongying/noui': {
-    last-sync-at: '2026-12-15T02:44:44.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.1.14'
-    commit: '46ae3efb3625d2b38e6b6b1c754f567c17bb066a'
-    branch: 'main'
-    versions: [
-      'v0.1.5',
-      'v0.1.6',
-      'v0.1.7',
-      'v0.1.8',
-      'v0.1.9',
-      'v0.1.10',
-      'v0.1.11',
-      'v0.1.12',
-      'v0.1.13',
-      'v0.1.14',
-    ]
-    packages: [
-      'noui',
-    ]
-    skipped: []
-    warnings: []
-  }
   'github.com/lizongying/nossh': {
     last-sync-at: '2026-12-15T03:12:18.000Z'
     last-sync-status: 'ok'
@@ -457,6 +432,31 @@
       'notools',
       'nouv',
       'nosync',
+    ]
+    skipped: []
+    warnings: []
+  }
+  'github.com/lizongying/noui': {
+    last-sync-at: '2026-12-15T10:00:58.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.15'
+    commit: '6aea0b67037ad5b0d1da1673c1af39ae07d55006'
+    branch: 'main'
+    versions: [
+      'v0.1.6',
+      'v0.1.7',
+      'v0.1.8',
+      'v0.1.9',
+      'v0.1.10',
+      'v0.1.11',
+      'v0.1.12',
+      'v0.1.13',
+      'v0.1.14',
+      'v0.1.15',
+    ]
+    packages: [
+      'noui',
     ]
     skipped: []
     warnings: []
