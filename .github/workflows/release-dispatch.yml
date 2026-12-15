@@ -17,6 +17,19 @@ name: release dispatch (repos)
 on:
   repository_dispatch:
     types: [release-published]
+  # 手动补跑/测试入口（需要仓库写权限；与 dispatch 走同一套逻辑）
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: '仓库名（如 noterm）'
+        required: true
+      tag:
+        description: 'release tag（如 v0.3.6）'
+        required: true
+      host:
+        description: 'host（默认 github.com）'
+        required: false
+        default: 'github.com'
 
 permissions:
   contents: write
@@ -38,9 +51,9 @@ jobs:
         id: update
         shell: bash
         env:
-          REPO: ${{ github.event.client_payload.repo }}
-          TAG: ${{ github.event.client_payload.tag }}
-          HOST: ${{ github.event.client_payload.host }}
+          REPO: ${{ github.event.client_payload.repo || inputs.repo }}
+          TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+          HOST: ${{ github.event.client_payload.host || inputs.host }}
           OWNER: ${{ github.repository_owner }}
           UPSTREAM: lizongying/nohub
           GH_TOKEN: ${{ github.token }}
@@ -135,8 +148,8 @@ jobs:
           GH_TOKEN: ${{ secrets.NOHUB_TOKEN }}
           UPSTREAM: lizongying/nohub
           BRANCH: ${{ steps.update.outputs.branch }}
-          REPO: ${{ github.event.client_payload.repo }}
-          TAG: ${{ github.event.client_payload.tag }}
+          REPO: ${{ github.event.client_payload.repo || inputs.repo }}
+          TAG: ${{ github.event.client_payload.tag || inputs.tag }}
         run: |
           set -euo pipefail
           if [ -z "${GH_TOKEN:-}" ]; then
