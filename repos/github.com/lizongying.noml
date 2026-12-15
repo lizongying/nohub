@@ -6,7 +6,7 @@
   'nolang',
   'notools',; v0.1.65
   'nohub',
-  'noui',
+  'noui',; v0.1.15
   'noedit',
   'nossh',
   'noview',
