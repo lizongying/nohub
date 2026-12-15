@@ -174,8 +174,10 @@ jobs:
         env:
           FORCE: ${{ inputs.force && '--force' || '' }}
           # 手动下拉选了具体仓库时优先用 selections；否则用「计算同步范围」的结果。
-          # 两者都为空即全量。
-          MANUAL_REPO: ${{ inputs.repo == '全量' && '' || inputs.repo }}
+          # 两者都为空即全量。「全量」的归一必须在 shell 里做：GitHub 表达式
+          # `x == '全量' && '' || x` 里空串是 falsy，`|| x` 会把它又变回「全量」
+          # （2026-12-15：auto-merge 触发的 workflow_dispatch 同步因此 0 匹配失败）。
+          MANUAL_REPO: ${{ inputs.repo }}
           SCOPED_REPOS: ${{ steps.scope.outputs.repos }}
         # 调用 build-nolang 产出的二进制（dist/sync-linux-amd64，未带版本后缀），
         # 与 build.yml 发布的资产区分：这里只为当前工作流构建运行，不发布。
@@ -196,6 +198,7 @@ jobs:
         # 逐仓库合并写回，所以其余仓库快照原样保留。
         run: |
           set -o pipefail
+          if [ "$MANUAL_REPO" = '全量' ]; then MANUAL_REPO=''; fi
           REPORT="$RUNNER_TEMP/sync-report.txt"
           : > "$REPORT"
           if [ -n "$MANUAL_REPO" ]; then
@@ -229,10 +232,11 @@ jobs:
       - name: 诊断（失败/取消时 strace 复跑目标仓库）
         if: failure() || cancelled()
         env:
-          MANUAL_REPO: ${{ inputs.repo == '全量' && '' || inputs.repo }}
+          MANUAL_REPO: ${{ inputs.repo }}
           SCOPED_TARGET: ${{ steps.scope.outputs.target }}
         run: |
           set +e
+          if [ "$MANUAL_REPO" = '全量' ]; then MANUAL_REPO=''; fi
           command -v strace >/dev/null 2>&1 || { echo 'strace 不可用，跳过诊断'; exit 0; }
           TARGET="$MANUAL_REPO"
           [ -n "$TARGET" ] || TARGET="$SCOPED_TARGET"
