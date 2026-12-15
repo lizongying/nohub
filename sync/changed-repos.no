@@ -2,11 +2,13 @@
 ;
 ; 比较 before / after 两个 revision 的 repos/**.noml，求出本次需要同步的仓库：
 ;   - 新增：after 有、before 没有
-;   - 修改：两边都有，但条目文本变了（branch / workspace / status 等）
+;   - 修改：两边都有，但条目文本变了（branch / workspace / status / 行尾版本注释等）
+; 行尾注释（如 'noterm',; v0.1.2）属于该条目，改动后只同步这一行对应的仓库；
+; 独立成行的注释（如 ; 补跑说明）不挂任何条目，改动后仍按空范围退回全量。
 ; 输出约定（与旧 Node 版一致）：
 ;   stdout 一行、空格分隔的 host/owner/repo；空输出表示全量同步：
 ;     - 有仓库被删除（需要 prune 清理旧快照）
-;     - 没有新增/修改（纯注释变更，保留「改注释补跑」的用法）
+;     - 没有新增/修改（独立注释变更，保留「改注释补跑」的用法）
 ;     - before/after 无效或 git 操作失败（安全降级为全量）
 ;   stderr 写人类可读的原因。
 
@@ -92,10 +94,27 @@ brace-delta = (line str) (d i64) {
     d = line.count('{') - line.count('}')
 }
 
+; 取一行里 ; 之前的代码部分（用于括号深度与结构判定）
+line-code = (line str) (code str) {
+    c = line.index(';')
+    {
+        c >= 0 -> code = line.slice(0, c)
+        -> code = line
+    }
+}
+
 ; 从条目文本提取仓库名：字符串元素或带 name 的对象元素
+; 先去掉行尾注释，否则 'noterm',; v0.1.2 不再以引号结尾，名字会被漏掉
 extract-name = (item str) (name str) {
     name = ''
     t = item.trim()
+    c = t.index(';')
+    {
+        c >= 0 -> t = t.slice(0, c).trim()
+    }
+    {
+        t.ends-with(',') -> t = t.slice(0, sub-i(t.len-bytes(), 1)).trim()
+    }
     {
         t.starts-with('\'') && t.ends-with('\''): {
             t.len-bytes() > 2 -> name = t.slice(1, sub-i(t.len-bytes(), 1))
@@ -151,19 +170,19 @@ strip-comments = (text str) (out str) {
 
 ; 解析一份 repos/<host>/<owner>.noml，返回该作者的条目
 parse-repos-text = (text str, host str, owner str) (out []repo-item) {
-    clean = strip-comments(text)
-
-    ; 按括号深度把多行对象合成单条
+    ; 结构判定用去掉注释的代码部分；条目文本保留行尾注释，
+    ; 这样 'noterm',; v0.1.1 → 'noterm',; v0.1.2 会被识别为该仓库被修改
     parsed []repo-item
     buf = ''
     depth = 0
-    lines = clean.lines()
+    lines = text.lines()
     li <- [0..lines.len()): {
-        line = arr-str(lines, li).trim()
+        raw = arr-str(lines, li).trim()
+        line = line-code(raw).trim()
         line.len-bytes() == 0 -> continue
         {
             buf.len-bytes() > 0 -> {
-                buf = buf - ' ' - line
+                buf = buf - ' ' - raw
                 depth = depth + brace-delta(line)
                 {
                     depth <= 0 -> {
@@ -177,7 +196,7 @@ parse-repos-text = (text str, host str, owner str) (out []repo-item) {
         }
         {
             line.starts-with('{') -> {
-                buf = line
+                buf = raw
                 depth = brace-delta(line)
                 {
                     depth <= 0 -> {
@@ -189,7 +208,7 @@ parse-repos-text = (text str, host str, owner str) (out []repo-item) {
                 continue
             }
         }
-        parsed.push(repo-item{key: '', body: normalize-entry(line)})
+        parsed.push(repo-item{key: '', body: normalize-entry(raw)})
     }
     {
         buf.len-bytes() > 0 -> parsed.push(repo-item{key: '', body: normalize-entry(buf)})

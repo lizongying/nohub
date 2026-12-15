@@ -120,8 +120,9 @@ jobs:
       #     只跑新增/修改的仓库；手动选了单个仓库时尊重下拉选择。
       # 判定依据：reusable workflow 的 github context 属于 caller，这里用
       # github.event_name 区分；context 拿不到时一律全量，安全降级。
-      # 空列表（纯注释变更 / 删除仓库 / 解析失败）一律退回全量：
-      # 前者保留「改注释补跑」的用法，后者要靠 prune 清理旧快照。
+      # 条目行尾的版本注释（'noterm',; v0.1.2）算该仓库变更，只同步这一行；
+      # 独立注释行的变更仍得到空列表并退回全量（保留「改注释补跑」用法）；
+      # 删除仓库 / 解析失败也退回全量，前者要靠 prune 清理旧快照。
       # 实现在 Nolang 版 sync 的 changed-repos 子命令（sync/core.no，构建产物已就绪）。
       # 输出 repos（空格分隔的 host/owner/repo，空=全量）与 target（诊断用单个）。
       - name: 计算同步范围

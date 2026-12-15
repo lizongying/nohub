@@ -61,14 +61,24 @@ s3 = make-scope(b3, a3)
 check(s3.full == true, 'deleted: full=true')
 check(s3.deleted.len() == 2, 'deleted: count')
 
-; 纯注释变更 → 全量
+; 独立成行的注释变更 → 全量（保留「改注释补跑」用法）
 b4 []changed-repos.repo-item
 b4.push(file-it(FILE, '[\n  ; 旧注释\n  \'nolang\',\n]\n'))
 a4 []changed-repos.repo-item
 a4.push(file-it(FILE, '[\n  ; 新注释\n  \'nolang\',\n]\n'))
 s4 = make-scope(b4, a4)
-check(s4.full == true, 'comment-only: full=true')
-check(s4.repos.len() == 0, 'comment-only: no repos')
+check(s4.full == true, 'line-comment-only: full=true')
+check(s4.repos.len() == 0, 'line-comment-only: no repos')
+
+; 行尾版本注释变更 → 只同步该行仓库
+b4b []changed-repos.repo-item
+b4b.push(file-it(FILE, '[\n  \'nolang\',\n  \'noterm\',; v0.3.4\n]\n'))
+a4b []changed-repos.repo-item
+a4b.push(file-it(FILE, '[\n  \'nolang\',\n  \'noterm\',; v0.3.5\n]\n'))
+s4b = make-scope(b4b, a4b)
+check(s4b.full == false, 'version-annotation: full=false')
+check(s4b.repos.len() == 1, 'version-annotation: repo count')
+check(changed-repos.arr-str(s4b.repos, 0) == 'github.com/lizongying/noterm', 'version-annotation: repo key')
 
 ; 跨作者文件
 bf5 []changed-repos.repo-item

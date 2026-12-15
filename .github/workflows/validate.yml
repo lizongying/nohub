@@ -11,6 +11,7 @@ name: validate
 # VALIDATE_TAG 对应的预编译 linux/amd64 二进制（含 SHA256 校验），不在这里从头构建。
 # 用 pull_request_target 是为了让 workflow 定义始终取自 main（默认分支），
 # 避免 PR head 改写校验逻辑；只解出 head 的 repos/** 数据，不执行 head 代码。
+# 带 [version-bot] 标记的机器人 PR（版本注释自动更新）按 lizongying owner 校验。
 
 on:
   pull_request_target:
@@ -127,14 +128,24 @@ jobs:
 
       - name: 运行准入校验
         env:
-          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_AUTHOR_LOGIN: ${{ github.event.pull_request.user.login }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
           CHANGED_FILES: ${{ steps.changed.outputs.files }}
           VALIDATE_BIN: ${{ steps.validator.outputs.bin }}
           NOHUB_VALIDATE_FIXTURE: ${{ steps.prefetch.outputs.fixture }}
         run: |
           set -e
+          author="$PR_AUTHOR_LOGIN"
+          # 版本注释自动 PR 由 GITHUB_TOKEN 创建，作者是 github-actions[bot]。
+          # 只放行带 [version-bot] 标记的机器人 PR，并按 lizongying 校验 owner。
+          if [ "$author" = 'github-actions[bot]' ]; then
+            case "$PR_TITLE" in
+              *'[version-bot]'*) author='lizongying' ;;
+              *) echo '::error::机器人 PR 缺少 [version-bot] 标记，拒绝校验'; exit 1 ;;
+            esac
+          fi
           if [ -z "$CHANGED_FILES" ]; then
             echo "没有需要校验的作者记录文件"
             exit 0
           fi
-          "$VALIDATE_BIN" "$PR_AUTHOR" "$CHANGED_FILES" "$GITHUB_WORKSPACE"
+          "$VALIDATE_BIN" "$author" "$CHANGED_FILES" "$GITHUB_WORKSPACE"

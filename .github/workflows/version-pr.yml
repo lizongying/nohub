@@ -1,0 +1,144 @@
+name: version-pr
+
+# 上游仓库发布新版本后，自动向 repos 分支提 PR 更新对应条目的版本注释：
+#   'noterm',; v0.3.5
+# 只改注释行，不动仓库清单本身；changed-repos 会把行尾注释变更识别为该仓库变更，
+# 因此 validate 通过后 auto-merge 合并，再按变动行只同步对应仓库。
+#
+# 采用 nohub 侧定时轮询而不是各上游仓库 dispatch：不需要跨仓库 token secret。
+# 代价是最多一个轮询周期的延迟（默认 15 分钟），也支持手动触发指定仓库。
+# 机器人建的 PR 带 [version-bot] 标记，validate.yml 只对该标记放行 bot 作者。
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: '只处理某个仓库名（如 noterm），留空则全部'
+        required: false
+        type: string
+  push:
+    branches: [main]
+    paths: ['.github/workflows/version-pr.yml']
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: version-pr
+  cancel-in-progress: false
+
+jobs:
+  version-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取 repos 种子
+        uses: actions/checkout@v7
+        with:
+          ref: repos
+
+      - name: 比对最新 release 与版本注释
+        id: diff
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ONLY_REPO: ${{ inputs.repo }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+
+          path = 'repos/github.com/lizongying.noml'
+          all_repos = [
+              'nolang', 'notools', 'nohub', 'noui', 'noedit',
+              'nossh', 'noview', 'nodb', 'nocalc', 'noterm',
+          ]
+          only = os.environ.get('ONLY_REPO', '').strip()
+          if only.startswith('github.com/lizongying/'):
+              only = only[len('github.com/lizongying/'):]
+          targets = [r for r in all_repos if r == only] if only else all_repos
+
+          def latest_tag(repo):
+              endpoints = (
+                  ('repos/lizongying/' + repo + '/releases/latest', '.tag_name'),
+                  ('repos/lizongying/' + repo + '/tags', '.[0].name'),
+              )
+              for endpoint, jq in endpoints:
+                  p = subprocess.run(
+                      ['gh', 'api', endpoint, '--jq', jq],
+                      capture_output=True, text=True,
+                  )
+                  if p.returncode == 0:
+                      tags = p.stdout.strip().splitlines()
+                      if tags and tags[0]:
+                          return tags[0].strip()
+              return None
+
+          with open(path, encoding='utf-8') as fh:
+              lines = fh.read().splitlines(keepends=True)
+
+          changes = []
+          for repo in targets:
+              tag = latest_tag(repo)
+              if not tag:
+                  print(repo + ': 没有 release/tag，跳过')
+                  continue
+              pattern = re.compile(
+                  r"^(\s*['\"]?" + re.escape(repo) + r"['\"]?,)(\s*;.*)?$"
+              )
+              found = False
+              for i, line in enumerate(lines):
+                  body = line.rstrip('\n')
+                  if not pattern.match(body):
+                      continue
+                  found = True
+                  new = pattern.match(body).group(1) + '; ' + tag
+                  if new != body:
+                      lines[i] = new + ('\n' if line.endswith('\n') else '')
+                      changes.append(repo + ': ' + tag)
+                  break
+              if not found:
+                  print(repo + ': 在 ' + path + ' 没找到条目行，跳过')
+
+          if changes:
+              with open(path, 'w', encoding='utf-8') as fh:
+                  fh.write(''.join(lines))
+
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as fh:
+              fh.write('changed=' + str(len(changes)) + '\n')
+              fh.write('summary=' + json.dumps(changes, ensure_ascii=False) + '\n')
+          PY
+
+      - name: 建分支并提 PR
+        if: steps.diff.outputs.changed != '0'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUMMARY: ${{ steps.diff.outputs.summary }}
+          BRANCH: chore/version-${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          open_pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --base repos --state open \
+            --search '[version-bot]' --json number --jq '.[0].number')
+          if [ -n "$open_pr" ]; then
+            echo "已有未合并的版本注释 PR #$open_pr，跳过"
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$BRANCH"
+          git add repos/github.com/lizongying.noml
+          git commit -m 'chore(repos): 更新版本注释 [version-bot]'
+          git push origin "$BRANCH"
+
+          detail=$(python3 -c 'import json,os; print("\n".join("- " + x for x in json.loads(os.environ["SUMMARY"])))')
+          body=$(printf '上游 release 版本变化，自动更新种子里的版本注释：\n\n%s\n\n只改对应行的注释；合并后按变动行同步仓库。\n' "$detail")
+          gh pr create --repo "$GITHUB_REPOSITORY" --base repos --head "$BRANCH" \
+            --title 'chore(repos): 更新版本注释 [version-bot]' --body "$body"

@@ -2292,6 +2292,8 @@ probe = () (x i64) {
 }
 
 ; === changed-repos（同步范围计算，由 Nolang 实现）===
+; 行尾注释属于条目本身（'noterm',; v0.1.2），改动只同步该仓库；
+; 独立注释行不挂条目，改动仍退回全量同步。
 cr-repo-item {
     key str
     body str
@@ -2370,10 +2372,27 @@ cr-brace-delta = (line str) (d i64) {
     d = line.count('{') - line.count('}')
 }
 
+; 取一行里 ; 之前的代码部分（用于括号深度与结构判定）
+cr-line-code = (line str) (code str) {
+    c = line.index(';')
+    {
+        c >= 0 -> code = line.slice(0, c)
+        -> code = line
+    }
+}
+
 ; 从条目文本提取仓库名：字符串元素或带 name 的对象元素
+; 先去掉行尾注释，否则 'noterm',; v0.1.2 不再以引号结尾，名字会被漏掉
 cr-extract-name = (item str) (name str) {
     name = ''
     t = item.trim()
+    c = t.index(';')
+    {
+        c >= 0 -> t = t.slice(0, c).trim()
+    }
+    {
+        t.ends-with(',') -> t = t.slice(0, cr-sub-i(t.len-bytes(), 1)).trim()
+    }
     {
         t.starts-with('\'') && t.ends-with('\''): {
             t.len-bytes() > 2 -> name = t.slice(1, cr-sub-i(t.len-bytes(), 1))
@@ -2429,19 +2448,19 @@ cr-strip-comments = (text str) (out str) {
 
 ; 解析一份 repos/<host>/<owner>.noml，返回该作者的条目
 cr-parse-repos-text = (text str, host str, owner str) (out []cr-repo-item) {
-    clean = cr-strip-comments(text)
-
-    ; 按括号深度把多行对象合成单条
+    ; 结构判定用去掉注释的代码部分；条目文本保留行尾注释，
+    ; 这样 'noterm',; v0.1.1 → 'noterm',; v0.1.2 会被识别为该仓库被修改
     parsed []cr-repo-item
     buf = ''
     depth = 0
-    lines = clean.lines()
+    lines = text.lines()
     li <- [0..lines.len()): {
-        line = cr-arr-str(lines, li).trim()
+        raw = cr-arr-str(lines, li).trim()
+        line = cr-line-code(raw).trim()
         line.len-bytes() == 0 -> continue
         {
             buf.len-bytes() > 0 -> {
-                buf = buf - ' ' - line
+                buf = buf - ' ' - raw
                 depth = depth + cr-brace-delta(line)
                 {
                     depth <= 0 -> {
@@ -2455,7 +2474,7 @@ cr-parse-repos-text = (text str, host str, owner str) (out []cr-repo-item) {
         }
         {
             line.starts-with('{') -> {
-                buf = line
+                buf = raw
                 depth = cr-brace-delta(line)
                 {
                     depth <= 0 -> {
@@ -2467,7 +2486,7 @@ cr-parse-repos-text = (text str, host str, owner str) (out []cr-repo-item) {
                 continue
             }
         }
-        parsed.push(cr-repo-item{key: '', body: cr-normalize-entry(line)})
+        parsed.push(cr-repo-item{key: '', body: cr-normalize-entry(raw)})
     }
     {
         buf.len-bytes() > 0 -> parsed.push(cr-repo-item{key: '', body: cr-normalize-entry(buf)})
