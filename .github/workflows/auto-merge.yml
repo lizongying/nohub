@@ -85,3 +85,10 @@ jobs:
 
           gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --merge --delete-branch
           echo "PR #$pr 已合并，源分支已删除"
+
+          # GITHUB_TOKEN 产生的 push 不会创建新的 workflow run，
+          # 因此 repos 分支的 sync-repos.yml 不会因这次合并被触发。
+          # workflow_dispatch 是该限制的唯一例外，显式触发 main 上的 sync.yml 补跑；
+          # sync.yml 会按 origin/repos 最近一次提交收敛同步范围。
+          gh workflow run sync.yml --repo "$GITHUB_REPOSITORY" --ref main
+          echo "已触发 sync.yml 补跑本次种子变更"
