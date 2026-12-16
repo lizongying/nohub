@@ -1,0 +1,14 @@
+{
+  version: 'v0.1.1'
+  commit: 'f7d4360af04f9e794dcf4bd214b8d52d1f0705e3'
+  versions: [
+    {
+      version: 'v0.1.0'
+      commit: 'cf2c7f87b8dcc162d72e8f36f9133ce0bb9cee5c'
+    },
+    {
+      version: 'v0.1.1'
+      commit: 'f7d4360af04f9e794dcf4bd214b8d52d1f0705e3'
+    },
+  ]
+}

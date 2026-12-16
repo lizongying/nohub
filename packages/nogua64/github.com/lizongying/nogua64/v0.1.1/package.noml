@@ -1,0 +1,42 @@
+; category (optional, lowercase), one of:
+;   books
+;   business
+;   developer tools
+;   education
+;   entertainment
+;   finance
+;   food & drink
+;   graphics & design
+;   health & fitness
+;   lifestyle
+;   magazines & newspapers
+;   medical
+;   music
+;   navigation
+;   news
+;   photo & video
+;   productivity
+;   reference
+;   safari extensions
+;   shopping
+;   social networking
+;   sports
+;   travel
+;   utilities
+;   weather
+{
+  name: 'nogua64'
+  description: '六十四卦编码（gua64）：把任意字节流编码为卦象文本，支持解码与校验'
+  category: 'utilities'
+  keywords: ['gua64', 'encode', 'decode', 'base64', '卦']
+  author: '李宗英'
+  email: 'lizongying@msn.com'
+  organization: ''
+  repository: 'https://github.com/lizongying/nogua64'
+  homepage: 'https://github.com/lizongying/go-gua64'
+  license: 'MIT'
+  dependencies: []
+  compiler: {
+    version: 'latest'
+  }
+}

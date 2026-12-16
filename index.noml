@@ -1,7 +1,7 @@
 ; 由 sync build-index 自动生成，请勿手动修改。
 ; 重新生成：no build sync && dist/sync build-index
 {
-  generated-at: '2026-12-16T09:40:17.000Z'
+  generated-at: '2026-12-16T12:30:41.000Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
@@ -153,6 +153,26 @@
       author: '李宗英'
       email: 'lizongying@msn.com'
       repository: 'git@github.com:lizongying/notools.git'
+      publish: true
+    },
+    {
+      name: 'nogua64'
+      tag: 'v0.1.1'
+      repo: 'github.com/lizongying/nogua64'
+      version: 'v0.1.1'
+      description: '六十四卦编码（gua64）：把任意字节流编码为卦象文本，支持解码与校验'
+      keywords: [
+        'gua64',
+        'encode',
+        'decode',
+        'base64',
+        '卦',
+      ]
+      category: 'utilities'
+      license: 'MIT'
+      author: '李宗英'
+      email: 'lizongying@msn.com'
+      repository: 'https://github.com/lizongying/nogua64'
       publish: true
     },
     {

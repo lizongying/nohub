@@ -437,4 +437,21 @@
       'v0.1.0: 所有包都未通过校验，跳过该版本',
     ]
   }
+  'github.com/lizongying/nogua64': {
+    last-sync-at: '2026-12-16T12:30:40.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.1'
+    commit: 'f7d4360af04f9e794dcf4bd214b8d52d1f0705e3'
+    branch: 'main'
+    versions: [
+      'v0.1.0',
+      'v0.1.1',
+    ]
+    packages: [
+      'nogua64',
+    ]
+    skipped: []
+    warnings: []
+  }
 }
