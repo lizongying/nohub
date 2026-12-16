@@ -118,15 +118,29 @@ jobs:
                   lines[i] = new + ('\n' if line.endswith('\n') else '')
                   changed = True
               break
+          action = 'unchanged'
           if not found:
-              print(f"未在 {path} 中找到仓库条目 {repo}", file=sys.stderr)
-              sys.exit(2)
-          if changed:
+              # 全新仓库尚未收录进种子：在列表收尾 ] 之前追加一条带版本注释的条目，
+              # 后续由 validate 校验仓库存在性与 workspace.noml 后合并。
+              end = None
+              for j in range(len(lines) - 1, -1, -1):
+                  if lines[j].strip() == ']':
+                      end = j
+                      break
+              if end is None:
+                  print(f"{path} 格式异常：找不到列表结尾 ]", file=sys.stderr)
+                  sys.exit(2)
+              entry = f"  '{repo}',; {tag}\n"
+              if lines[end - 1:] and lines[end - 1].strip() and not lines[end - 1].rstrip().endswith(','):
+                  lines[end - 1] = lines[end - 1].rstrip('\n') + ',\n'
+              lines.insert(end, entry)
+              action = 'added'
+          elif changed:
+              action = 'updated'
+          if action != 'unchanged':
               with open(path, 'w', encoding='utf-8') as fh:
                   fh.write(''.join(lines))
-              print('updated')
-          else:
-              print('unchanged')
+          print(action)
           PY
           ) || { echo "::error::更新版本注释失败"; exit 1; }
 
@@ -139,10 +153,19 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add "$file"
-          git commit -m "chore(repos): ${REPO} ${TAG}"
+          if [ "$result" = 'added' ]; then
+            git commit -m "chore(repos): 收录 ${REPO} ${TAG}"
+          else
+            git commit -m "chore(repos): ${REPO} ${TAG}"
+          fi
           git push --force origin "HEAD:refs/heads/${branch}"
           echo "branch=${branch}" >> "$GITHUB_OUTPUT"
-          echo "已推送分支 ${branch}（${file} -> ${TAG}）"
+          echo "action=${result}" >> "$GITHUB_OUTPUT"
+          if [ "$result" = 'added' ]; then
+            echo "已推送分支 ${branch}（${file} 新增 ${REPO} -> ${TAG}）"
+          else
+            echo "已推送分支 ${branch}（${file} -> ${TAG}）"
+          fi
 
       - name: 向 nohub 提 PR
         if: steps.update.outputs.skip != 'true'
@@ -153,6 +176,7 @@ jobs:
           BRANCH: ${{ steps.update.outputs.branch }}
           REPO: ${{ github.event.client_payload.repo || inputs.repo }}
           TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+          ACTION: ${{ steps.update.outputs.action }}
         run: |
           set -euo pipefail
           if [ -z "${GH_TOKEN:-}" ]; then
@@ -173,6 +197,13 @@ jobs:
             echo "PR #$existing 已存在，分支已更新，validate 会自动重跑"
             exit 0
           fi
+          if [ "${ACTION:-}" = 'added' ]; then
+            title="chore(repos): 收录 ${REPO} ${TAG}"
+            body="由 \`${GITHUB_REPOSITORY}\` 的 release 通知自动生成：在种子中新增全新仓库 \`${REPO}\`，版本注释为 \`${TAG}\`。"
+          else
+            title="chore(repos): ${REPO} ${TAG}"
+            body="由 \`${GITHUB_REPOSITORY}\` 的 release 通知自动生成：更新 \`${REPO}\` 的版本注释为 \`${TAG}\`。"
+          fi
           gh pr create --repo "$UPSTREAM" --base repos --head "$head_ref" \
-            --title "chore(repos): ${REPO} ${TAG}" \
-            --body "由 \`${GITHUB_REPOSITORY}\` 的 release 通知自动生成：更新 \`${REPO}\` 的版本注释为 \`${TAG}\`。"
+            --title "$title" \
+            --body "$body"
