@@ -1,11 +1,7 @@
 {
-  version: 'v0.4.70'
-  commit: 'abe7a82bcdc7df97d7e7eb57f6e418f661bb281a'
+  version: 'v0.4.71'
+  commit: '318e1b53687b19bba3eb9ed03bff837cc7394792'
   versions: [
-    {
-      version: 'v0.4.61'
-      commit: '04ecb20df69a4da3bc940725d5a4bb6b2e4d3e96'
-    },
     {
       version: 'v0.4.62'
       commit: 'f713038f0912ce2ce519510e04b8749f7d17ccf8'
@@ -41,6 +37,10 @@
     {
       version: 'v0.4.70'
       commit: 'abe7a82bcdc7df97d7e7eb57f6e418f661bb281a'
+    },
+    {
+      version: 'v0.4.71'
+      commit: '318e1b53687b19bba3eb9ed03bff837cc7394792'
     },
   ]
 }

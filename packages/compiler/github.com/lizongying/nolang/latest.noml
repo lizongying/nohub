@@ -1,6 +1,6 @@
 {
-  version: 'v0.4.70'
-  commit: 'abe7a82bcdc7df97d7e7eb57f6e418f661bb281a'
+  version: 'v0.4.71'
+  commit: '318e1b53687b19bba3eb9ed03bff837cc7394792'
   versions: [
     {
       version: 'v0.4.65'
@@ -25,6 +25,10 @@
     {
       version: 'v0.4.70'
       commit: 'abe7a82bcdc7df97d7e7eb57f6e418f661bb281a'
+    },
+    {
+      version: 'v0.4.71'
+      commit: '318e1b53687b19bba3eb9ed03bff837cc7394792'
     },
   ]
 }

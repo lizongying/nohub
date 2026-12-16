@@ -160,60 +160,6 @@
     skipped: []
     warnings: []
   }
-  'github.com/lizongying/nolang': {
-    last-sync-at: '2026-12-15T15:52:04.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.4.70'
-    commit: 'abe7a82bcdc7df97d7e7eb57f6e418f661bb281a'
-    branch: 'main'
-    versions: [
-      'v0.4.61',
-      'v0.4.62',
-      'v0.4.63',
-      'v0.4.64',
-      'v0.4.65',
-      'v0.4.66',
-      'v0.4.67',
-      'v0.4.68',
-      'v0.4.69',
-      'v0.4.70',
-    ]
-    packages: [
-      'compiler',
-      'glossary',
-      'mysql-driver',
-      'sqlite-driver',
-      'test',
-    ]
-    skipped: [
-      {
-        version: 'v0.4.70'
-        key: 'fib'
-        path: '/bench/fib'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.70'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.70'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.70'
-        key: 'tests'
-        path: '/tests'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-    ]
-    warnings: []
-  }
   'github.com/lizongying/nossh': {
     last-sync-at: '2026-12-15T15:52:04.000Z'
     last-sync-status: 'ok'
@@ -436,5 +382,59 @@
       'v0.1.0/norust: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
       'v0.1.0: 所有包都未通过校验，跳过该版本',
     ]
+  }
+  'github.com/lizongying/nolang': {
+    last-sync-at: '2026-12-16T05:18:36.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.4.71'
+    commit: '318e1b53687b19bba3eb9ed03bff837cc7394792'
+    branch: 'main'
+    versions: [
+      'v0.4.62',
+      'v0.4.63',
+      'v0.4.64',
+      'v0.4.65',
+      'v0.4.66',
+      'v0.4.67',
+      'v0.4.68',
+      'v0.4.69',
+      'v0.4.70',
+      'v0.4.71',
+    ]
+    packages: [
+      'compiler',
+      'glossary',
+      'mysql-driver',
+      'sqlite-driver',
+      'test',
+    ]
+    skipped: [
+      {
+        version: 'v0.4.71'
+        key: 'fib'
+        path: '/bench/fib'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.71'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.71'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.71'
+        key: 'tests'
+        path: '/tests'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+    ]
+    warnings: []
   }
 }
