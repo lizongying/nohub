@@ -1,7 +1,7 @@
 {
-  name: 'mysql-driver'
-  description: 'MySQL driver for Nolang (pure Nolang, no libmysqlclient)'
-  keywords: ['nolang', 'mysql', 'protocol', 'pure']
+  name: 'test'
+  description: 'Lightweight assertions and a test runner for Nolang projects'
+  keywords: ['nolang', 'testing', 'assertions', 'test-runner', 'unit-testing']
   author: 'lizongying'
   email: 'lizongying@msn.com'
   organization: 'nolang'
@@ -10,8 +10,8 @@
   license: 'Apache-2.0'
   dependencies: []
   compiler: {
-    version: 'v0.1.0'
+    version: 'v0.4.70'
   }
   ignore: []
-  category: ''
+  category: 'developer tools'
 }
