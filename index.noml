@@ -1,15 +1,15 @@
 ; 由 sync build-index 自动生成，请勿手动修改。
 ; 重新生成：no build sync && dist/sync build-index
 {
-  generated-at: '2026-12-17T01:58:19.000Z'
+  generated-at: '2026-12-17T02:44:33.000Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
       name: 'compiler'
-      tag: 'v0.4.75'
+      tag: 'v0.4.76'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.75'
-      synced-at: ''
+      version: 'v0.4.76'
+      synced-at: '2026-12-17T02:44:32.000Z'
       description: 'Nolang 自举编译器（noc）：用 Nolang 写的 Nolang 编译器'
       keywords: [
         'nolang',
@@ -26,10 +26,10 @@
     },
     {
       name: 'glossary'
-      tag: 'v0.4.75'
+      tag: 'v0.4.76'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.75'
-      synced-at: ''
+      version: 'v0.4.76'
+      synced-at: '2026-12-17T02:44:32.000Z'
       description: 'Nolang 词条化知识库：类型、注解、关键字、语法构造、std 模块与陷阱的 CLI + MCP 检索前端'
       keywords: [
         'nolang',
@@ -46,10 +46,10 @@
     },
     {
       name: 'mysql-driver'
-      tag: 'v0.4.75'
+      tag: 'v0.4.76'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.75'
-      synced-at: ''
+      version: 'v0.4.76'
+      synced-at: '2026-12-17T02:44:32.000Z'
       description: 'MySQL driver for Nolang (pure Nolang, no libmysqlclient)'
       keywords: [
         'nolang',
@@ -467,10 +467,10 @@
     },
     {
       name: 'sqlite-driver'
-      tag: 'v0.4.75'
+      tag: 'v0.4.76'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.75'
-      synced-at: ''
+      version: 'v0.4.76'
+      synced-at: '2026-12-17T02:44:32.000Z'
       description: 'SQLite driver for Nolang using FFI'
       keywords: [
         'nolang',
@@ -501,10 +501,10 @@
     },
     {
       name: 'test'
-      tag: 'v0.4.75'
+      tag: 'v0.4.76'
       repo: 'github.com/lizongying/nolang'
-      version: 'v0.4.75'
-      synced-at: ''
+      version: 'v0.4.76'
+      synced-at: '2026-12-17T02:44:32.000Z'
       description: 'Lightweight assertions and a test runner for Nolang projects'
       keywords: [
         'nolang',

@@ -1,11 +1,8 @@
 {
-  version: 'v0.4.75'
-  commit: 'bc4d99ccf5a1f75636c310c6ef9904275a8cd243'
+  version: 'v0.4.76'
+  commit: '726d2f3eddd6e694cffa802b03a05561ea2ff045'
+  synced-at: '2026-12-17T02:44:32.000Z'
   versions: [
-    {
-      version: 'v0.4.66'
-      commit: '5334f6ad437497c88dbbcf590ef2b0d41282b19b'
-    },
     {
       version: 'v0.4.67'
       commit: 'a738db59050e9f5a72f33b733801e94e0654b9aa'
@@ -41,6 +38,10 @@
     {
       version: 'v0.4.75'
       commit: 'bc4d99ccf5a1f75636c310c6ef9904275a8cd243'
+    },
+    {
+      version: 'v0.4.76'
+      commit: '726d2f3eddd6e694cffa802b03a05561ea2ff045'
     },
   ]
 }
