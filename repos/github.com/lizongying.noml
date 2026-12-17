@@ -3,7 +3,7 @@
   ; 2026-12-02：noview 已合入种子但 PR merge 未触发同步，追加注释触发一次补跑。
   ; 2026-12-14：Settings → Actions → Policies 已放行 pull_request_target，validate 恢复正常。
   ; 2026-12-15：norust 经 PR #11 自动合并；GITHUB_TOKEN 的 push 不触发 workflow，追加注释补跑同步。
-  'nolang',; v0.4.76
+  'nolang',; v0.4.77
   'notools',; v0.1.67
   'nohub',
   'noui',; v0.1.15
