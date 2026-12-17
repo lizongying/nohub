@@ -177,41 +177,6 @@
     skipped: []
     warnings: []
   }
-  'github.com/lizongying/nossh': {
-    last-sync-at: '2026-12-17T01:58:12.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.2.7'
-    commit: '41d0f75e1fd67b43e6a6fcb1e02cfd37d99bc1c0'
-    branch: 'main'
-    versions: [
-      'v0.1.6',
-      'v0.1.7',
-      'v0.2.0',
-      'v0.2.1',
-      'v0.2.2',
-      'v0.2.3',
-      'v0.2.4',
-      'v0.2.5',
-      'v0.2.6',
-      'v0.2.7',
-    ]
-    packages: [
-      'nossh',
-    ]
-    skipped: [
-      {
-        version: 'v0.1.6'
-        key: 'nossh'
-        path: '/nossh'
-        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
-      },
-    ]
-    warnings: [
-      'v0.1.6/nossh: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
-      'v0.1.6: 所有包都未通过校验，跳过该版本',
-    ]
-  }
   'github.com/lizongying/nocalc': {
     last-sync-at: '2026-12-17T01:58:12.000Z'
     last-sync-status: 'ok'
@@ -452,6 +417,31 @@
         reason: 'publish = false，未发布，跳过同步'
       },
     ]
+    warnings: []
+  }
+  'github.com/lizongying/nossh': {
+    last-sync-at: '2026-12-17T09:43:03.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.2.8'
+    commit: '7abec9f09cab017d59d82b8618b8a4400c994b8a'
+    branch: 'main'
+    versions: [
+      'v0.1.7',
+      'v0.2.0',
+      'v0.2.1',
+      'v0.2.2',
+      'v0.2.3',
+      'v0.2.4',
+      'v0.2.5',
+      'v0.2.6',
+      'v0.2.7',
+      'v0.2.8',
+    ]
+    packages: [
+      'nossh',
+    ]
+    skipped: []
     warnings: []
   }
 }
