@@ -8,7 +8,7 @@
   'nohub',
   'noui',; v0.1.15
   'noedit',
-  'nossh',
+  'nossh',; v0.2.8
   'noview',
   'nodb',
   'nocalc',
