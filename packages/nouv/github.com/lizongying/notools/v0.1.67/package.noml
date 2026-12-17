@@ -1,7 +1,7 @@
 {
-  name: 'notools'
-  description: 'Unix utilities implemented in Nolang'
-  keywords: ['cli', 'utilities', 'ls', 'cat', 'rm', 'tree', 'mv', 'touch', 'echo']
+  name: 'nouv'
+  description: 'Pure Nolang implementation of uv (Python package and project manager)'
+  keywords: ['uv', 'python', 'package-manager', 'venv', 'pip', 'pyproject']
   author: 'lizongying'
   email: 'lizongying@msn.com'
   organization: 'nolang'
@@ -11,7 +11,7 @@
   mirrors: []
   dependencies: []
   compiler: {
-    version: 'v0.4.56'
+    version: 'v0.4.74'
     link-libs: []
   }
   output: '/dist'
