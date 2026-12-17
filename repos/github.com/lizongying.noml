@@ -4,7 +4,7 @@
   ; 2026-12-14：Settings → Actions → Policies 已放行 pull_request_target，validate 恢复正常。
   ; 2026-12-15：norust 经 PR #11 自动合并；GITHUB_TOKEN 的 push 不触发 workflow，追加注释补跑同步。
   'nolang',; v0.4.74
-  'notools',; v0.1.65
+  'notools',; v0.1.66
   'nohub',
   'noui',; v0.1.15
   'noedit',
