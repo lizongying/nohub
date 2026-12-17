@@ -128,8 +128,111 @@
     skipped: []
     warnings: []
   }
+  'github.com/lizongying/nogua64': {
+    last-sync-at: '2026-12-16T12:30:40.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.1'
+    commit: 'f7d4360af04f9e794dcf4bd214b8d52d1f0705e3'
+    branch: 'main'
+    versions: [
+      'v0.1.0',
+      'v0.1.1',
+    ]
+    packages: [
+      'nogua64',
+    ]
+    skipped: []
+    warnings: []
+  }
+  'github.com/lizongying/nolang': {
+    last-sync-at: '2026-12-17T00:22:23.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.4.75'
+    commit: 'bc4d99ccf5a1f75636c310c6ef9904275a8cd243'
+    branch: 'main'
+    versions: [
+      'v0.4.66',
+      'v0.4.67',
+      'v0.4.68',
+      'v0.4.69',
+      'v0.4.70',
+      'v0.4.71',
+      'v0.4.72',
+      'v0.4.73',
+      'v0.4.74',
+      'v0.4.75',
+    ]
+    packages: [
+      'compiler',
+      'glossary',
+      'mysql-driver',
+      'sqlite-driver',
+      'test',
+    ]
+    skipped: [
+      {
+        version: 'v0.4.75'
+        key: 'fib'
+        path: '/bench/fib'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.75'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.75'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.75'
+        key: 'tests'
+        path: '/tests'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+    ]
+    warnings: []
+  }
+  'github.com/lizongying/notools': {
+    last-sync-at: '2026-12-17T01:00:18.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.67'
+    commit: '13054d8b0f6de3df0f6c75a696ce3307968566e4'
+    branch: 'main'
+    versions: [
+      'v0.1.58',
+      'v0.1.59',
+      'v0.1.60',
+      'v0.1.61',
+      'v0.1.62',
+      'v0.1.63',
+      'v0.1.64',
+      'v0.1.65',
+      'v0.1.66',
+      'v0.1.67',
+    ]
+    packages: [
+      'noagent',
+      'nogit',
+      'noimg',
+      'nojq',
+      'nonpm',
+      'notools',
+      'nouv',
+      'nosync',
+    ]
+    skipped: []
+    warnings: []
+  }
   'github.com/lizongying/nossh': {
-    last-sync-at: '2026-12-16T09:40:10.000Z'
+    last-sync-at: '2026-12-17T01:58:12.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.2.7'
@@ -164,7 +267,7 @@
     ]
   }
   'github.com/lizongying/nocalc': {
-    last-sync-at: '2026-12-16T09:40:10.000Z'
+    last-sync-at: '2026-12-17T01:58:12.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.6'
@@ -204,7 +307,7 @@
     ]
   }
   'github.com/lizongying/noterm': {
-    last-sync-at: '2026-12-16T09:40:10.000Z'
+    last-sync-at: '2026-12-17T01:58:12.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.3.5'
@@ -325,7 +428,7 @@
     ]
   }
   'github.com/lizongying/norust': {
-    last-sync-at: '2026-12-16T09:40:10.000Z'
+    last-sync-at: '2026-12-17T01:58:12.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.1'
@@ -350,108 +453,5 @@
       'v0.1.0/norust: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
       'v0.1.0: 所有包都未通过校验，跳过该版本',
     ]
-  }
-  'github.com/lizongying/nogua64': {
-    last-sync-at: '2026-12-16T12:30:40.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.1.1'
-    commit: 'f7d4360af04f9e794dcf4bd214b8d52d1f0705e3'
-    branch: 'main'
-    versions: [
-      'v0.1.0',
-      'v0.1.1',
-    ]
-    packages: [
-      'nogua64',
-    ]
-    skipped: []
-    warnings: []
-  }
-  'github.com/lizongying/nolang': {
-    last-sync-at: '2026-12-17T00:22:23.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.4.75'
-    commit: 'bc4d99ccf5a1f75636c310c6ef9904275a8cd243'
-    branch: 'main'
-    versions: [
-      'v0.4.66',
-      'v0.4.67',
-      'v0.4.68',
-      'v0.4.69',
-      'v0.4.70',
-      'v0.4.71',
-      'v0.4.72',
-      'v0.4.73',
-      'v0.4.74',
-      'v0.4.75',
-    ]
-    packages: [
-      'compiler',
-      'glossary',
-      'mysql-driver',
-      'sqlite-driver',
-      'test',
-    ]
-    skipped: [
-      {
-        version: 'v0.4.75'
-        key: 'fib'
-        path: '/bench/fib'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.75'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.75'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.75'
-        key: 'tests'
-        path: '/tests'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-    ]
-    warnings: []
-  }
-  'github.com/lizongying/notools': {
-    last-sync-at: '2026-12-17T01:00:18.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.1.67'
-    commit: '13054d8b0f6de3df0f6c75a696ce3307968566e4'
-    branch: 'main'
-    versions: [
-      'v0.1.58',
-      'v0.1.59',
-      'v0.1.60',
-      'v0.1.61',
-      'v0.1.62',
-      'v0.1.63',
-      'v0.1.64',
-      'v0.1.65',
-      'v0.1.66',
-      'v0.1.67',
-    ]
-    packages: [
-      'noagent',
-      'nogit',
-      'noimg',
-      'nojq',
-      'nonpm',
-      'notools',
-      'nouv',
-      'nosync',
-    ]
-    skipped: []
-    warnings: []
   }
 }
