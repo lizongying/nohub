@@ -1,7 +1,7 @@
 ; 由 sync build-index 自动生成，请勿手动修改。
 ; 重新生成：no build sync && dist/sync build-index
 {
-  generated-at: '2026-12-17T01:00:19.000Z'
+  generated-at: '2026-12-17T01:11:04.000Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
@@ -9,6 +9,7 @@
       tag: 'v0.4.75'
       repo: 'github.com/lizongying/nolang'
       version: 'v0.4.75'
+      synced-at: ''
       description: 'Nolang 自举编译器（noc）：用 Nolang 写的 Nolang 编译器'
       keywords: [
         'nolang',
@@ -28,6 +29,7 @@
       tag: 'v0.4.75'
       repo: 'github.com/lizongying/nolang'
       version: 'v0.4.75'
+      synced-at: ''
       description: 'Nolang 词条化知识库：类型、注解、关键字、语法构造、std 模块与陷阱的 CLI + MCP 检索前端'
       keywords: [
         'nolang',
@@ -47,6 +49,7 @@
       tag: 'v0.4.75'
       repo: 'github.com/lizongying/nolang'
       version: 'v0.4.75'
+      synced-at: ''
       description: 'MySQL driver for Nolang (pure Nolang, no libmysqlclient)'
       keywords: [
         'nolang',
@@ -66,6 +69,7 @@
       tag: 'v0.1.67'
       repo: 'github.com/lizongying/notools'
       version: 'v0.1.67'
+      synced-at: ''
       description: 'Pure Nolang autonomous LLM agent CLI (OpenAI-compatible chat completions, tool-calling loop, SSE streaming, sessions)'
       keywords: [
         'llm',
@@ -88,6 +92,7 @@
       tag: 'v0.1.6'
       repo: 'github.com/lizongying/nocalc'
       version: 'v0.1.6'
+      synced-at: ''
       description: '顺序求值的计算器：不做运算符优先级，显示自动加括号，结果可复制'
       keywords: [
         'nolang',
@@ -107,6 +112,7 @@
       tag: 'v0.1.10'
       repo: 'github.com/lizongying/nodb'
       version: 'v0.1.10'
+      synced-at: ''
       description: 'Self-contained SQLite-compatible database engine for Nolang'
       keywords: [
         'nolang',
@@ -127,6 +133,7 @@
       tag: 'v0.1.12'
       repo: 'github.com/lizongying/noedit'
       version: 'v0.1.12'
+      synced-at: ''
       description: '基于 Nolang 的现代终端 TUI 编辑器，支持多标签、查找替换、鼠标操作和安全保存'
       keywords: [
         'nolang',
@@ -146,6 +153,7 @@
       tag: 'v0.1.67'
       repo: 'github.com/lizongying/notools'
       version: 'v0.1.67'
+      synced-at: ''
       description: 'Pure Nolang implementation of Git (no system git binary)'
       keywords: []
       category: ''
@@ -160,6 +168,7 @@
       tag: 'v0.1.1'
       repo: 'github.com/lizongying/nogua64'
       version: 'v0.1.1'
+      synced-at: ''
       description: '六十四卦编码（gua64）：把任意字节流编码为卦象文本，支持解码与校验'
       keywords: [
         'gua64',
@@ -180,6 +189,7 @@
       tag: 'v0.1.67'
       repo: 'github.com/lizongying/notools'
       version: 'v0.1.67'
+      synced-at: ''
       description: 'Pure Nolang image processing library (libvips-style)'
       keywords: []
       category: ''
@@ -194,6 +204,7 @@
       tag: 'v0.1.67'
       repo: 'github.com/lizongying/notools'
       version: 'v0.1.67'
+      synced-at: ''
       description: 'Pure Nolang implementation of jq (1.7 compatible)'
       keywords: [
         'jq',
@@ -212,6 +223,7 @@
       tag: 'v0.1.67'
       repo: 'github.com/lizongying/notools'
       version: 'v0.1.67'
+      synced-at: ''
       description: 'Pure Nolang implementation of pnpm (fast, disk-efficient package manager)'
       keywords: [
         'pnpm',
@@ -233,6 +245,7 @@
       tag: 'v0.1.1'
       repo: 'github.com/lizongying/norust'
       version: 'v0.1.1'
+      synced-at: ''
       description: 'rust2no — Rust → Nolang 静态转译器（以 Nolang 实现）：把 syn 2.x AST 经规范化、IR 降低与发射生成 Nolang 源码，不可映射节点落为可审计占位符'
       keywords: [
         'nolang',
@@ -254,6 +267,7 @@
       tag: 'v0.2.7'
       repo: 'github.com/lizongying/nossh'
       version: 'v0.2.7'
+      synced-at: ''
       description: 'A Nolang SSH-2 protocol stack for client and server applications.'
       keywords: [
         'ssh',
@@ -275,6 +289,7 @@
       tag: 'v0.1.67'
       repo: 'github.com/lizongying/notools'
       version: 'v0.1.67'
+      synced-at: ''
       description: 'Local rsync-style incremental synchronizer in pure Nolang'
       keywords: [
         'rsync',
@@ -294,6 +309,7 @@
       tag: 'v0.3.5'
       repo: 'github.com/lizongying/noterm'
       version: 'v0.3.5'
+      synced-at: ''
       description: 'Headless programmable session service for LLM and automation (line-framed noml over stdio)'
       keywords: [
         'terminal',
@@ -313,6 +329,7 @@
       tag: 'v0.3.5'
       repo: 'github.com/lizongying/noterm'
       version: 'v0.3.5'
+      synced-at: ''
       description: 'Shared core for noterm: reusable Nolang logic and the C PTY/VT/GUI shims'
       keywords: [
         'terminal',
@@ -331,6 +348,7 @@
       tag: 'v0.3.5'
       repo: 'github.com/lizongying/noterm'
       version: 'v0.3.5'
+      synced-at: ''
       description: 'Standalone desktop GUI terminal (SDL3 window)'
       keywords: [
         'terminal',
@@ -349,6 +367,7 @@
       tag: 'v0.3.5'
       repo: 'github.com/lizongying/noterm'
       version: 'v0.3.5'
+      synced-at: ''
       description: 'Host-terminal multiplexer (tabbed PTY terminal)'
       keywords: []
       category: 'utilities'
@@ -363,6 +382,7 @@
       tag: 'v0.1.67'
       repo: 'github.com/lizongying/notools'
       version: 'v0.1.67'
+      synced-at: ''
       description: 'Unix utilities implemented in Nolang'
       keywords: [
         'cli',
@@ -387,6 +407,7 @@
       tag: 'v0.1.15'
       repo: 'github.com/lizongying/noui'
       version: 'v0.1.15'
+      synced-at: ''
       description: 'GPUI 精神内核的 Nolang 实现 —— 可运行纵切面'
       keywords: [
         'nolang',
@@ -407,6 +428,7 @@
       tag: 'v0.1.67'
       repo: 'github.com/lizongying/notools'
       version: 'v0.1.67'
+      synced-at: ''
       description: 'Pure Nolang implementation of uv (Python package and project manager)'
       keywords: [
         'uv',
@@ -428,6 +450,7 @@
       tag: 'v0.1.7'
       repo: 'github.com/lizongying/noview'
       version: 'v0.1.7'
+      synced-at: ''
       description: 'A minimalist image viewer written in Nolang, powered by noui and noimg'
       keywords: [
         'nolang',
@@ -447,6 +470,7 @@
       tag: 'v0.4.75'
       repo: 'github.com/lizongying/nolang'
       version: 'v0.4.75'
+      synced-at: ''
       description: 'SQLite driver for Nolang using FFI'
       keywords: [
         'nolang',
@@ -465,6 +489,7 @@
       tag: 'v0.1.24'
       repo: 'github.com/lizongying/nohub'
       version: 'v0.1.24'
+      synced-at: ''
       description: 'Nolang implementation of nohub sync'
       keywords: []
       category: ''
@@ -479,6 +504,7 @@
       tag: 'v0.4.75'
       repo: 'github.com/lizongying/nolang'
       version: 'v0.4.75'
+      synced-at: ''
       description: 'Lightweight assertions and a test runner for Nolang projects'
       keywords: [
         'nolang',
@@ -499,6 +525,7 @@
       tag: 'v0.1.24'
       repo: 'github.com/lizongying/nohub'
       version: 'v0.1.24'
+      synced-at: ''
       description: 'nohub repos 作者记录的 PR 准入校验器'
       keywords: []
       category: ''

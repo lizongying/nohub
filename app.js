@@ -384,6 +384,7 @@
           (p.license ? '<span class="dot">' + escapeHtml(p.license) + '</span>' : '') +
           '<span class="dot">' + t('category') + '</span>' +
           (verCount > 1 ? '<span class="dot">' + t('versionCount', { n: verCount }) + '</span>' : '') +
+          (p.latestSyncedAt ? '<span class="dot">' + t('syncedAt') + ' ' + escapeHtml(fmtTime(p.latestSyncedAt)) + '</span>' : '') +
         '</div>' +
       '</button>';
     }).join('');
@@ -1043,7 +1044,7 @@
       repo: parts[2] || '',
       repo_version: entry.version,
       snapshot: 'packages/' + entry.name + '/' + repoKey + '/' + entry.version + '/package.noml',
-    }, entry, null);
+    }, entry, { commit: '', 'synced-at': entry['synced-at'] || '' });
     record.listOnly = true;
     return record;
   }
