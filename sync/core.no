@@ -1830,6 +1830,7 @@ write-indexes = (o opts, host str, owner str, name str, remote []version, pkgs [
         top-c = arr-str(ec, sub-i(n, 1))
         d.put(o2, 'version', d.new-str(top))
         d.put(o2, 'commit', d.new-str(top-c))
+        d.put(o2, 'synced-at', d.new-str(o.now))
         va = d.new-arr()
         i <- [0..n): {
             e = d.new-obj()
@@ -2769,6 +2770,7 @@ bi-brief {
     tag str
     repo str
     version str
+    synced-at str
     description str
     keywords []str
     category str
@@ -3169,6 +3171,7 @@ bi-brief-from = (s bi-snapshot) (b bi-brief) {
     b.tag = bi-resolve-tag(s.pkg, s.repo-version)
     b.repo = s.host - '/' - s.owner - '/' - s.repo
     b.version = s.repo-version
+    b.synced-at = bi-doc-str(s.latest, 'synced-at', '')
     b.description = bi-doc-str(s.pkg, 'description', '')
     b.keywords = bi-doc-str-array(s.pkg, 'keywords')
     b.category = bi-doc-str(s.pkg, 'category', '')
@@ -3411,6 +3414,7 @@ bi-write-index-noml = (briefs []bi-brief, generated-at str, out-file str) {
         d.put(o, 'tag', d.new-str(b.tag))
         d.put(o, 'repo', d.new-str(b.repo))
         d.put(o, 'version', d.new-str(b.version))
+        d.put(o, 'synced-at', d.new-str(b.synced-at))
         d.put(o, 'description', d.new-str(b.description))
         ka = d.new-arr()
         k <- b.keywords: { d.push(ka, d.new-str(k)) }
@@ -3431,7 +3435,7 @@ bi-write-index-noml = (briefs []bi-brief, generated-at str, out-file str) {
 
 
 bi-arr-brief = (arr []bi-brief, i i64) (out bi-brief) {
-    out = bi-brief{name: '', tag: '', repo: '', version: '', description: '', keywords: [], category: '', license: '', author: '', email: '', repository: '', publish: false}
+    out = bi-brief{name: '', tag: '', repo: '', version: '', synced-at: '', description: '', keywords: [], category: '', license: '', author: '', email: '', repository: '', publish: false}
     r = arr[i]
     r: {
         ok -> out = it

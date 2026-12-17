@@ -127,6 +127,7 @@ test('web/index.noml 每包一条最新版本，只带首页列表所需字段',
     assert.ok(entry.tag, `${key} 的 tag 不应为空`);
     // version 即仓库版本（repo_version），不再单列 repo_version
     assert.equal(entry.version, expected.latest, `${key} 的 version 应为最新仓库版本`);
+    assert.equal(typeof entry['synced-at'], 'string', `${key} 应有 synced-at 同步时间字段`);
     assert.equal('repo_version' in entry, false, `${key} 不应再有 repo_version 字段`);
     assert.equal('snapshot' in entry, false, `${key} 不应再带 snapshot 字段`);
     assert.ok(
@@ -147,6 +148,7 @@ test('web/index.noml 每包一条最新版本，只带首页列表所需字段',
     const latest = parseNoml(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
     assert.equal(typeof latest.version, 'string', `${rel} 应有 version`);
     assert.equal(typeof latest.commit, 'string', `${rel} 应有 commit`);
+    assert.equal(typeof latest['synced-at'], 'string', `${rel} 应有 synced-at 同步时间字段`);
     assert.ok(Array.isArray(latest.versions) && latest.versions.length > 0, `${rel} 应有非空 versions`);
     for (const v of latest.versions) {
       assert.equal(typeof v.version, 'string', `${rel} 的 versions 项应有 version`);
@@ -177,6 +179,8 @@ test('web/app.js 走 fetch + noml 解析路径（首屏只加载 index.noml，�
   assert.doesNotMatch(app, /fetchText\('latest\.noml'\)/, '首屏不应请求根级 latest.noml');
   assert.match(app, /function recordFromIndexEntry/, 'app.js 应把 index.noml 条目转成列表记录');
   assert.match(app, /entry\.repo/, 'app.js 应从单个 repo 字段拆出 host/owner/repo');
+  assert.match(app, /entry\['synced-at'\]/, 'app.js 应从 index.noml 条目读取 synced-at 同步时间');
+  assert.match(app, /t\('syncedAt'\) \+ ' ' \+ escapeHtml\(fmtTime\(p\.latestSyncedAt\)\)/, 'app.js 应在左侧列表展示同步时间');
   assert.match(app, /listOnly/, 'app.js 应标记只带列表字段的条目');
   assert.match(app, /function openGroup\(group, targetVersion\)/, 'app.js 应在点击卡片时延迟加载详情并支持指定版本');
   assert.match(app, /fetchText\(base \+ 'latest\.noml'\)/, '延迟加载应请求包级 latest.noml 版本索引');

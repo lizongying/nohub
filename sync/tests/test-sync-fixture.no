@@ -150,6 +150,7 @@ t-full-sync = () {
     check(has(root, 'latest.noml', 'glossary:v0.4.28@github.com/lizongying/nolang'), 'full: root latest glossary')
     check(has(root, 'latest.noml', 'noui:v0.4.28@github.com/lizongying/nolang'), 'full: root latest noui')
     check(has(root, 'packages/glossary/github.com/lizongying/nolang/latest.noml', 'version: \'v0.4.28\''), 'full: package latest version')
+    check(has(root, 'packages/glossary/github.com/lizongying/nolang/latest.noml', 'synced-at: \'' - NOW - '\''), 'full: package latest synced-at')
     check(has(root, 'state/sync.noml', 'last-sync-status: \'ok\''), 'full: state status')
     check(has(root, 'state/sync.noml', 'last-sync-at: \'' - NOW - '\''), 'full: state time')
 }

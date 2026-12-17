@@ -71,6 +71,7 @@ brief {
     tag str
     repo str
     version str
+    synced-at str
     description str
     keywords []str
     category str
@@ -471,6 +472,7 @@ brief-from = (s snapshot) (b brief) {
     b.tag = resolve-tag(s.pkg, s.repo-version)
     b.repo = s.host - '/' - s.owner - '/' - s.repo
     b.version = s.repo-version
+    b.synced-at = doc-str(s.latest, 'synced-at', '')
     b.description = doc-str(s.pkg, 'description', '')
     b.keywords = doc-str-array(s.pkg, 'keywords')
     b.category = doc-str(s.pkg, 'category', '')
@@ -713,6 +715,7 @@ write-index-noml = (briefs []brief, generated-at str, out-file str) {
         d.put(o, 'tag', d.new-str(b.tag))
         d.put(o, 'repo', d.new-str(b.repo))
         d.put(o, 'version', d.new-str(b.version))
+        d.put(o, 'synced-at', d.new-str(b.synced-at))
         d.put(o, 'description', d.new-str(b.description))
         ka = d.new-arr()
         k <- b.keywords: { d.push(ka, d.new-str(k)) }
@@ -733,7 +736,7 @@ write-index-noml = (briefs []brief, generated-at str, out-file str) {
 
 
 arr-brief = (arr []brief, i i64) (out brief) {
-    out = brief{name: '', tag: '', repo: '', version: '', description: '', keywords: [], category: '', license: '', author: '', email: '', repository: '', publish: false}
+    out = brief{name: '', tag: '', repo: '', version: '', synced-at: '', description: '', keywords: [], category: '', license: '', author: '', email: '', repository: '', publish: false}
     r = arr[i]
     r: {
         ok -> out = it
