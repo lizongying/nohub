@@ -1,7 +1,7 @@
 ; 由 sync build-index 自动生成，请勿手动修改。
 ; 重新生成：no build sync && dist/sync build-index
 {
-  generated-at: '2026-12-17T09:50:25.000Z'
+  generated-at: '2026-12-18T01:04:42.000Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
