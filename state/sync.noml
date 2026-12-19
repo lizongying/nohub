@@ -420,14 +420,13 @@
     ]
   }
   'github.com/lizongying/noui': {
-    last-sync-at: '2026-12-19T04:00:46.000Z'
+    last-sync-at: '2026-12-19T12:35:08.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
-    repo-version: 'v0.1.17'
-    commit: '1e073f683913ac06ae17c601235bab145026417e'
+    repo-version: 'v0.1.18'
+    commit: '188b5d4f6da9b4f3261a4bacd85a095156a58142'
     branch: 'main'
     versions: [
-      'v0.1.8',
       'v0.1.9',
       'v0.1.10',
       'v0.1.11',
@@ -437,6 +436,7 @@
       'v0.1.15',
       'v0.1.16',
       'v0.1.17',
+      'v0.1.18',
     ]
     packages: [
       'noui',
