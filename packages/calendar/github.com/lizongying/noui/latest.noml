@@ -1,0 +1,15 @@
+{
+  version: 'v0.1.17'
+  commit: '1e073f683913ac06ae17c601235bab145026417e'
+  synced-at: '2026-12-19T04:00:46.000Z'
+  versions: [
+    {
+      version: 'v0.1.16'
+      commit: 'cf3e088555a74a802e4ed9a530c685d1585ecd39'
+    },
+    {
+      version: 'v0.1.17'
+      commit: '1e073f683913ac06ae17c601235bab145026417e'
+    },
+  ]
+}

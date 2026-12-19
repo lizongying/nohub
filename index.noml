@@ -1,9 +1,29 @@
 ; 由 sync build-index 自动生成，请勿手动修改。
 ; 重新生成：no build sync && dist/sync build-index
 {
-  generated-at: '2026-12-19T00:58:00.000Z'
+  generated-at: '2026-12-19T04:00:47.000Z'
   source: 'nohub packages/ 目录快照'
   packages: [
+    {
+      name: 'calendar'
+      tag: 'v0.1.17'
+      repo: 'github.com/lizongying/noui'
+      version: 'v0.1.17'
+      synced-at: '2026-12-19T04:00:46.000Z'
+      description: '照 calendar.html 的 Nolang native 日历（独立 package）'
+      keywords: [
+        'nolang',
+        'calendar',
+        'ui',
+        'mui',
+      ]
+      category: 'ui'
+      license: 'Apache-2.0'
+      author: 'lizongying'
+      email: 'lizongying@msn.com'
+      repository: 'https://github.com/lizongying/noui'
+      publish: true
+    },
     {
       name: 'compiler'
       tag: 'v0.4.79'
@@ -404,10 +424,10 @@
     },
     {
       name: 'noui'
-      tag: 'v0.1.15'
+      tag: 'v0.1.17'
       repo: 'github.com/lizongying/noui'
-      version: 'v0.1.15'
-      synced-at: ''
+      version: 'v0.1.17'
+      synced-at: '2026-12-19T04:00:46.000Z'
       description: 'GPUI 精神内核的 Nolang 实现 —— 可运行纵切面'
       keywords: [
         'nolang',
