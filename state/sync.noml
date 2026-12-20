@@ -243,12 +243,93 @@
       'v0.1.1: 所有包都未通过校验，跳过该版本',
     ]
   }
-  'github.com/lizongying/noterm': {
+  'github.com/lizongying/norust': {
     last-sync-at: '2026-12-20T00:15:41.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
-    repo-version: 'v0.3.5'
-    commit: '4a04ed30870d80f2fb15b50ef2f5f88688c12679'
+    repo-version: 'v0.1.1'
+    commit: '27df19f435a30458215a38a36be0be45a624c55c'
+    branch: 'main'
+    versions: [
+      'v0.1.0',
+      'v0.1.1',
+    ]
+    packages: [
+      'norust',
+    ]
+    skipped: [
+      {
+        version: 'v0.1.0'
+        key: 'norust'
+        path: '/norust'
+        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
+      },
+    ]
+    warnings: [
+      'v0.1.0/norust: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
+      'v0.1.0: 所有包都未通过校验，跳过该版本',
+    ]
+  }
+  'github.com/lizongying/nolang': {
+    last-sync-at: '2026-12-20T04:07:36.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.4.81'
+    commit: '918bdc969e07afe6e9d897b5a24cf6f749b3dcde'
+    branch: 'main'
+    versions: [
+      'v0.4.72',
+      'v0.4.73',
+      'v0.4.74',
+      'v0.4.75',
+      'v0.4.76',
+      'v0.4.77',
+      'v0.4.78',
+      'v0.4.79',
+      'v0.4.80',
+      'v0.4.81',
+    ]
+    packages: [
+      'compiler',
+      'glossary',
+      'mysql-driver',
+      'sqlite-driver',
+      'test',
+    ]
+    skipped: [
+      {
+        version: 'v0.4.81'
+        key: 'fib'
+        path: '/bench/fib'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.81'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.81'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.81'
+        key: 'tests'
+        path: '/tests'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+    ]
+    warnings: []
+  }
+  'github.com/lizongying/noterm': {
+    last-sync-at: '2026-12-20T04:22:27.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.3.6'
+    commit: '58ff03ccbfdba976b10b10e9e3294f1a45029076'
     branch: 'main'
     versions: [
       'v0.3.0',
@@ -257,6 +338,7 @@
       'v0.3.3',
       'v0.3.4',
       'v0.3.5',
+      'v0.3.6',
     ]
     packages: [
       'noterm-core',
@@ -363,86 +445,5 @@
       'v0.3.3/noterm-agent: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
       'v0.3.3: 所有包都未通过校验，跳过该版本',
     ]
-  }
-  'github.com/lizongying/norust': {
-    last-sync-at: '2026-12-20T00:15:41.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.1.1'
-    commit: '27df19f435a30458215a38a36be0be45a624c55c'
-    branch: 'main'
-    versions: [
-      'v0.1.0',
-      'v0.1.1',
-    ]
-    packages: [
-      'norust',
-    ]
-    skipped: [
-      {
-        version: 'v0.1.0'
-        key: 'norust'
-        path: '/norust'
-        reason: 'package.noml 的 license 必须是有效的 SPDX 标识字符串'
-      },
-    ]
-    warnings: [
-      'v0.1.0/norust: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
-      'v0.1.0: 所有包都未通过校验，跳过该版本',
-    ]
-  }
-  'github.com/lizongying/nolang': {
-    last-sync-at: '2026-12-20T04:07:36.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.4.81'
-    commit: '918bdc969e07afe6e9d897b5a24cf6f749b3dcde'
-    branch: 'main'
-    versions: [
-      'v0.4.72',
-      'v0.4.73',
-      'v0.4.74',
-      'v0.4.75',
-      'v0.4.76',
-      'v0.4.77',
-      'v0.4.78',
-      'v0.4.79',
-      'v0.4.80',
-      'v0.4.81',
-    ]
-    packages: [
-      'compiler',
-      'glossary',
-      'mysql-driver',
-      'sqlite-driver',
-      'test',
-    ]
-    skipped: [
-      {
-        version: 'v0.4.81'
-        key: 'fib'
-        path: '/bench/fib'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.81'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.81'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.81'
-        key: 'tests'
-        path: '/tests'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-    ]
-    warnings: []
   }
 }

@@ -1,7 +1,7 @@
 ; 由 sync build-index 自动生成，请勿手动修改。
 ; 重新生成：no build sync && dist/sync build-index
 {
-  generated-at: '2026-12-20T04:07:38.000Z'
+  generated-at: '2026-12-20T04:22:32.000Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
@@ -326,10 +326,10 @@
     },
     {
       name: 'noterm-agent'
-      tag: 'v0.3.5'
+      tag: 'v0.3.6'
       repo: 'github.com/lizongying/noterm'
-      version: 'v0.3.5'
-      synced-at: ''
+      version: 'v0.3.6'
+      synced-at: '2026-12-20T04:22:27.000Z'
       description: 'Headless programmable session service for LLM and automation (line-framed noml over stdio)'
       keywords: [
         'terminal',
@@ -346,10 +346,10 @@
     },
     {
       name: 'noterm-core'
-      tag: 'v0.3.5'
+      tag: 'v0.3.6'
       repo: 'github.com/lizongying/noterm'
-      version: 'v0.3.5'
-      synced-at: ''
+      version: 'v0.3.6'
+      synced-at: '2026-12-20T04:22:27.000Z'
       description: 'Shared core for noterm: reusable Nolang logic and the C PTY/VT/GUI shims'
       keywords: [
         'terminal',
@@ -365,10 +365,10 @@
     },
     {
       name: 'noterm-desk'
-      tag: 'v0.3.5'
+      tag: 'v0.3.6'
       repo: 'github.com/lizongying/noterm'
-      version: 'v0.3.5'
-      synced-at: ''
+      version: 'v0.3.6'
+      synced-at: '2026-12-20T04:22:27.000Z'
       description: 'Standalone desktop GUI terminal (SDL3 window)'
       keywords: [
         'terminal',
@@ -384,10 +384,10 @@
     },
     {
       name: 'noterm-tui'
-      tag: 'v0.3.5'
+      tag: 'v0.3.6'
       repo: 'github.com/lizongying/noterm'
-      version: 'v0.3.5'
-      synced-at: ''
+      version: 'v0.3.6'
+      synced-at: '2026-12-20T04:22:27.000Z'
       description: 'Host-terminal multiplexer (tabbed PTY terminal)'
       keywords: []
       category: 'utilities'
