@@ -12,7 +12,7 @@
   'noview',
   'nodb',
   'nocalc',
-  'noterm',
+  'noterm',; v0.3.6
   'norust',
   'nogua64',; v0.1.1
 ]
