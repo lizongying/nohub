@@ -10,7 +10,7 @@
   'noedit',
   'nossh',; v0.2.8
   'noview',
-  'nodb',
+  'nodb',; v0.1.11
   'nocalc',
   'noterm',; v0.3.6
   'norust',
