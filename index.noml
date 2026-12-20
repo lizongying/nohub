@@ -1,7 +1,7 @@
 ; 由 sync build-index 自动生成，请勿手动修改。
 ; 重新生成：no build sync && dist/sync build-index
 {
-  generated-at: '2026-12-20T04:22:32.000Z'
+  generated-at: '2026-12-20T04:42:07.000Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
@@ -129,10 +129,10 @@
     },
     {
       name: 'nodb'
-      tag: 'v0.1.10'
+      tag: 'v0.1.11'
       repo: 'github.com/lizongying/nodb'
-      version: 'v0.1.10'
-      synced-at: ''
+      version: 'v0.1.11'
+      synced-at: '2026-12-20T04:42:07.000Z'
       description: 'Self-contained SQLite-compatible database engine for Nolang'
       keywords: [
         'nolang',

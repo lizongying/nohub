@@ -52,31 +52,6 @@
       'v0.1.7/noimg: HTTP 404 https://github.com/lizongying/noview/raw/v0.1.7//../notools/noimg/package.noml（已跳过该包）',
     ]
   }
-  'github.com/lizongying/nodb': {
-    last-sync-at: '2026-12-14T00:28:32.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.1.10'
-    commit: '14ae93afaf0dce1daf9977ac086301bd92cde92c'
-    branch: 'main'
-    versions: [
-      'v0.1.1',
-      'v0.1.2',
-      'v0.1.3',
-      'v0.1.4',
-      'v0.1.5',
-      'v0.1.6',
-      'v0.1.7',
-      'v0.1.8',
-      'v0.1.9',
-      'v0.1.10',
-    ]
-    packages: [
-      'nodb',
-    ]
-    skipped: []
-    warnings: []
-  }
   'github.com/lizongying/nohub': {
     last-sync-at: '2026-12-15T02:44:44.000Z'
     last-sync-status: 'ok'
@@ -445,5 +420,30 @@
       'v0.3.3/noterm-agent: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
       'v0.3.3: 所有包都未通过校验，跳过该版本',
     ]
+  }
+  'github.com/lizongying/nodb': {
+    last-sync-at: '2026-12-20T04:42:07.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.11'
+    commit: '62d44db885795f0c75c7d419ab7619cd91095ede'
+    branch: 'main'
+    versions: [
+      'v0.1.2',
+      'v0.1.3',
+      'v0.1.4',
+      'v0.1.5',
+      'v0.1.6',
+      'v0.1.7',
+      'v0.1.8',
+      'v0.1.9',
+      'v0.1.10',
+      'v0.1.11',
+    ]
+    packages: [
+      'nodb',
+    ]
+    skipped: []
+    warnings: []
   }
 }

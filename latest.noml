@@ -1,6 +1,6 @@
 [
   'nocalc:v0.1.6@github.com/lizongying/nocalc',
-  'nodb:v0.1.10@github.com/lizongying/nodb',
+  'nodb:v0.1.11@github.com/lizongying/nodb',
   'noedit:v0.1.12@github.com/lizongying/noedit',
   'nogua64:v0.1.1@github.com/lizongying/nogua64',
   'sync:v0.1.24@github.com/lizongying/nohub',
