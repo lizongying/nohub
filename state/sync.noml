@@ -203,8 +203,62 @@
     skipped: []
     warnings: []
   }
+  'github.com/lizongying/nolang': {
+    last-sync-at: '2026-12-21T06:10:13.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.4.85'
+    commit: '97e79b886d78e44570be995ed91c20aefeba8546'
+    branch: 'main'
+    versions: [
+      'v0.4.76',
+      'v0.4.77',
+      'v0.4.78',
+      'v0.4.79',
+      'v0.4.80',
+      'v0.4.81',
+      'v0.4.82',
+      'v0.4.83',
+      'v0.4.84',
+      'v0.4.85',
+    ]
+    packages: [
+      'compiler',
+      'glossary',
+      'mysql-driver',
+      'sqlite-driver',
+      'test',
+    ]
+    skipped: [
+      {
+        version: 'v0.4.85'
+        key: 'fib'
+        path: '/bench/fib'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.85'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.85'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.85'
+        key: 'tests'
+        path: '/tests'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+    ]
+    warnings: []
+  }
   'github.com/lizongying/nocalc': {
-    last-sync-at: '2026-12-21T00:51:36.000Z'
+    last-sync-at: '2026-12-22T02:57:23.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.6'
@@ -244,7 +298,7 @@
     ]
   }
   'github.com/lizongying/noterm': {
-    last-sync-at: '2026-12-21T00:51:36.000Z'
+    last-sync-at: '2026-12-22T02:57:23.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.3.6'
@@ -366,7 +420,7 @@
     ]
   }
   'github.com/lizongying/norust': {
-    last-sync-at: '2026-12-21T00:51:36.000Z'
+    last-sync-at: '2026-12-22T02:57:23.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.1'
@@ -391,59 +445,5 @@
       'v0.1.0/norust: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
       'v0.1.0: 所有包都未通过校验，跳过该版本',
     ]
-  }
-  'github.com/lizongying/nolang': {
-    last-sync-at: '2026-12-21T06:10:13.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.4.85'
-    commit: '97e79b886d78e44570be995ed91c20aefeba8546'
-    branch: 'main'
-    versions: [
-      'v0.4.76',
-      'v0.4.77',
-      'v0.4.78',
-      'v0.4.79',
-      'v0.4.80',
-      'v0.4.81',
-      'v0.4.82',
-      'v0.4.83',
-      'v0.4.84',
-      'v0.4.85',
-    ]
-    packages: [
-      'compiler',
-      'glossary',
-      'mysql-driver',
-      'sqlite-driver',
-      'test',
-    ]
-    skipped: [
-      {
-        version: 'v0.4.85'
-        key: 'fib'
-        path: '/bench/fib'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.85'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.85'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.85'
-        key: 'tests'
-        path: '/tests'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-    ]
-    warnings: []
   }
 }
