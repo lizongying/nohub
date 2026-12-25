@@ -258,7 +258,7 @@
     warnings: []
   }
   'github.com/lizongying/nocalc': {
-    last-sync-at: '2026-12-24T02:02:45.000Z'
+    last-sync-at: '2026-12-25T01:59:07.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.6'
@@ -298,7 +298,7 @@
     ]
   }
   'github.com/lizongying/noterm': {
-    last-sync-at: '2026-12-24T02:02:45.000Z'
+    last-sync-at: '2026-12-25T01:59:07.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.3.6'
@@ -420,7 +420,7 @@
     ]
   }
   'github.com/lizongying/norust': {
-    last-sync-at: '2026-12-24T02:02:45.000Z'
+    last-sync-at: '2026-12-25T01:59:07.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.1'
