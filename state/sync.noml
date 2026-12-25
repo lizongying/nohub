@@ -393,14 +393,13 @@
     ]
   }
   'github.com/lizongying/nolang': {
-    last-sync-at: '2026-12-25T12:51:21.000Z'
+    last-sync-at: '2026-12-25T17:09:00.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
-    repo-version: 'v0.4.86'
-    commit: 'b45a69749324ff5849c666fc5f46d70eef7926c3'
+    repo-version: 'v0.4.87'
+    commit: '76377843f83081784da727fbc5d56add4e19b8b7'
     branch: 'main'
     versions: [
-      'v0.4.77',
       'v0.4.78',
       'v0.4.79',
       'v0.4.80',
@@ -410,6 +409,7 @@
       'v0.4.84',
       'v0.4.85',
       'v0.4.86',
+      'v0.4.87',
     ]
     packages: [
       'compiler',
@@ -420,25 +420,25 @@
     ]
     skipped: [
       {
-        version: 'v0.4.86'
+        version: 'v0.4.87'
         key: 'fib'
         path: '/bench/fib'
         reason: 'publish = false，未发布，跳过同步'
       },
       {
-        version: 'v0.4.86'
+        version: 'v0.4.87'
         key: 'test1'
         path: '/example/test1'
         reason: 'publish = false，未发布，跳过同步'
       },
       {
-        version: 'v0.4.86'
+        version: 'v0.4.87'
         key: 'test2'
         path: '/example/test2'
         reason: 'publish = false，未发布，跳过同步'
       },
       {
-        version: 'v0.4.86'
+        version: 'v0.4.87'
         key: 'tests'
         path: '/tests'
         reason: 'publish = false，未发布，跳过同步'
