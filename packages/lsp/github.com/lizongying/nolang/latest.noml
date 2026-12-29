@@ -1,0 +1,11 @@
+{
+  version: 'v0.4.90'
+  commit: '13053937775c529f7054c447beb616c04a54bc27'
+  synced-at: '2026-12-29T12:25:08.000Z'
+  versions: [
+    {
+      version: 'v0.4.90'
+      commit: '13053937775c529f7054c447beb616c04a54bc27'
+    },
+  ]
+}
