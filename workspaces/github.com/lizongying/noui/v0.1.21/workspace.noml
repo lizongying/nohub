@@ -1,0 +1,5 @@
+{
+  noui: '/noui'
+  calendar: '/calendar'
+  noimg: '../notools/noimg'
+}

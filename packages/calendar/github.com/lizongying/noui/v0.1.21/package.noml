@@ -1,0 +1,18 @@
+{
+  name: 'calendar'
+  description: '照 calendar.html 的 Nolang native 日历（独立 package）'
+  keywords: ['nolang', 'calendar', 'ui', 'mui']
+  author: 'lizongying'
+  email: 'lizongying@msn.com'
+  organization: 'nolang'
+  repository: 'https://github.com/lizongying/noui'
+  homepage: 'https://github.com/lizongying/noui'
+  license: 'Apache-2.0'
+  output: '/dist'
+  compiler: {
+    link-libs: ['noui-gpu-shim', 'noui-shim', 'SDL3', 'SDL3_ttf', 'z']
+    version: 'v0.4.79'
+  }
+  dependencies: ['noui']
+  category: 'ui'
+}

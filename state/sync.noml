@@ -152,32 +152,6 @@
     skipped: []
     warnings: []
   }
-  'github.com/lizongying/noui': {
-    last-sync-at: '2026-12-19T13:12:42.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.1.19'
-    commit: '0d09b4e293d78633734ad5cedf1660f75ce4a06f'
-    branch: 'main'
-    versions: [
-      'v0.1.10',
-      'v0.1.11',
-      'v0.1.12',
-      'v0.1.13',
-      'v0.1.14',
-      'v0.1.15',
-      'v0.1.16',
-      'v0.1.17',
-      'v0.1.18',
-      'v0.1.19',
-    ]
-    packages: [
-      'noui',
-      'calendar',
-    ]
-    skipped: []
-    warnings: []
-  }
   'github.com/lizongying/nodb': {
     last-sync-at: '2026-12-20T04:42:07.000Z'
     last-sync-status: 'ok'
@@ -445,5 +419,35 @@
       },
     ]
     warnings: []
+  }
+  'github.com/lizongying/noui': {
+    last-sync-at: '2026-12-29T11:41:43.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.22'
+    commit: '4ad536ac3c3ea9fe80b7071076ea672fef0b56af'
+    branch: 'main'
+    versions: [
+      'v0.1.13',
+      'v0.1.14',
+      'v0.1.15',
+      'v0.1.16',
+      'v0.1.17',
+      'v0.1.18',
+      'v0.1.19',
+      'v0.1.20',
+      'v0.1.21',
+      'v0.1.22',
+    ]
+    packages: [
+      'noui',
+      'calendar',
+    ]
+    skipped: []
+    warnings: [
+      'v0.1.20/noimg: HTTP 404 https://github.com/lizongying/noui/raw/v0.1.20//../notools/noimg/package.noml（已跳过该包）',
+      'v0.1.21/noimg: HTTP 404 https://github.com/lizongying/noui/raw/v0.1.21//../notools/noimg/package.noml（已跳过该包）',
+      'v0.1.22/noimg: HTTP 404 https://github.com/lizongying/noui/raw/v0.1.22//../notools/noimg/package.noml（已跳过该包）',
+    ]
   }
 }
