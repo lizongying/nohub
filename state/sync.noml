@@ -177,8 +177,89 @@
     skipped: []
     warnings: []
   }
+  'github.com/lizongying/nolang': {
+    last-sync-at: '2026-12-29T12:25:08.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.4.90'
+    commit: '13053937775c529f7054c447beb616c04a54bc27'
+    branch: 'main'
+    versions: [
+      'v0.4.81',
+      'v0.4.82',
+      'v0.4.83',
+      'v0.4.84',
+      'v0.4.85',
+      'v0.4.86',
+      'v0.4.87',
+      'v0.4.88',
+      'v0.4.89',
+      'v0.4.90',
+    ]
+    packages: [
+      'compiler',
+      'glossary',
+      'lsp',
+      'mysql-driver',
+      'sqlite-driver',
+      'test',
+    ]
+    skipped: [
+      {
+        version: 'v0.4.90'
+        key: 'fib'
+        path: '/bench/fib'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.90'
+        key: 'test1'
+        path: '/example/test1'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.90'
+        key: 'test2'
+        path: '/example/test2'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+      {
+        version: 'v0.4.90'
+        key: 'tests'
+        path: '/tests'
+        reason: 'publish = false，未发布，跳过同步'
+      },
+    ]
+    warnings: []
+  }
+  'github.com/lizongying/noui': {
+    last-sync-at: '2026-12-30T02:20:31.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.24'
+    commit: '0712b1648cc6140b70128c71d65fda0b54ab7d78'
+    branch: 'main'
+    versions: [
+      'v0.1.15',
+      'v0.1.16',
+      'v0.1.17',
+      'v0.1.18',
+      'v0.1.19',
+      'v0.1.20',
+      'v0.1.21',
+      'v0.1.22',
+      'v0.1.23',
+      'v0.1.24',
+    ]
+    packages: [
+      'noui',
+      'calendar',
+    ]
+    skipped: []
+    warnings: []
+  }
   'github.com/lizongying/nocalc': {
-    last-sync-at: '2026-12-29T04:04:17.000Z'
+    last-sync-at: '2026-12-30T02:20:31.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.6'
@@ -218,7 +299,7 @@
     ]
   }
   'github.com/lizongying/noterm': {
-    last-sync-at: '2026-12-29T04:04:17.000Z'
+    last-sync-at: '2026-12-30T02:20:31.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.3.6'
@@ -340,7 +421,7 @@
     ]
   }
   'github.com/lizongying/norust': {
-    last-sync-at: '2026-12-29T04:04:17.000Z'
+    last-sync-at: '2026-12-30T02:20:31.000Z'
     last-sync-status: 'ok'
     last-sync-error: nil
     repo-version: 'v0.1.1'
@@ -365,86 +446,5 @@
       'v0.1.0/norust: package.noml 的 license 必须是有效的 SPDX 标识字符串（已跳过该包）',
       'v0.1.0: 所有包都未通过校验，跳过该版本',
     ]
-  }
-  'github.com/lizongying/nolang': {
-    last-sync-at: '2026-12-29T12:25:08.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.4.90'
-    commit: '13053937775c529f7054c447beb616c04a54bc27'
-    branch: 'main'
-    versions: [
-      'v0.4.81',
-      'v0.4.82',
-      'v0.4.83',
-      'v0.4.84',
-      'v0.4.85',
-      'v0.4.86',
-      'v0.4.87',
-      'v0.4.88',
-      'v0.4.89',
-      'v0.4.90',
-    ]
-    packages: [
-      'compiler',
-      'glossary',
-      'lsp',
-      'mysql-driver',
-      'sqlite-driver',
-      'test',
-    ]
-    skipped: [
-      {
-        version: 'v0.4.90'
-        key: 'fib'
-        path: '/bench/fib'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.90'
-        key: 'test1'
-        path: '/example/test1'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.90'
-        key: 'test2'
-        path: '/example/test2'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-      {
-        version: 'v0.4.90'
-        key: 'tests'
-        path: '/tests'
-        reason: 'publish = false，未发布，跳过同步'
-      },
-    ]
-    warnings: []
-  }
-  'github.com/lizongying/noui': {
-    last-sync-at: '2026-12-29T13:01:27.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.1.23'
-    commit: '66093b88f61cca6e5c996f09467600b919eb01b7'
-    branch: 'main'
-    versions: [
-      'v0.1.14',
-      'v0.1.15',
-      'v0.1.16',
-      'v0.1.17',
-      'v0.1.18',
-      'v0.1.19',
-      'v0.1.20',
-      'v0.1.21',
-      'v0.1.22',
-      'v0.1.23',
-    ]
-    packages: [
-      'noui',
-      'calendar',
-    ]
-    skipped: []
-    warnings: []
   }
 }
