@@ -1,7 +1,7 @@
 {
-  version: 'v0.4.93'
-  commit: '945034a4591953b3dc6565f7657a9fb10857df32'
-  synced-at: '2026-12-31T03:13:43.000Z'
+  version: 'v0.4.94'
+  commit: '68cbb9a935ae12975fe6ae7a9c78b60ac3a97484'
+  synced-at: '2026-12-31T04:53:12.000Z'
   versions: [
     {
       version: 'v0.4.90'
@@ -18,6 +18,10 @@
     {
       version: 'v0.4.93'
       commit: '945034a4591953b3dc6565f7657a9fb10857df32'
+    },
+    {
+      version: 'v0.4.94'
+      commit: '68cbb9a935ae12975fe6ae7a9c78b60ac3a97484'
     },
   ]
 }
