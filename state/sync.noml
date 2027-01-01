@@ -360,38 +360,6 @@
       'v0.1.0: 所有包都未通过校验，跳过该版本',
     ]
   }
-  'github.com/lizongying/notools': {
-    last-sync-at: '2027-01-01T14:35:15.000Z'
-    last-sync-status: 'ok'
-    last-sync-error: nil
-    repo-version: 'v0.1.68'
-    commit: '5cc100dfe19c67e28f454e5d291959a636a6c333'
-    branch: 'main'
-    versions: [
-      'v0.1.59',
-      'v0.1.60',
-      'v0.1.61',
-      'v0.1.62',
-      'v0.1.63',
-      'v0.1.64',
-      'v0.1.65',
-      'v0.1.66',
-      'v0.1.67',
-      'v0.1.68',
-    ]
-    packages: [
-      'noagent',
-      'nogit',
-      'noimg',
-      'nojq',
-      'nonpm',
-      'notools',
-      'nouv',
-      'nosync',
-    ]
-    skipped: []
-    warnings: []
-  }
   'github.com/lizongying/nolang': {
     last-sync-at: '2027-01-01T14:58:37.000Z'
     last-sync-status: 'ok'
@@ -445,6 +413,38 @@
         reason: 'publish = false，未发布，跳过同步'
       },
     ]
+    warnings: []
+  }
+  'github.com/lizongying/notools': {
+    last-sync-at: '2027-01-01T15:31:45.000Z'
+    last-sync-status: 'ok'
+    last-sync-error: nil
+    repo-version: 'v0.1.69'
+    commit: '5343aaaeb9be5ad80cf1c486f993910f1722a9dd'
+    branch: 'main'
+    versions: [
+      'v0.1.60',
+      'v0.1.61',
+      'v0.1.62',
+      'v0.1.63',
+      'v0.1.64',
+      'v0.1.65',
+      'v0.1.66',
+      'v0.1.67',
+      'v0.1.68',
+      'v0.1.69',
+    ]
+    packages: [
+      'noagent',
+      'nogit',
+      'noimg',
+      'nojq',
+      'nonpm',
+      'notools',
+      'nouv',
+      'nosync',
+    ]
+    skipped: []
     warnings: []
   }
 }
