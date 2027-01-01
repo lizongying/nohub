@@ -1,7 +1,7 @@
 ; 由 sync build-index 自动生成，请勿手动修改。
 ; 重新生成：no build sync && dist/sync build-index
 {
-  generated-at: '2027-01-01T12:42:53.000Z'
+  generated-at: '2027-01-01T14:35:16.000Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
@@ -106,10 +106,10 @@
     },
     {
       name: 'noagent'
-      tag: 'v0.1.67'
+      tag: 'v0.1.68'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.67'
-      synced-at: ''
+      version: 'v0.1.68'
+      synced-at: '2027-01-01T14:35:15.000Z'
       description: 'Pure Nolang autonomous LLM agent CLI (OpenAI-compatible chat completions, tool-calling loop, SSE streaming, sessions)'
       keywords: [
         'llm',
@@ -190,10 +190,10 @@
     },
     {
       name: 'nogit'
-      tag: 'v0.1.67'
+      tag: 'v0.1.68'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.67'
-      synced-at: ''
+      version: 'v0.1.68'
+      synced-at: '2027-01-01T14:35:15.000Z'
       description: 'Pure Nolang implementation of Git (no system git binary)'
       keywords: []
       category: ''
@@ -226,13 +226,13 @@
     },
     {
       name: 'noimg'
-      tag: 'v0.1.67'
+      tag: 'v0.1.68'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.67'
-      synced-at: ''
+      version: 'v0.1.68'
+      synced-at: '2027-01-01T14:35:15.000Z'
       description: 'Pure Nolang image processing library (libvips-style)'
       keywords: []
-      category: ''
+      category: 'image'
       license: 'MIT'
       author: 'lizongying'
       email: 'lizongying@msn.com'
@@ -241,10 +241,10 @@
     },
     {
       name: 'nojq'
-      tag: 'v0.1.67'
+      tag: 'v0.1.68'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.67'
-      synced-at: ''
+      version: 'v0.1.68'
+      synced-at: '2027-01-01T14:35:15.000Z'
       description: 'Pure Nolang implementation of jq (1.7 compatible)'
       keywords: [
         'jq',
@@ -260,10 +260,10 @@
     },
     {
       name: 'nonpm'
-      tag: 'v0.1.67'
+      tag: 'v0.1.68'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.67'
-      synced-at: ''
+      version: 'v0.1.68'
+      synced-at: '2027-01-01T14:35:15.000Z'
       description: 'Pure Nolang implementation of pnpm (fast, disk-efficient package manager)'
       keywords: [
         'pnpm',
@@ -326,10 +326,10 @@
     },
     {
       name: 'nosync'
-      tag: 'v0.1.67'
+      tag: 'v0.1.68'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.67'
-      synced-at: ''
+      version: 'v0.1.68'
+      synced-at: '2027-01-01T14:35:15.000Z'
       description: 'Local rsync-style incremental synchronizer in pure Nolang'
       keywords: [
         'rsync',
@@ -419,10 +419,10 @@
     },
     {
       name: 'notools'
-      tag: 'v0.1.67'
+      tag: 'v0.1.68'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.67'
-      synced-at: ''
+      version: 'v0.1.68'
+      synced-at: '2027-01-01T14:35:15.000Z'
       description: 'Unix utilities implemented in Nolang'
       keywords: [
         'cli',
@@ -465,10 +465,10 @@
     },
     {
       name: 'nouv'
-      tag: 'v0.1.67'
+      tag: 'v0.1.68'
       repo: 'github.com/lizongying/notools'
-      version: 'v0.1.67'
-      synced-at: ''
+      version: 'v0.1.68'
+      synced-at: '2027-01-01T14:35:15.000Z'
       description: 'Pure Nolang implementation of uv (Python package and project manager)'
       keywords: [
         'uv',
