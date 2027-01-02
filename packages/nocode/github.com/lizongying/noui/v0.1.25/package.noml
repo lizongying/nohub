@@ -1,0 +1,18 @@
+{
+  name: 'nocode'
+  description: 'nocode —— 以 noui 为底层的 Zed 风格原生代码编辑器（Nolang 实现）'
+  keywords: ['nolang', 'editor', 'zed', 'noui', 'nocode']
+  author: 'lizongying'
+  email: 'lizongying@msn.com'
+  organization: 'nolang'
+  repository: 'https://github.com/lizongying/noui'
+  homepage: 'https://github.com/lizongying/noui'
+  license: 'Apache-2.0'
+  output: '/dist'
+  compiler: {
+    link-libs: ['SDL3', 'SDL3_ttf', 'z', 'noterm_pty', 'noterm_vt']
+    version: 'v0.4.97'
+  }
+  dependencies: ['noui']
+  category: 'ui'
+}

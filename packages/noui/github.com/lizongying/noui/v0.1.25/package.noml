@@ -1,0 +1,18 @@
+{
+  name: 'noui'
+  description: 'GPUI 精神内核的 Nolang 实现 —— 可运行纵切面'
+  keywords: ['nolang', 'ui', 'gui', 'gpui', 'sdl3']
+  author: 'lizongying'
+  email: 'lizongying@msn.com'
+  organization: 'nolang'
+  repository: 'https://github.com/lizongying/noui'
+  homepage: 'https://github.com/lizongying/noui'
+  license: 'Apache-2.0'
+  output: '/dist'
+  compiler: {
+    link-libs: ['SDL3', 'SDL3_ttf']
+    version: 'v0.4.97'
+  }
+  dependencies: ['noimg:v0.1.69@github.com/lizongying/notools']
+  category: 'ui'
+}

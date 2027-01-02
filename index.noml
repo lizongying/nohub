@@ -1,15 +1,15 @@
 ; 由 sync build-index 自动生成，请勿手动修改。
 ; 重新生成：no build sync && dist/sync build-index
 {
-  generated-at: '2027-01-01T15:31:46.000Z'
+  generated-at: '2027-01-02T02:19:53.000Z'
   source: 'nohub packages/ 目录快照'
   packages: [
     {
       name: 'calendar'
-      tag: 'v0.1.24'
+      tag: 'v0.1.25'
       repo: 'github.com/lizongying/noui'
-      version: 'v0.1.24'
-      synced-at: '2026-12-30T02:20:31.000Z'
+      version: 'v0.1.25'
+      synced-at: '2027-01-02T02:19:49.000Z'
       description: '照 calendar.html 的 Nolang native 日历（独立 package）'
       keywords: [
         'nolang',
@@ -145,6 +145,27 @@
       author: 'lizongying'
       email: 'lizongying@msn.com'
       repository: 'https://github.com/lizongying/nocalc'
+      publish: true
+    },
+    {
+      name: 'nocode'
+      tag: 'v0.1.25'
+      repo: 'github.com/lizongying/noui'
+      version: 'v0.1.25'
+      synced-at: '2027-01-02T02:19:49.000Z'
+      description: 'nocode —— 以 noui 为底层的 Zed 风格原生代码编辑器（Nolang 实现）'
+      keywords: [
+        'nolang',
+        'editor',
+        'zed',
+        'noui',
+        'nocode',
+      ]
+      category: 'ui'
+      license: 'Apache-2.0'
+      author: 'lizongying'
+      email: 'lizongying@msn.com'
+      repository: 'https://github.com/lizongying/noui'
       publish: true
     },
     {
@@ -444,10 +465,10 @@
     },
     {
       name: 'noui'
-      tag: 'v0.1.24'
+      tag: 'v0.1.25'
       repo: 'github.com/lizongying/noui'
-      version: 'v0.1.24'
-      synced-at: '2026-12-30T02:20:31.000Z'
+      version: 'v0.1.25'
+      synced-at: '2027-01-02T02:19:49.000Z'
       description: 'GPUI 精神内核的 Nolang 实现 —— 可运行纵切面'
       keywords: [
         'nolang',

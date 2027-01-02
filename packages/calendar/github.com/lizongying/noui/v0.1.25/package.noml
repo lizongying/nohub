@@ -1,7 +1,7 @@
 {
-  name: 'noui'
-  description: 'GPUI 精神内核的 Nolang 实现 —— 可运行纵切面'
-  keywords: ['nolang', 'ui', 'gui', 'gpui', 'sdl3']
+  name: 'calendar'
+  description: '照 calendar.html 的 Nolang native 日历（独立 package）'
+  keywords: ['nolang', 'calendar', 'ui', 'mui']
   author: 'lizongying'
   email: 'lizongying@msn.com'
   organization: 'nolang'
@@ -10,9 +10,9 @@
   license: 'Apache-2.0'
   output: '/dist'
   compiler: {
-    link-libs: ['noui-gpu-shim', 'noui-shim', 'SDL3', 'SDL3_ttf', 'z']
-    version: 'v0.4.70'
+    link-libs: ['SDL3', 'SDL3_ttf', 'z']
+    version: 'v0.4.97'
   }
-  dependencies: []
+  dependencies: ['noui']
   category: 'ui'
 }
